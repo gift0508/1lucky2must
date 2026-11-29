@@ -8708,7 +8708,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const steps=function(o,day){
     const st=o.stage, two=ccCase(o.t);
     /* (2026-11-28) 단계 공개: 기본이론강의만 열고, 나머지 단계는 선생님이 열 때까지 「🔒 준비중」 */
-    if(two&&st!=="기본이론강의"&&window.ccStageOpen&&!ccStageOpen(st,o.qsubj||o.l,o.lecNo)) return [["🔒","준비중 — 곧 열립니다","lock"]];
+    if(two&&st!=="기본이론강의"&&!window.adminAuthed&&window.ccStageOpen&&!ccStageOpen(st,o.qsubj||o.l,o.lecNo)) return [["🔒","준비중 — 곧 열립니다","lock"]];   /* (2026-11-30) 관리자는 잠긴 단계도 모두 봄 */
     if(!two&&o.light){
       const th=o.light==="theme", nm=th?"암기노트":"강의노트";
       if(day>0&&noteHas(o.key)) return [["🧠","떠올리기 복습 (내 노트)","noter"]];
@@ -9502,7 +9502,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const HM=function(sec){ sec=Math.max(0,sec|0); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60); return h?(h+"시간 "+String(m).padStart(2,"0")+"분"):(m+"분"); };
   const TB=function(t){ return '<i>'+String(t||'')+'</i>'; };
-  const live=function(){ return typeof user!=="undefined"&&user&&!window.ccPreview&&typeof ccUid!=="undefined"&&ccUid&&typeof sb!=="undefined"&&sb; };
+  const live=function(){ return typeof user!=="undefined"&&user&&typeof sb!=="undefined"&&sb&&((typeof ccUid!=="undefined"&&ccUid)||(window.ccPreview&&window.adminAuthed)); };   /* (2026-11-30) 관리자 미리보기에서도 명예의 전당을 실제 자료로 보여 줌 (읽기만) */
 
   /* ── 공부시간 재기 ── */
   let lastAct=Date.now(), tent=0, pend=0, lastTick=Date.now(), busy=false;
