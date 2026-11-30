@@ -3458,6 +3458,7 @@ function ccTkChip(){
     b=document.createElement("button"); b.id="ccTkChip"; b.className="tkchip"; b.onclick=function(){ ccTkOpen(); };
     const qa=chip.querySelector(".qatop"); if(qa) qa.after(b); else chip.prepend(b); }
   b.innerHTML='🎫 응시권 <b>'+(CC_TK.n==null?"–":CC_TK.n)+'</b>장';
+  try{ var mb=document.querySelector('#engmenu [data-nx="tk"]'); if(mb&&CC_TK.n!=null) mb.innerHTML='🎫 응시권 구매 <b>'+CC_TK.n+'장</b>'; }catch(e){}
   return b;
 }
 async function ccTkLoad(){
@@ -9086,6 +9087,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     '<span class="nxbr" aria-hidden="true"></span>'+
     '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 실전문제풀이(간단채점) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="openEngine(\'score\')">📊 실전답안첨삭(축문채점)</button>'+
     '<button class="mini nxtab" data-nx="dt" onclick="ccOpenDt()">🎓 베리답안특강</button><button class="mini nxtab" data-nx="book" data-book="1" onclick="ccOpenBooks()">📚 교재</button>'+
+    '<button class="mini nxtab" data-nx="tk" onclick="ccTkOpen()">🎫 응시권 구매</button>'+
     '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
   /* (2026-11-28) 실전 메뉴(변시실전선택형 · 실전문제풀이 · 실전답안첨삭)도 열 때까지 「준비중」 — cc_settings stage_open 의 "실전메뉴": true 면 모두 열림 (관리자는 늘 열림) */
