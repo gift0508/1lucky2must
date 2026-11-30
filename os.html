@@ -13957,7 +13957,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
   function pdfList(b){ var st=stOf(b), g=gk(b), out=[];   /* PDF는 목차별 낱권 — 기본이론강의는 기본이론서 장 단위 */
     if(st==="기본이론강의"){ var R=window.CC_BOOKREF||{};
       (window.NM_BASE2||Object.keys(R)).forEach(function(sj){ (R[sj]||[]).forEach(function(c){ if(c[1]==="new"||c[1]==="add") return;
-        out.push({grp:sj,t:c[0],u:pickU([g+"|"+sj+"|"+st+"|"+c[0],g+"|*|"+st+"|"+c[0],"*|"+sj+"|"+st+"|"+c[0],"*|*|"+st+"|"+c[0]],"naver")}); }); });
+        out.push({grp:sj,t:c[0],u:pickU([g+"|"+sj+"|"+st+"|"+c[0],g+"|*|"+st+"|"+c[0],"*|"+sj+"|"+st+"|"+c[0],"*|*|"+st+"|"+c[0],g+"|*|"+st,"*|*|"+st],"naver")}); }); });   /* (2026-11-30) 목차별 주소가 없으면 강의종류 전체 PDF 주소(스마트스토어 한 상품 · 옵션으로 장 선택)를 씀 */
       return out; }
     if(st==="답안작성원리강의"&&window.CC_DAP_TOPIC){   /* 답안작성원리강의: 강의는 답안 틀마다, PDF는 주제(논점)별로 묶음 */
       subjOf(g==="*"?"변시":g).forEach(function(sj){ var raw=sj; try{ var sc=(window.CC_EXAM_SCOPE||{})[g]; if(sc&&sc.name===sj) raw="각론"; }catch(e){}
