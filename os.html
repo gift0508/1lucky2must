@@ -9082,8 +9082,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     return '<button class="mini nxtab" data-nx="home" onclick="nxHome()">🏠 홈으로</button>'+
     '<button class="mini nxtab" data-nx="mine" data-rec="0" onclick="nxShowMine()">📘 나의 학습</button>'+
     (tr==="변시"?'<button class="mini nxtab" data-nx="sel" data-sel="1" onclick="ccOpenSel()">🔘 변시실전선택형</button><button class="mini nxtab" data-nx="oj" data-sel="1" onclick="ccOpenOJ()">📕 변시 오지문 최종정리</button>':'')+
-    '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 실전문제풀이(간단채점) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="openEngine(\'score\')">📊 실전답안첨삭(축문채점)</button>'+
     '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button>'+
+    '<span class="nxbr" aria-hidden="true"></span>'+
+    '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 실전문제풀이(간단채점) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="openEngine(\'score\')">📊 실전답안첨삭(축문채점)</button>'+
     '<button class="mini nxtab" data-nx="dt" onclick="ccOpenDt()">🎓 베리답안특강</button><button class="mini nxtab" data-nx="book" data-book="1" onclick="ccOpenBooks()">📚 교재</button><button class="mini nxtab" data-nx="story" data-story="1" onclick="ccOpenStory()">💬 이용의 이유</button>'+
     '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
@@ -9091,7 +9092,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const NX_LOCK=["sel","oj","qb2","qb3"];
   const nxMenuOpen=function(k){ if(window.adminAuthed) return true; const v=(window.CC_STAGE_OPEN||{})["실전메뉴"]; return v===true||(v&&typeof v==="object"&&v[k]===true); };
   const nxLockMark=function(){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ const k=b.getAttribute("data-nx"); if(NX_LOCK.indexOf(k)>=0) b.classList.toggle("nxlock",!nxMenuOpen(k)); }); };
-  try{ const st=document.createElement("style"); st.textContent="#engmenu .nxtab.nxlock{opacity:.55}#engmenu .nxtab.nxlock::after{content:' · 준비중';color:#E8C66A;font-weight:800;font-size:.85em}"; document.head.appendChild(st); }catch(e){}
+  try{ const st=document.createElement("style"); st.textContent="#engmenu{display:flex!important;flex-wrap:wrap!important;align-items:center}#engmenu .nxbr{flex-basis:100%;height:0;margin:0;padding:0}#engmenu .nxtab.nxlock{opacity:.55}#engmenu .nxtab.nxlock::after{content:' · 준비중';color:#E8C66A;font-weight:800;font-size:.85em}"; document.head.appendChild(st); }catch(e){}
   document.addEventListener("click",function(e){ const b=e.target&&e.target.closest&&e.target.closest("#engmenu .nxtab"); if(!b) return; const k=b.getAttribute("data-nx"); if(NX_LOCK.indexOf(k)<0||nxMenuOpen(k)) return; e.stopPropagation(); e.preventDefault(); try{ toast("🔒 준비중입니다 — 열리면 바로 이용할 수 있습니다"); }catch(_){} },true);
   setInterval(nxLockMark,1500);
   const setNav=function(){ const em=document.getElementById("engmenu"); if(!em) return; if(em.getAttribute("data-nxnav")==="1"&&em.querySelector(".nxtab")) return;
@@ -13521,7 +13522,7 @@ var qrcode = function() {
 #stModal .sti .nm{font-size:12.5px;color:#9fb0c3}
 #stModal .sti .dt{font-size:11.5px;color:#9fb0c3;margin-left:auto}
 #stModal .sttab{display:flex;gap:6px;margin:8px 0 12px}#stModal .sttab button{font:inherit;font-size:14px;font-weight:800;padding:8px 16px;border-radius:9px;border:1px solid #4a6079;background:transparent;color:#e8eef6;cursor:pointer}#stModal .sttab button.on{background:#e8b947;border-color:#e8b947;color:#16202b}
-#stModal .stbio{text-align:center}#stModal .stbio img{width:100%;max-width:540px;height:auto;border-radius:12px;display:block;margin:0 auto}
+#stModal .stbio{text-align:center}#stModal .stbio img{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);border-radius:12px;display:block;margin:0 auto}
 #stModal .sti .bd{white-space:pre-wrap;line-height:1.7;font-size:14px;margin-top:6px;word-break:break-word}
 </style>
 <script>
