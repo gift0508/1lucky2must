@@ -13012,75 +13012,85 @@ var qrcode = function() {
   try{ var st=document.createElement("style"); st.textContent='body:not([data-exam="변시"]) #engmenu [data-sel]{display:none!important}#heroMe #hmOut{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:800;padding:6px 14px;border:1.5px solid #d9695c;border-radius:8px;background:rgba(217,105,92,.10);color:#d9695c;cursor:pointer;transition:.15s;letter-spacing:0}#heroMe #hmOut:hover{background:#d9695c;color:#fff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(217,105,92,.35)}'; document.head.appendChild(st); }catch(e){}
 
   /* ═══ 📕 변시 오지문 최종정리 (2026-11-30) — 변시 전용 · 기출 440 + 모의고사 507
-     지문 속 밑줄 번호 중 틀린 부분을 고르는 방식 · 맞히면 바른 문장 + ✕ 이유(근거 점검 중인 147개는 답만) · 기록은 이 기기에 저장 ═══ */
+     실전선택형과 같은 암기 단계(정원 40지문씩): 풀이문제대기 → 암기도전 → 암기성공1 → 암기성공2 → 🏆 장기기억(CLEAR)
+     처음 고른 번호가 맞으면 한 단계 위로 · 틀리면 암기도전으로 · 내려받기·응시권 없음 · 기록은 이 기기에 저장 ═══ */
   (function(){
-    var OJ=null, ST={kind:"기출",ch:"",mok:"",mode:"seq",i:0,list:[]}, LK="cc_oj_v1";
-    var N="①②③④⑤⑥";
+    var OJ=null, BY={}, KIND="기출", LV=1, CAP={1:40,2:40,3:40}, LK="cc_oj_box_v1";
+    var N="①②③④⑤⑥", CLR={1:"#d9534f",2:"#c98a1b",3:"#2f7d4f"};
+    var css='#ojW{position:fixed;inset:0;z-index:9000;background:#f6f4ee;overflow:auto;font-family:inherit}#ojW .top{position:sticky;top:0;background:#0D1F3C;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:2}#ojW .top b{color:#E8C66A}#ojW .x{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}#ojW .wrap{max-width:1200px;margin:0 auto;padding:16px 16px 70px}#ojW .lay{display:grid;grid-template-columns:minmax(0,7fr) minmax(260px,3fr);gap:16px;height:clamp(460px,calc(100vh - 150px),620px)}#ojW .main,#ojW .side{min-height:0;height:100%}#ojW .lay .card,#ojW .lay .gz{height:100%;box-sizing:border-box;margin:0;overflow:auto;display:flex;flex-direction:column}#ojW .lay .card .nav{margin-top:auto;padding-top:14px}#ojW .lay .card.empty{justify-content:center}#ojW .lay .gz .bar{margin-top:auto!important;margin-bottom:0}@media(max-width:760px){#ojW .lay{grid-template-columns:1fr;height:auto}#ojW .main,#ojW .side{height:auto}#ojW .lay .card,#ojW .lay .gz{height:auto}#ojW .side{order:-1}}#ojW .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}#ojW .tb{font:inherit;font-size:14px;font-weight:800;padding:8px 14px;border-radius:9px;border:1.5px solid #d8d2c2;background:#fff;color:#0D1F3C;cursor:pointer}#ojW .tb.on{background:#0D1F3C;color:#fff;border-color:#0D1F3C}#ojW select{font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;border:1.5px solid #d8d2c2;background:#fff;max-width:100%}#ojW .card{background:#fff;border:1px solid #e4e1d8;border-radius:16px;padding:18px 20px;box-shadow:0 6px 18px rgba(13,31,60,.05)}#ojW .meta{font-size:12.5px;color:#7a7f8c;margin-bottom:6px}#ojW .ask{font-weight:800;color:#0D1F3C;margin-bottom:10px}#ojW .st{font-size:16.5px;line-height:2.45}#ojW .u{border-bottom:2.5px solid #0D1F3C;cursor:pointer;padding-bottom:1px}#ojW .u sub{font-size:12px;color:#B8860B;font-weight:800;margin-left:1px}#ojW .u.ok{border-color:#2f7d4f;background:#e7f4ec}#ojW .u.no{border-color:#b04a3a;background:#fbe9e6}#ojW .res{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.75;display:none}#ojW .res.g{display:block;background:#eef7f1;border:1px solid #bfe0cb}#ojW .res.r{display:block;background:#fbefec;border:1px solid #f0c9c1;color:#8a2f22}#ojW .fix{margin-top:6px;padding:9px 11px;background:#fff;border-left:4px solid #2f7d4f;border-radius:0 8px 8px 0;color:#16351f;font-weight:600}#ojW .why{margin-top:8px;color:#333}#ojW .nav{display:flex;gap:10px;margin-top:14px;justify-content:space-between;align-items:center}#ojW .nb{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:1.5px solid #0D1F3C;background:#fff;color:#0D1F3C;cursor:pointer}#ojW .nb.p{background:#0D1F3C;color:#fff}#ojW .sum{font-size:13px;color:#555}#ojW .empty{text-align:center;color:#7a7f8c;padding:40px 10px}#ojW .gz{background:#fff;border:1px solid #e4e1d8;border-radius:16px;padding:14px 18px;margin-bottom:12px}#ojW .gr{margin:6px 0}#ojW .gl{display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:#0D1F3C}#ojW .gb{height:10px;border:1px solid #e4e1d8;border-radius:99px;overflow:hidden;margin-top:4px;background:#faf9f5}#ojW .gf{height:100%;border-radius:99px}#ojW .lt{font:inherit;font-size:13px;font-weight:800;padding:7px 12px;border-radius:9px;border:1.5px solid #d8d2c2;background:#fff;color:#0D1F3C;cursor:pointer}#ojW .lt.on{background:#B8860B;border-color:#B8860B;color:#fff}#ojW .lt.lk{opacity:.45;cursor:not-allowed}#ojW .mv{margin-top:8px;font-weight:800}';
     var esc=function(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+    var LVN=function(i){ return i===0?"풀이문제대기단계":(i===1?"암기도전단계":"암기성공"+(i-1)+"단계"); };
     var key=function(){ try{ return LK+"_"+((typeof ccUid!=="undefined"&&ccUid)||(window.ccViewUid)||"me"); }catch(e){ return LK; } };
-    var rec=function(){ try{ return JSON.parse(localStorage.getItem(key())||"{}")||{}; }catch(e){ return {}; } };
-    var save=function(id,v){ try{ var r=rec(); if(!(id in r)||v===0) r[id]=v; if(v===1&&r[id]===0) r[id]=0; localStorage.setItem(key(),JSON.stringify(r)); }catch(e){} };
-    var css='#ojW{position:fixed;inset:0;z-index:9000;background:#f6f4ee;overflow:auto;font-family:inherit}#ojW .top{position:sticky;top:0;background:#0D1F3C;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:2}#ojW .top b{color:#E8C66A}#ojW .x{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}#ojW .wrap{max-width:860px;margin:0 auto;padding:16px 16px 70px}#ojW .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}#ojW .tb{font:inherit;font-size:14px;font-weight:800;padding:8px 14px;border-radius:9px;border:1.5px solid #d8d2c2;background:#fff;color:#0D1F3C;cursor:pointer}#ojW .tb.on{background:#0D1F3C;color:#fff;border-color:#0D1F3C}#ojW select{font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;border:1.5px solid #d8d2c2;background:#fff;max-width:100%}#ojW .card{background:#fff;border:1px solid #e4e1d8;border-radius:16px;padding:18px 20px;box-shadow:0 6px 18px rgba(13,31,60,.05)}#ojW .meta{font-size:12.5px;color:#7a7f8c;margin-bottom:6px}#ojW .ask{font-weight:800;color:#0D1F3C;margin-bottom:10px}#ojW .st{font-size:16.5px;line-height:2.45}#ojW .u{border-bottom:2.5px solid #0D1F3C;cursor:pointer;padding-bottom:1px}#ojW .u sub{font-size:12px;color:#B8860B;font-weight:800;margin-left:1px}#ojW .u.ok{border-color:#2f7d4f;background:#e7f4ec}#ojW .u.no{border-color:#b04a3a;background:#fbe9e6}#ojW .res{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.75;display:none}#ojW .res.g{display:block;background:#eef7f1;border:1px solid #bfe0cb}#ojW .res.r{display:block;background:#fbefec;border:1px solid #f0c9c1;color:#8a2f22}#ojW .fix{margin-top:6px;padding:9px 11px;background:#fff;border-left:4px solid #2f7d4f;border-radius:0 8px 8px 0;color:#16351f;font-weight:600}#ojW .why{margin-top:8px;color:#333}#ojW .nav{display:flex;gap:10px;margin-top:14px;justify-content:space-between;align-items:center}#ojW .nb{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:1.5px solid #0D1F3C;background:#fff;color:#0D1F3C;cursor:pointer}#ojW .nb.p{background:#0D1F3C;color:#fff}#ojW .sum{font-size:13px;color:#555}#ojW .empty{text-align:center;color:#7a7f8c;padding:40px 10px}';
-    function ensure(){ if(document.getElementById("ojCss")) return; var st=document.createElement("style"); st.id="ojCss"; st.textContent=css; document.head.appendChild(st); }
-    function build(){
-      var L=OJ.filter(function(x){ return x.kind===ST.kind&&(!ST.ch||x.ch===ST.ch)&&(!ST.mok||x.mok===ST.mok); });
-      if(ST.mode==="wrong"){ var r=rec(); L=L.filter(function(x){ return r[x.id]===0; }); }
-      if(ST.mode==="mix"){ L=L.slice(); for(var i=L.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=L[i]; L[i]=L[j]; L[j]=t; } }
-      ST.list=L; ST.i=0;
-    }
-    function opts(arr,cur,all){ return '<option value="">'+all+'</option>'+arr.map(function(v){ return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'; }).join(""); }
-    function uniq(a){ var s=[]; a.forEach(function(v){ if(v&&s.indexOf(v)<0) s.push(v); }); return s; }
+    var DB=null;
+    function load(){ if(DB) return DB; try{ DB=JSON.parse(localStorage.getItem(key())||"{}")||{}; }catch(e){ DB={}; } return DB; }
+    function save(){ try{ localStorage.setItem(key(),JSON.stringify(DB)); }catch(e){} }
+    function S(k){ var d=load(); var o=d[k]=d[k]||{}; o.lv=o.lv||{1:[],2:[],3:[]}; o.clear=o.clear||[]; o.seen=o.seen||{}; o.ep=o.ep||{}; o.op=o.op||{};
+      [1,2,3].forEach(function(i){ o.lv[i]=(o.lv[i]||[]).filter(function(id){ return BY[id]; }); }); return o; }
+    function pool(k){ var o=S(k); return OJ.filter(function(x){ return x.kind===k&&!o.seen[x.id]; }); }
+    function countNew(o){ return o.lv[1].filter(function(id){ return !o.ep[id]; }).length; }
+    function pullSet(k){ var o=S(k), p=pool(k), n=0; while(p.length&&n<CAP[1]){ var x=p.shift(); o.seen[x.id]=1; o.lv[1].push(x.id); n++; } return n; }
+    function refill(k){ var o=S(k); if(countNew(o)===0&&pool(k).length) pullSet(k); }
+    function updOpen(o){ for(var i=2;i<=3;i++){ var c=o.lv[i].length; if(c>=CAP[i]) o.op[i]=true; else if(c===0) o.op[i]=false; else if(o.op[i]===undefined) o.op[i]=false; } }
+    function fallback(k){ var o=S(k); if(o.lv[1].length||pool(k).length) return 0; for(var i=2;i<=3;i++) if(o.lv[i].length) return i; return 0; }
+    function locked(i){ if(i===1) return false; var o=S(KIND); updOpen(o); return !(o.op[i]||fallback(KIND)===i); }
+    function pickLv(){ if(S(KIND).lv[LV].length&&!locked(LV)) return; for(var i=1;i<=3;i++){ if(S(KIND).lv[i].length&&!locked(i)){ LV=i; return; } } LV=1; }
     function draw(){
       var W=document.getElementById("ojW"); if(!W) return;
-      var base=OJ.filter(function(x){ return x.kind===ST.kind; });
-      var chs=uniq(base.map(function(x){ return x.ch; }));
-      var moks=uniq(base.filter(function(x){ return !ST.ch||x.ch===ST.ch; }).map(function(x){ return x.mok; }));
-      var r=rec(), done=base.filter(function(x){ return x.id in r; }).length, wr=base.filter(function(x){ return r[x.id]===0; }).length;
-      var h='<div class="bar"><button class="tb'+(ST.kind==="기출"?' on':'')+'" data-k="기출">기출 오지문 '+OJ.filter(function(x){return x.kind==="기출";}).length+'</button><button class="tb'+(ST.kind==="모의"?' on':'')+'" data-k="모의">모의고사 오지문 '+OJ.filter(function(x){return x.kind==="모의";}).length+'</button><span class="sum">푼 문제 '+done+' · 다시 볼 문제 '+wr+'</span></div>';
-      h+='<div class="bar"><select id="ojCh">'+opts(chs,ST.ch,"전체 분야")+'</select><select id="ojMok">'+opts(moks,ST.mok,"전체 목차")+'</select>';
-      h+='<button class="tb'+(ST.mode==="seq"?' on':'')+'" data-m="seq">순서대로</button><button class="tb'+(ST.mode==="mix"?' on':'')+'" data-m="mix">섞어서</button><button class="tb'+(ST.mode==="wrong"?' on':'')+'" data-m="wrong">틀린 것만</button></div>';
-      var L=ST.list, x=L[ST.i];
-      if(!x){ h+='<div class="card empty">'+(ST.mode==="wrong"?"다시 볼 문제가 없습니다.":"해당하는 지문이 없습니다.")+'</div>'; }
+      refill(KIND); var o=S(KIND); updOpen(o); pickLv(); save();
+      var tot=OJ.filter(function(x){ return x.kind===KIND; }).length, wait=pool(KIND).length;
+      var h='<div class="bar"><button class="tb'+(KIND==="기출"?' on':'')+'" data-k="기출">기출 오지문 '+OJ.filter(function(x){return x.kind==="기출";}).length+'</button><button class="tb'+(KIND==="모의"?' on':'')+'" data-k="모의">모의고사 오지문 '+OJ.filter(function(x){return x.kind==="모의";}).length+'</button></div>';
+      var g='<div class="gz"><div class="gl" style="font-size:15px;margin-bottom:4px">📈 암기 단계 <span style="color:#7a7f8c;font-weight:600;font-size:12.5px">정원 40지문씩</span></div>';
+      g+='<div class="gr"><div class="gl"><span>풀이문제대기단계</span><span>'+wait+'</span></div></div>';
+      for(var i=1;i<=3;i++){ var c=o.lv[i].length, pct=Math.min(100,Math.round(c/CAP[i]*100));
+        g+='<div class="gr"><div class="gl"><span>'+LVN(i)+'</span><span style="color:'+CLR[i]+'">'+c+'/'+CAP[i]+'</span></div><div class="gb"><div class="gf" style="width:'+pct+'%;background:'+CLR[i]+'"></div></div></div>'; }
+      g+='<div class="gr"><div class="gl"><span>🏆 장기기억장치 (CLEAR)</span><span style="color:#B8860B">'+o.clear.length+' / '+tot+'</span></div></div>';
+      g+='<div class="bar" style="flex-direction:column;align-items:stretch;gap:6px">'+[1,2,3].map(function(i){ var lk=locked(i); return '<button class="lt'+(i===LV?' on':'')+(lk?' lk':'')+'" data-lv="'+i+'">'+LVN(i)+' '+o.lv[i].length+'</button>'; }).join("")+'</div></div>';
+      var id=o.lv[LV][0], x=id&&BY[id];
+      var c='';
+      if(!x){ c+='<div class="card empty">'+(o.clear.length>=tot?'🎉 '+(KIND==="기출"?"기출":"모의고사")+' 오지문 '+tot+'개를 모두 장기기억장치로 옮겼습니다.':LVN(LV)+'에 남은 지문이 없습니다. (다음 단계는 정원 40이 차면 열립니다)')+'</div>'; }
       else{
-        var q=x.q, sp=x.sp, out="", pos=0;
-        sp.forEach(function(s,k){ out+=esc(q.slice(pos,s[0]))+'<span class="u" data-i="'+(k+1)+'">'+esc(q.slice(s[0],s[1]))+'<sub>'+N[k]+'</sub></span>'; pos=s[1]; });
+        var q=x.q, out="", pos=0;
+        x.sp.forEach(function(sp,k){ out+=esc(q.slice(pos,sp[0]))+'<span class="u" data-i="'+(k+1)+'">'+esc(q.slice(sp[0],sp[1]))+'<sub>'+N[k]+'</sub></span>'; pos=sp[1]; });
         out+=esc(q.slice(pos));
-        h+='<div class="card"><div class="meta">'+(x.kind==="기출"?"변시 ":"모의고사 ")+esc(x.src)+' · '+esc(x.mok||x.ch||"")+'</div><div class="ask">다음 지문에서 틀린 부분을 고르시오.</div><div class="st" id="ojSt">'+out+'</div><div class="res" id="ojRes"></div>';
-        h+='<div class="nav"><button class="nb" id="ojPrev">◀ 이전</button><span class="sum">'+(ST.i+1)+' / '+L.length+'</span><button class="nb p" id="ojNext">다음 ▶</button></div></div>';
+        c+='<div class="card"><div class="meta">'+(x.kind==="기출"?"변시 ":"모의고사 ")+esc(x.src)+' · '+esc(x.mok||x.ch||"")+' · <b style="color:'+CLR[LV]+'">'+LVN(LV)+'</b></div><div class="ask">다음 지문에서 틀린 부분을 고르시오.</div><div class="st" id="ojSt">'+out+'</div><div class="res" id="ojRes"></div>';
+        c+='<div class="nav"><span class="sum">'+LVN(LV)+' '+o.lv[LV].length+'지문 남음</span><button class="nb p" id="ojNext" style="display:none">다음 ▶</button></div></div>';
       }
+      h+='<div class="lay"><div class="main">'+c+'</div><div class="side">'+g+'</div></div>';
       W.querySelector(".wrap").innerHTML=h;
-      W.querySelectorAll("[data-k]").forEach(function(b){ b.onclick=function(){ ST.kind=b.getAttribute("data-k"); ST.ch=""; ST.mok=""; build(); draw(); }; });
-      W.querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ ST.mode=b.getAttribute("data-m"); build(); draw(); }; });
-      var c=document.getElementById("ojCh"); if(c) c.onchange=function(){ ST.ch=c.value; ST.mok=""; build(); draw(); };
-      var m=document.getElementById("ojMok"); if(m) m.onchange=function(){ ST.mok=m.value; build(); draw(); };
-      var pv=document.getElementById("ojPrev"); if(pv) pv.onclick=function(){ if(ST.i>0){ ST.i--; draw(); } };
-      var nx=document.getElementById("ojNext"); if(nx) nx.onclick=function(){ if(ST.i<ST.list.length-1){ ST.i++; draw(); W.scrollTop=0; } else { try{ toast("마지막 지문입니다"); }catch(e){} } };
+      W.querySelectorAll("[data-k]").forEach(function(b){ b.onclick=function(){ KIND=b.getAttribute("data-k"); LV=1; draw(); }; });
+      W.querySelectorAll("[data-lv]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-lv"); if(locked(i)){ try{ toast("🔒 "+LVN(i)+"는 정원 40이 차면 열립니다"); }catch(e){} return; } LV=i; draw(); }; });
       var stEl=document.getElementById("ojSt"); if(!stEl||!x) return;
       var tried=false, solved=false;
       stEl.onclick=function(e){
         var u=e.target.closest&&e.target.closest(".u"); if(!u||solved) return;
         var i=+u.getAttribute("data-i"), ok=(x.ok||[x.w]).indexOf(i)>=0, R=document.getElementById("ojRes");
-        if(ok){
-          solved=true; u.classList.add("ok"); save(x.id,tried?0:1);
-          var main=stEl.querySelector('.u[data-i="'+x.w+'"]'); if(main) main.classList.add("ok");
-          R.className="res g";
-          R.innerHTML='<b style="color:#2f7d4f">정답 — 이 부분이 틀렸어요.</b>'+(i!==x.w?' <span style="color:#555">(핵심은 '+N[x.w-1]+'번이에요.)</span>':'')+'<div class="fix">바른 문장 · '+esc(x.fix)+'</div>'+(x.e?'<div class="why">✕ 이유 · '+esc(x.e)+'</div>':'');
-        } else {
-          tried=true; u.classList.add("no"); save(x.id,0);
-          R.className="res r"; R.textContent="이 부분은 맞는 내용이에요. 다시 골라 보세요.";
-        }
+        if(!ok){ tried=true; u.classList.add("no"); R.className="res r"; R.textContent="이 부분은 맞는 내용이에요. 다시 골라 보세요."; return; }
+        solved=true; u.classList.add("ok"); var main=stEl.querySelector('.u[data-i="'+x.w+'"]'); if(main) main.classList.add("ok");
+        /* 단계 이동 — 처음 고른 번호가 맞았을 때만 위로 */
+        var o2=S(KIND), from=LV, mv=""; o2.lv[from]=o2.lv[from].filter(function(z){ return z!==x.id; });
+        if(!tried){
+          if(from===3){ o2.clear.push({id:x.id,ts:Date.now()}); mv='🎉 장기기억장치로 이동!'; }
+          else if(o2.lv[from+1].length>=CAP[from+1]){ o2.lv[1].push(x.id); mv='🔒 '+LVN(from+1)+'가 가득 찼어요 — 먼저 비워 주세요 (암기도전단계로)'; }
+          else { if(from===1) o2.ep[x.id]=1; o2.lv[from+1].push(x.id); mv='✨ '+LVN(from+1)+'로!'; }
+        } else { if(from>1) o2.ep[x.id]=1; o2.lv[1].push(x.id); mv='💀 처음에 틀려서 암기도전단계로'; }
+        save();
+        R.className="res g";
+        R.innerHTML='<b style="color:#2f7d4f">정답 — 이 부분이 틀렸어요.</b>'+(i!==x.w?' <span style="color:#555">(핵심은 '+N[x.w-1]+'번이에요.)</span>':'')+'<div class="fix">바른 문장 · '+esc(x.fix)+'</div>'+(x.e?'<div class="why">✕ 이유 · '+esc(x.e)+'</div>':'')+'<div class="mv" style="color:'+(tried?'#b04a3a':'#2f7d4f')+'">'+mv+'</div>';
+        var nb=document.getElementById("ojNext"); nb.style.display=""; nb.onclick=function(){ draw(); W.scrollTop=0; };
       };
     }
+    function ensure(){ if(document.getElementById("ojCss")) return; var st=document.createElement("style"); st.id="ojCss"; st.textContent=css; document.head.appendChild(st); }
     window.ccOpenOJ=function(){
       if(ccExam()!=="변시"&&!window.adminAuthed){ try{ toast("변시 오지문 최종정리는 변호사시험 과정에서 씁니다"); }catch(e){} return; }
       ensure();
       var W=document.getElementById("ojW");
       if(!W){ W=document.createElement("div"); W.id="ojW"; W.innerHTML='<div class="top"><span>📕 <b>변시 오지문 최종정리</b> · 다음 지문에서 틀린 부분을 고르시오</span><button class="x" id="ojX">닫기 ✕</button></div><div class="wrap"><div class="card empty">불러오는 중…</div></div>'; document.body.appendChild(W); document.getElementById("ojX").onclick=function(){ W.remove(); }; }
-      if(OJ){ build(); draw(); return; }
+      DB=null;
+      if(OJ){ draw(); return; }
       Promise.resolve().then(function(){ return sb.from("cc_ojimun").select("id,kind,n,ch,mok,src,q,sp,ok,w,fix,e,fl,sort").order("sort").limit(2000); }).then(function(res){
-        if(res.error) throw res.error; OJ=res.data||[];
+        if(res.error) throw res.error; OJ=res.data||[]; OJ.forEach(function(x){ BY[x.id]=x; });
         if(!OJ.length){ W.querySelector(".wrap").innerHTML='<div class="card empty">아직 오지문이 서버에 올라가 있지 않습니다.</div>'; return; }
-        build(); draw();
+        draw();
       }).catch(function(e){ W.querySelector(".wrap").innerHTML='<div class="card empty">불러오지 못했습니다 — '+esc(e&&e.message||e)+'</div>'; });
     };
   })();
