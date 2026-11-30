@@ -3441,11 +3441,11 @@ function ccWBPrint(title,sub,list){
 
 /* ── 응시권: 수강생 「🎫 내 응시권」(남은 장수 · 사용·충전 내역 · 충전 신청) · 관리자 「충전 신청」(결제 확인 → 지급) ──
    쓰는 곳: 실전답안 제출 1장 · 오답집 받기 N장(관리자 설정)
-   충전: 묶음(1만원 5장 · 2만원 11장 · 3만원 17장 · 4만원 23장 · 5만원 30장) 한 번에 하나 → 1행2필 결제 → 관리자 [결제 확인 · 지급] */
+   충전: 묶음(1만원 5장 · 2만원 10장 · 3만원 15장 · 4만원 20장) 한 번에 하나 → 1행2필 결제 → 관리자 [결제 확인 · 지급] */
 var CC_TK={n:null,set:{},reqs:[],log:[]};
 function ccTkEsc(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function ccTkPacks(set){
-  const raw=(set&&set.ticket_packs)||"10000:5,20000:11,30000:17,40000:23,50000:30";
+  const raw=(set&&set.ticket_packs)||"10000:5,20000:10,30000:15,40000:20";
   return raw.split(",").map(function(x){ const a=x.trim().split(":"); return {price:+a[0],n:+a[1]}; }).filter(function(p){ return p.price>0&&p.n>0; });
 }
 function ccTkWon(p){ return (p%10000===0)?(p/10000)+"만원":p.toLocaleString()+"원"; }
@@ -3550,7 +3550,7 @@ function ccTkAdminPanel(){
   const anchor=document.getElementById("ccWBPanel")||document.getElementById("ccQBPanel")||document.getElementById("ccPwReqPanel"); if(!anchor) return null;
   pn=document.createElement("div"); pn.className="panel"; pn.style.marginTop="22px"; pn.id="ccTkPanel";
   pn.innerHTML='<h3>🎫 응시권 충전 신청 <span id="ccTkPendN" style="color:var(--gold);font-size:.9rem"></span></h3>'+
-    '<div class="sub">수강생이 묶음(1만원 5장 · 2만원 11장 · 3만원 17장 · 4만원 23장 · 5만원 30장)을 하나 골라 신청 → 1행2필 결제 확인 → <b>[결제 확인 · 지급]</b>을 누르면 바로 들어갑니다 · 이 밖의 지급·조정은 수강생 상세의 [🎫 응시권 지급 · 조정]</div>'+
+    '<div class="sub">수강생이 묶음(1만원 5장 · 2만원 10장 · 3만원 15장 · 4만원 20장)을 하나 골라 신청 → 1행2필 결제 확인 → <b>[결제 확인 · 지급]</b>을 누르면 바로 들어갑니다 · 이 밖의 지급·조정은 수강생 상세의 [🎫 응시권 지급 · 조정]</div>'+
     '<div class="wbrow"><b>💳 결제 안내</b> 결제 페이지 주소 <input id="tkPayUrl" style="flex:1;min-width:220px" placeholder="https://… (정해지면 넣기 · 비워 두면 버튼 없음)"></div>'+
     '<div class="wbrow"><b></b> 안내 문구 <input id="tkPayGuide" style="flex:1;min-width:220px" placeholder="예) 입금 계좌: ○○은행 000-000 (예금주 1행2필)"> <button class="mini" onclick="ccTkSaveSet()">저장</button></div>'+
     '<div class="wbrow"><label class="ccchk"><input type="checkbox" id="ccTkAll" onchange="ccTkAdminRender()"> 처리 끝난 신청도 보기</label></div>'+
@@ -9884,59 +9884,60 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
 })();
 </script>
 <script>
-/* ═══ 🎁 응시권 선물하기 (2026-11-21) — 시상 응시권만 · 수강생 아이디로만 · 한 달 최대 2장 · 되돌릴 수 없음 · 관리자 기록
-   SQL: nomusa_gift.sql ═══ */
+/* ═══ 🎫 응시권 두 종류 (2026-11-30) — 시상응시권 · 구매응시권 · 시상 먼저 사용 · 환불은 구매분만 장당 2,000원(시상분은 폐기)
+   · 선물하기 삭제 · 실전답안첨삭 3회마다 시상응시권 1장 · 반려 · 취소된 답안은 응시권 회복  — SQL: ticket_v2.sql ═══ */
 (function(){
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
-  const G={info:null,err:null,peek:null,login:"",n:1};
+  const W=function(n){ return String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,","); };
+  const G={info:null,err:null};
+  window.ccTkKindsHTML=function(I){
+    if(!I) return '<div class="tksub">불러오는 중…</div>';
+    return '<div class="gfkind">'+
+      '<div class="gk hof"><b>시상응시권</b><span>남은 <b>'+(I.hof_left||0)+'장</b></span><em>먼저 사용 · 환불 안 됨 (환불할 때 폐기)</em></div>'+
+      '<div class="gk buy"><b>구매응시권</b><span>남은 <b>'+(I.buy_left||0)+'장</b></span><em>환불 가능 · 1장 '+W(I.unit||2000)+'원</em></div>'+
+      '<div class="gknote">쓸 때는 시상응시권 → 구매응시권 순서 · 실전답안첨삭 3회마다 시상응시권 1장 (지금 '+(I.subs||0)+'회 · 다음 1장까지 '+(I.next_bonus||3)+'회) · 반려 · 취소된 답안은 쓴 응시권을 돌려 드립니다</div></div>';
+  };
   const box=function(){ const b=document.getElementById("ccTkBody"); if(!b) return null; let g=document.getElementById("ccGift"); if(!g){ g=document.createElement("div"); g.id="ccGift"; const big=b.querySelector(".tkuse")||b.querySelector(".tkbig"); if(big&&big.nextSibling) b.insertBefore(g,big.nextSibling); else b.appendChild(g); } return g; };
-  const draw=function(){ const g=box(); if(!g) return; const I=G.info;
-    /* 응시권 세 가지 (2026-11-21): 구매 · 시상 · 선물받은 */
-    let h='<div class="tkh">🎫 내 응시권 나누어 보기</div><div class="gfkind">'+
-      '<div class="gk buy"><b>구매 응시권</b><span>'+(I?'구매 '+I.buy+'장 · 남은 <b>'+I.buy_left+'장</b>':'…')+'</span><em>환불이 가능합니다</em></div>'+
-      '<div class="gk hof"><b>시상 응시권</b><span>'+(I?'받은 '+I.hof+'장 · 선물함 '+I.sent+'장 · 남은 <b>'+I.hof_left+'장</b>':'…')+'</span><em>환불대상 아님 · 선물 가능</em></div>'+
-      '<div class="gk recv"><b>선물받은 응시권</b><span>'+(I?'받은 '+I.recv+'장 · 남은 <b>'+I.recv_left+'장</b>':'…')+'</span><em>환불대상 아님</em></div>'+
-      '<div class="gknote">응시권을 쓸 때는 선물받은 응시권 → 시상 응시권 → 구매 응시권 순서로 씁니다</div></div>';
-    h+='<div class="tkh">🎁 응시권 선물하기 <small>시상으로 받은 응시권만 · 한 달에 최대 2장</small></div>';
-    if(G.err) h+='<div class="tksub">선물하기를 준비하고 있습니다</div>';
-    else if(!I) h+='<div class="tksub">불러오는 중…</div>';
-    else{ const can=Math.min(I.giftable,I.month_left);
-      h+='<div class="gfst">선물할 수 있는 시상 응시권 <b>'+I.giftable+'장</b> · 이번 달 남은 선물 <b>'+I.month_left+'장</b></div>';
-      if(can<=0) h+='<div class="tksub">'+(I.giftable<=0?'선물할 수 있는 시상 응시권이 없습니다 — 산 응시권과 선물로 받은 응시권은 선물할 수 없습니다':'이번 달 선물은 모두 했습니다 — 다음 달에 다시 선물할 수 있습니다')+'</div>';
-      else{ h+='<div class="gfrow"><input id="gfLogin" placeholder="받는 사람 아이디 (행정법 학습OS 수강생)" value="'+E(G.login)+'"><button class="tklink gfb" onclick="ccGiftPeek()">받는 사람 확인</button></div>';
-        if(G.peek){ h+='<div class="gfpeek">받는 사람: <b>'+E(G.peek)+'</b> ('+E(G.login)+')</div><div class="gfn">'+[1,2].filter(function(n){ return n<=can; }).map(function(n){ return '<button class="tkpack gfp'+(G.n===n?' on':'')+'" onclick="ccGiftN('+n+')"><b>'+n+'장</b></button>'; }).join("")+'</div>'+
-          '<div class="gfwarn">⚠️ 보낸 뒤에는 되돌릴 수 없습니다</div><button class="tkpay gfgo" onclick="ccGiftSend()">🎁 '+G.n+'장 선물하기</button>'; } } }
-    g.innerHTML=h; };
-  const loadInfo=async function(){ try{ const r=await sb.rpc("cc_ticket_gift_info"); if(r.error) throw r.error; G.info=r.data||{giftable:0,month_left:0}; G.err=null; }catch(e){ console.warn("[선물]",e); G.err=e; } draw(); };
+  const draw=function(){ const g=box(); if(!g) return;
+    g.innerHTML='<div class="tkh">🎫 내 응시권 나누어 보기</div>'+(G.err?'<div class="tksub">응시권 정보를 불러오지 못했습니다</div>':ccTkKindsHTML(G.info)); };
+  const loadInfo=async function(){ try{ const r=await sb.rpc("cc_ticket_info"); if(r.error) throw r.error; G.info=r.data||null; G.err=null; }catch(e){ console.warn("[응시권]",e); G.err=e; } draw(); };
+  window.ccTkInfo=async function(){ try{ const r=await sb.rpc("cc_ticket_info"); if(r.error) throw r.error; return r.data||null; }catch(e){ return null; } };
   try{ const o=window.ccTkRender||ccTkRender; window.ccTkRender=ccTkRender=function(){ const r=o.apply(this,arguments); try{ draw(); loadInfo(); }catch(e){} return r; }; }catch(e){ console.warn(e); }
-  window.ccGiftN=function(n){ G.n=n; draw(); };
-  window.ccGiftPeek=async function(){ const i=document.getElementById("gfLogin"); const v=i?i.value.trim():""; if(!v){ toast("받는 사람 아이디를 적어 주세요"); return; } G.login=v; G.peek=null;
-    try{ const r=await sb.rpc("cc_ticket_gift_peek",{p_login:v}); if(r.error) throw r.error; G.peek=r.data; G.n=1; }catch(e){ alert(typeof ccErr==="function"?ccErr(e):e.message); } draw(); };
-  window.ccGiftSend=async function(){ if(!G.peek||!G.login) return;
-    if(!confirm(G.peek+"("+G.login+")님께 실전답안첨삭(축문채점) 응시권 "+G.n+"장을 선물할까요?\n\n보낸 뒤에는 되돌릴 수 없습니다.")) return;
-    try{ const r=await sb.rpc("cc_ticket_gift",{p_login:G.login,p_n:G.n}); if(r.error) throw r.error; toast("🎁 응시권 "+G.n+"장을 선물했습니다");
-      G.peek=null; G.login=""; try{ if(typeof r.data==="number") ccTkSet(r.data); }catch(e){} try{ await ccTkLoad(); }catch(e){} ccTkRender();
-    }catch(e){ alert("선물하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); } };
-  /* 관리자: 🎁 응시권 선물 기록 */
+  /* 관리자: 🎫 응시권 현황 */
   const admBox=function(){ let p=document.getElementById("ccGiftAdm"); if(p) return p; const s=document.getElementById("ccSubs"); const pn=s&&s.closest(".panel"); if(!pn) return null;
     p=document.createElement("div"); p.className="panel"; p.id="ccGiftAdm"; p.style.marginTop="22px"; pn.parentNode.insertBefore(p,pn.nextSibling); return p; };
   window.ccGiftAdmLoad=async function(){ const p=admBox(); if(!p||typeof sb==="undefined"||!sb) return;
-    p.innerHTML='<h3>🎫 응시권 현황 · 🎁 선물 기록</h3><div class="sub">구매 응시권만 환불대상 · 시상 응시권은 선물하면 줄어듦 · 선물받은 응시권은 환불대상 아님 · 쓰는 순서: 선물받은 → 시상 → 구매</div><div id="ccTkKind">불러오는 중…</div><div class="stt" style="margin:16px 0 6px;font-weight:800">🎁 선물 기록 — 누가 누구에게 몇 장</div><div id="ccGiftAdmL">불러오는 중…</div>';
-    try{ const k=await sb.rpc("cc_ticket_admin_all"); if(k.error) throw k.error; const R=(k.data||[]).filter(function(x){ const b=x.b||{}; return (b.balance||b.buy||b.hof||b.recv); });
-      document.getElementById("ccTkKind").innerHTML=R.length?'<div class="tkk"><div class="tkkr h"><span>수강생</span><span>남은 응시권</span><span>구매 (구매 / 남은)</span><span>시상 (받은 / 선물함 / 남은)</span><span>선물받은 (받은 / 남은)</span><span>환불 가능</span></div>'+
-        R.map(function(x){ const b=x.b||{}; return '<div class="tkkr"><span><b>'+E(x.name||x.login_id)+'</b> <small>'+E(x.login_id)+'</small></span><span>'+b.balance+'장</span><span>'+b.buy+' / <b>'+b.buy_left+'</b></span><span>'+b.hof+' / '+b.sent+' / <b>'+b.hof_left+'</b></span><span>'+b.recv+' / <b>'+b.recv_left+'</b></span><span class="rf">'+b.refundable+'장</span></div>'; }).join("")+'</div>':'<div class="sub">응시권을 가진 수강생이 없습니다</div>';
-    }catch(e){ const el=document.getElementById("ccTkKind"); if(el) el.innerHTML='<div class="sub">선물하기 SQL(nomusa_gift.sql)을 아직 실행하지 않았거나 불러오지 못했습니다</div>'; }
-    const L=document.getElementById("ccGiftAdmL");
-    try{ const r=await sb.rpc("cc_ticket_gift_admin",{p_limit:200}); if(r.error) throw r.error; const rows=r.data||[];
-      L.innerHTML=rows.length?'<div class="gfadm">'+rows.map(function(x){ const d=new Date(x.created_at); return '<div class="gfar"><span>'+(d.getMonth()+1)+'/'+d.getDate()+'</span><span><b>'+E(x.from_name||x.from_login)+'</b> <small>'+E(x.from_login)+'</small> → <b>'+E(x.to_name||x.to_login)+'</b> <small>'+E(x.to_login)+'</small></span><span>'+x.n+'장</span></div>'; }).join("")+'</div>':'<div class="sub">아직 선물 기록이 없습니다</div>';
-    }catch(e){ L.innerHTML='<div class="sub">선물하기 SQL(nomusa_gift.sql)을 아직 실행하지 않았거나 불러오지 못했습니다</div>'; } };
+    const keep=p.classList.contains("ccop");
+    p.innerHTML='<h3>🎫 응시권 현황</h3><div class="sub">시상응시권 먼저 사용 · 환불은 구매응시권만 장당 2,000원 (남은 시상응시권은 환불 때 폐기) · 실전답안첨삭 3회마다 시상응시권 1장 · 환불 처리는 수강생 퇴원 처리 화면의 [환불 완료 기록]</div><div id="ccTkKind">불러오는 중…</div>';
+    if(keep) p.classList.add("ccop");
+    try{ const k=await sb.rpc("cc_ticket_admin_all"); if(k.error) throw k.error; const R=(k.data||[]).filter(function(x){ const b=x.b||{}; return b.balance||b.subs; });
+      document.getElementById("ccTkKind").innerHTML=R.length?'<div class="tkk"><div class="tkkr h"><span>수강생</span><span>남은 응시권</span><span>시상</span><span>구매</span><span>환불 가능 금액</span><span>첨삭 (보너스)</span></div>'+
+        R.map(function(x){ const b=x.b||{}; return '<div class="tkkr"><span><b>'+E(x.name||x.login_id)+'</b> <small>'+E(x.login_id)+'</small></span><span>'+(b.balance||0)+'장</span><span>'+(b.hof_left||0)+'장</span><span>'+(b.buy_left||0)+'장</span><span class="rf">'+W(b.refund_won)+'원</span><span>'+(b.subs||0)+'회 ('+(b.bonus||0)+'장)</span></div>'; }).join("")+'</div>':'<div class="sub">응시권을 가진 수강생이 없습니다</div>';
+    }catch(e){ const el=document.getElementById("ccTkKind"); if(el) el.innerHTML='<div class="sub">응시권 새 규칙 SQL(ticket_v2.sql)을 아직 실행하지 않았거나 불러오지 못했습니다</div>'; } };
   try{ const o=window.ccOpenAdmin; if(o) window.ccOpenAdmin=ccOpenAdmin=async function(){ const r=await o.apply(this,arguments); try{ ccGiftAdmLoad(); }catch(e){} return r; }; }catch(e){}
+  /* 관리자: 실전답안첨삭 「반려 · 응시권 회복」 */
+  window.ccSubReturn=async function(id){
+    const why=prompt("반려 사유 (수강생 기록에 남습니다 · 비워도 됨)\n\n반려하면 이 답안에 쓴 응시권을 그대로 돌려줍니다.",""); if(why==null) return;
+    try{ const r=await sb.rpc("cc_return_submission",{p_id:id,p_status:"반려",p_reason:why}); if(r.error) throw r.error;
+      const x=(typeof ccSubs!=="undefined"&&ccSubs||[]).find(function(y){ return y.id===id; }); if(x) x.status="반려";
+      try{ toast("반려했습니다 — 응시권을 돌려줬습니다"); }catch(e){} try{ ccRenderSubs(); }catch(e){} try{ ccGiftAdmLoad(); }catch(e){}
+    }catch(e){ alert("반려하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); } };
+  try{ const o=window.ccRenderSubs; if(o) window.ccRenderSubs=function(){ const r=o.apply(this,arguments);
+      try{ document.querySelectorAll("#ccSubs details.ccsub").forEach(function(d,i){ const s=(ccSubs||[])[i]; if(!s||s.status!=="첨삭 대기"||d.querySelector(".ccret")) return;
+        const at=d.querySelector('button[onclick^="ccSubDone"]')||d.querySelector("button");
+        const h='<button class="mini ccret" style="margin:8px 0 0 6px;border-color:#d9695c;color:#d9695c" onclick="ccSubReturn('+s.id+')">↩ 반려 · 응시권 회복</button>';
+        if(at) at.insertAdjacentHTML("afterend",h); else d.insertAdjacentHTML("beforeend",h); }); }catch(e){}
+      return r; }; }catch(e){}
+  /* 수강생: 첨삭 3회 달성 → 시상응시권 1장 안내 */
+  try{ const wrap=function(){ if(!window.ccApi||ccApi.__bonusW) return; const o=ccApi.submit; ccApi.__bonusW=1;
+      ccApi.submit=async function(){ let b0=null; try{ const i=await ccTkInfo(); b0=i&&i.bonus; }catch(e){}
+        const r=await o.apply(this,arguments);
+        try{ const i=await ccTkInfo(); if(i&&b0!=null&&i.bonus>b0){ setTimeout(function(){ try{ toast("🎁 실전답안첨삭 "+i.subs+"회 달성 — 시상응시권 1장을 드렸습니다"); }catch(e){} },600); } }catch(e){}
+        return r; }; };
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",wrap); else setTimeout(wrap,0); }catch(e){}
   const st=document.createElement("style"); st.textContent=
-   '#ccGift .gfkind{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}#ccGift .gk{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:7px 10px;font-size:13px}#ccGift .gk>b{grid-row:span 2}#ccGift .gk em{font-style:normal;font-size:11.5px;font-weight:700}#ccGift .gk.buy em{color:#2f7d4f}#ccGift .gk.hof em,#ccGift .gk.recv em{color:#e0573f}#ccGift .gknote{font-size:11.5px;opacity:.75}'+'#ccGift .gfnote{margin:10px 0 4px;font-size:12.5px;line-height:1.6;border:1px dashed rgba(201,162,39,.6);border-radius:10px;padding:7px 10px}#ccGift .gfnote b{color:#e0573f}#ccGift .gfnote b.gfr{color:inherit}'+
-   '#ccGift .gfst{font-size:13px;margin:4px 0 8px}#ccGift .gfrow{display:flex;flex-direction:column;gap:6px}#ccGift #gfLogin{font:inherit;font-size:13.5px;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.4)}'+
-   '#ccGift .gfpeek{margin:8px 0 6px;font-size:13.5px}#ccGift .gfn{display:flex;flex-direction:column;gap:6px;max-width:220px}#ccGift .gfp.on{outline:2px solid #C9A227}'+
-   '#ccGift .gfwarn{margin:8px 0 6px;font-size:12.5px;font-weight:800;color:#e0573f}#ccGift .gfgo{display:block;text-align:center;border:none;cursor:pointer;width:100%;max-width:260px}'+
-   '#ccGift#ccGift .gfgo{background:#C9A227!important;color:#0D1F3C!important;font-weight:800!important;padding:10px!important;border-radius:10px!important}#ccGift#ccGift .gfp{padding:8px!important}#ccGift .gfnote b.gfr{color:inherit!important}'+'#ccGiftAdm .tkkr{display:grid;grid-template-columns:1.4fr .8fr 1fr 1.4fr 1.1fr .8fr;gap:8px;padding:7px 4px;border-top:1px solid rgba(127,127,127,.15);font-size:13px;align-items:center}#ccGiftAdm .tkkr.h{font-size:11.5px;opacity:.75;border-top:none}#ccGiftAdm .tkkr small{opacity:.65}#ccGiftAdm .tkkr .rf{font-weight:800;color:#2f7d4f}'+'#ccGiftAdm .gfar{display:grid;grid-template-columns:60px 1fr 50px;gap:8px;padding:7px 4px;border-top:1px solid rgba(127,127,127,.15);font-size:13px}#ccGiftAdm .gfar small{opacity:.65}';
+   '#ccGift .gfkind{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}#ccGift .gk{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:7px 10px;font-size:13px}#ccGift .gk>b{grid-row:span 2}#ccGift .gk em{font-style:normal;font-size:11.5px;font-weight:700}#ccGift .gk.buy em{color:#2f7d4f}#ccGift .gk.hof em{color:#a07a10}#ccGift .gknote{font-size:11.5px;opacity:.8;line-height:1.6}'+
+   '#ccGiftAdm .tkkr{display:grid;grid-template-columns:1.5fr .8fr .7fr .7fr 1fr 1fr;gap:8px;padding:7px 4px;border-top:1px solid rgba(127,127,127,.15);font-size:13px;align-items:center}#ccGiftAdm .tkkr.h{font-size:11.5px;opacity:.75;border-top:none}#ccGiftAdm .tkkr small{opacity:.65}#ccGiftAdm .tkkr .rf{font-weight:800;color:#2f7d4f}';
   document.head.appendChild(st);
 })();
 </script>
@@ -9945,26 +9946,21 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
 (function(){
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const D=function(x){ try{ const d=new Date(x); return (d.getMonth()+1)+"/"+d.getDate(); }catch(e){ return ""; } };
-  const T={info:null,gifts:null,err:null,at:0};
+  const T={info:null,err:null,at:0};
   const load=async function(){ if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid||window.ccPreview||window.ccViewUid) return;
-    try{ const a=await sb.rpc("cc_ticket_gift_info"); if(a.error) throw a.error; T.info=a.data;
-      const g=await sb.from("cc_ticket_gifts").select("*").or("from_user.eq."+ccUid+",to_user.eq."+ccUid).order("created_at",{ascending:false}).limit(50); T.gifts=g.error?[]:(g.data||[]); T.err=null;
-    }catch(e){ console.warn("[응시권 탭]",e); T.err=e; } T.at=Date.now(); try{ if(CC_REC.tab==="ticket") ccRecDraw(); }catch(e){} };
+    try{ const a=await sb.rpc("cc_ticket_info"); if(a.error) throw a.error; T.info=a.data; T.err=null; }catch(e){ console.warn("[응시권 탭]",e); T.err=e; }
+    T.at=Date.now(); try{ if(CC_REC.tab==="ticket") ccRecDraw(); }catch(e){} };
   const html=function(){ const I=T.info;
     if(window.ccPreview||window.ccViewUid) return '<div class="tksub" style="padding:14px 2px">관리자 미리보기에서는 응시권을 보여 드리지 않습니다 — 관리자 대시보드 「🎫 응시권 현황」에서 보세요</div>';
     if(T.err) return '<div class="tksub" style="padding:14px 2px">응시권 정보를 불러오지 못했습니다 — 잠시 후 다시 열어 주세요</div>';
     if(!I) return '<div class="tksub" style="padding:14px 2px">불러오는 중…</div>';
-    let h='<div class="rtk">';
-    h+='<div class="rtkh">🎫 응시권 현황 <small>남은 응시권 '+I.balance+'장</small></div>'+
-      '<div class="rtkk"><div class="gk buy"><b>구매한 응시권</b><span>구매 '+I.buy+'장 · 남은 <b>'+I.buy_left+'장</b></span><em>환불이 가능합니다</em></div>'+
-      '<div class="gk hof gkg"><b>시상받은 응시권</b><span>받은 '+I.hof+'장 · 선물함 '+I.sent+'장 · 남은 <b>'+I.hof_left+'장</b></span><em>환불대상 아님 · 선물 가능 (한 달 최대 2장 · 지금 '+Math.min(I.giftable,I.month_left)+'장)</em><button class="mini gkbtn" onclick="try{nmRvClose()}catch(e){}ccTkOpen()">🎁 선물하기</button></div>'+
-      '<div class="gk recv"><b>선물받은 응시권</b><span>받은 '+I.recv+'장 · 남은 <b>'+I.recv_left+'장</b></span><em>환불대상 아님</em></div>'+
-      '<div class="gknote">응시권을 쓸 때는 선물받은 응시권 → 시상 응시권 → 구매 응시권 순서로 씁니다</div></div>';
+    let h='<div class="rtk"><div class="rtkh">🎫 응시권 현황 <small>남은 응시권 '+(I.balance||0)+'장</small></div>'+
+      '<div class="rtkk"><div class="gk hof"><b>시상응시권</b><span>남은 <b>'+(I.hof_left||0)+'장</b></span><em>먼저 사용 · 환불 안 됨 (환불할 때 폐기)</em></div>'+
+      '<div class="gk buy"><b>구매응시권</b><span>남은 <b>'+(I.buy_left||0)+'장</b></span><em>환불 가능 · 1장 '+String(I.unit||2000).replace(/\B(?=(\d{3})+(?!\d))/g,",")+'원</em></div>'+
+      '<div class="gknote">쓸 때는 시상응시권 → 구매응시권 순서로 씁니다</div></div>';
+    h+='<div class="rtkh">🎁 실전답안첨삭 보너스</div><div class="rtkr"><span></span><span>첨삭 <b>'+(I.subs||0)+'회</b> · 받은 시상응시권 <b>'+(I.bonus||0)+'장</b></span><em>다음 1장까지 '+(I.next_bonus||3)+'회</em></div>'+
+      '<div class="gknote" style="font-size:12px;color:#7a7f8c;margin-top:4px">3회 낼 때마다 시상응시권 1장 · 반려 · 취소된 답안은 쓴 응시권을 돌려 드리고 횟수에서도 뺍니다</div>';
     h+='<div class="rtkh">💳 응시권 구매</div><div class="rtkb"><button class="mini" onclick="try{nmRvClose()}catch(e){}ccTkOpen()">응시권 충전 신청하기 →</button></div>';
-
-    const G=T.gifts||[], give=G.filter(function(x){ return x.from_user===ccUid; }), get=G.filter(function(x){ return x.to_user===ccUid; });
-    h+='<div class="rtkh">📥 선물 받은 기록</div>'+(get.length?get.map(function(x){ return '<div class="rtkr"><span>'+D(x.created_at)+'</span><span>선물받은 응시권 <b>+'+x.n+'장</b></span><em>환불대상 아님</em></div>'; }).join(""):'<div class="tksub">아직 받은 선물이 없습니다</div>');
-    h+='<div class="rtkh">📤 선물 준 기록</div>'+(give.length?give.map(function(x){ return '<div class="rtkr"><span>'+D(x.created_at)+'</span><span>시상 응시권 <b>−'+x.n+'장</b></span><em>되돌릴 수 없음</em></div>'; }).join(""):'<div class="tksub">아직 준 선물이 없습니다</div>');
     return h+'</div>'; };
   const dr=window.ccRecDraw; if(!dr) return;
   window.ccRecDraw=ccRecDraw=function(){
@@ -13877,7 +13873,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
 </script>
 <script>
 /* ═══ 탈퇴(퇴원) 안내 · 남은 응시권 환불 (2026-11-17) ═══
-   환불 기준: 결제한 묶음의 장당 가격 × 남은 장수 (1만원 5장 묶음에서 5장 남으면 1만원 · 5만원 30장 묶음에서 30장 남으면 5만원)
+   환불 기준 (2026-11-30): 남은 구매응시권 × 2,000원 · 남은 시상응시권은 환불 때 폐기
    · 먼저 받은 응시권부터 쓴 것으로 계산 · 관리자가 무료로 지급한 응시권은 환불 금액 없음
    · 수강생: 「탈퇴 신청」 → 삭제되는 기록 · 남은 응시권 · 환불 예정 금액 확인 → 신청(무시로 질의응답으로 선생님께 전달)
    · 관리자: 퇴원 처리 때 환불 예정 금액을 보여 주고 안내문에 넣음 · 환불한 뒤 [환불 완료 기록] */
@@ -13887,18 +13883,9 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
   window.CC_DEL_SCOPE="진도 · 답안 · 채팅 · 무시로 질의응답 · 응시권 기록";
   window.ccRefundCalc=async function(uid,left){
     var sb=S(); if(!sb||!uid) return null;
-    var r=await sb.from("cc_ticket_log").select("delta,reason,created_at").eq("user_id",uid).order("created_at",{ascending:true}).limit(5000); if(r.error) throw r.error;
-    var lots=[], used=0;
-    (r.data||[]).forEach(function(x){ var d=+x.delta||0;
-      if(d>0){ var m=String(x.reason||"").match(/^충전:\s*([\d.]+)만원\s*(\d+)장/); lots.push({n:d,unit:m?(parseFloat(m[1])*10000/(+m[2]||d)):0,label:m?(m[1]+"만원 "+m[2]+"장 묶음"):"무료 지급"}); }
-      else if(d<0){ if(/^환불/.test(String(x.reason||""))) lots.forEach(function(l){ l.n=0; }); else used+=-d; } });
-    var have=lots.reduce(function(a,l){ return a+l.n; },0)-used;
-    if(left==null) left=have;
-    if(left>have) lots.unshift({n:left-have,unit:0,label:"무료 지급"});     /* 기록에 없는 기본 지급분 */
-    if(left<have) used+=have-left;
-    lots.forEach(function(l){ var u=Math.min(l.n,used); l.n-=u; used-=u; });  /* 먼저 받은 것부터 사용 */
-    var rem=lots.filter(function(l){ return l.n>0; }), amt=rem.reduce(function(a,l){ return a+l.n*l.unit; },0);
-    return {left:Math.max(0,left),amount:Math.round(amt),lines:rem.map(function(l){ return l.label+" 중 "+l.n+"장"+(l.unit?" → "+W(l.n*l.unit)+"원":" → 환불 금액 없음"); })};
+    var r=await sb.rpc("cc_ticket_buckets",{p_user:uid}); if(r.error) throw r.error; var b=r.data||{};
+    var buy=+b.buy_left||0, hof=+b.hof_left||0, unit=+b.unit||2000;
+    return {left:buy+hof,buy:buy,hof:hof,amount:buy*unit,lines:["구매응시권 "+buy+"장 × "+W(unit)+"원 = "+W(buy*unit)+"원"].concat(hof?["시상응시권 "+hof+"장 → 환불 없이 폐기"]:[])};
   };
   window.ccRefundText=function(rf){ if(!rf) return "남은 응시권: 확인하지 못했습니다.";
     if(!rf.left) return "남은 응시권: 없음 (환불할 금액 없음)";
@@ -13910,8 +13897,8 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
       return t; }; window.ccWdText=ccWdText; }catch(e){}
   window.ccRefundDone=async function(uid,n,amt){
     var sb=S(); if(!sb||!(n>0)) return;
-    if(!confirm("환불 "+W(amt)+"원을 실제로 보내셨나요?\n\n[확인]을 누르면 남은 응시권 "+n+"장을 0으로 정리하고 「환불 완료」로 기록합니다.")) return;
-    var r=await sb.rpc("cc_grant_tickets",{p_user:uid,p_n:-n,p_memo:"환불 완료: "+W(amt)+"원 ("+n+"장)"});
+    if(!confirm("환불 "+W(amt)+"원을 실제로 보내셨나요?\n\n[확인]을 누르면 남은 응시권 "+n+"장(남은 시상응시권은 폐기)을 0으로 정리하고 「환불 완료」로 기록합니다.")) return;
+    var r=await sb.rpc("cc_ticket_refund",{p_user:uid});
     if(r.error){ alert("기록하지 못했습니다 — "+(window.ccErr?ccErr(r.error):r.error.message)); return; }
     try{ toast("환불 완료로 기록했습니다"); }catch(e){} var b=document.getElementById("ccRfBtn"); if(b){ b.disabled=true; b.textContent="✓ 환불 완료로 기록됨"; }
   };
@@ -15187,6 +15174,156 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     try{ var r=ccAdminPreview(pv); if(r&&r.then) r.then(function(){ setTimeout(go2,300); }); else setTimeout(go2,500); }catch(e){ go2(); }
   };
   window.qxStuRow=function(i){ var S=(window.QX&&QX.sel)||{}; if(!S.t||!S.l||!S.s){ alert("차수 · 분야 · 단계를 먼저 고르세요."); return; } qxStu(S.t,S.l,S.s,i); };
+})();
+</script>
+<script>
+/* ═══ 관리자 대시보드 · 🖥 운영 관제실 — 패널 접기/펼치기 (2026-11-30)
+   처음엔 제목만 보이고, 제목을 누르면 아래로 내용이 펼쳐짐 · 다시 누르면 접힘 ═══ */
+(function(){
+  function css(sc){ return sc+' .panel:has(>h3:not([onclick]))>h3{cursor:pointer;user-select:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0}'+
+    sc+' .panel:has(>h3:not([onclick]))>h3::before{content:"▸";color:#B8860B;font-size:.9em;display:inline-block;transition:transform .15s}'+
+    sc+' .panel.ccop>h3::before{transform:rotate(90deg)}'+sc+' .panel.ccop>h3{margin-bottom:10px}'+
+    sc+' .panel:has(>h3:not([onclick]))>h3:hover{opacity:.8}'+sc+' .panel:has(>h3:not([onclick])):not(.ccop)>:not(h3){display:none!important}'+
+    sc+' .panel:has(>h3:not([onclick])):not(.ccop){padding-top:16px!important;padding-bottom:16px!important}'+sc+' .agrid:has(>.panel>h3:not([onclick])){align-items:start}'; }
+  function bind(doc,sc){
+    if(!doc||doc.__ccAcc) return; doc.__ccAcc=1;
+    try{ var st=doc.createElement("style"); st.textContent=css(sc); (doc.head||doc.documentElement).appendChild(st); }catch(e){}
+    doc.addEventListener("click",function(e){
+      var t=e.target; if(!t||!t.closest) return;
+      if(t.closest("button,a,input,select,label,textarea")) return;
+      var h=t.closest(sc+" .panel>h3"); if(!h||h.hasAttribute("onclick")) return;
+      h.parentNode.classList.toggle("ccop");
+    },true);
+  }
+  bind(document,"#adminView");
+  /* 운영 관제실(엔진 창 안) */
+  function hook(){ var f=document.getElementById("engframe"); if(!f||f.__ccAccH) return; f.__ccAccH=1;
+    f.addEventListener("load",function(){ try{ if(window.ENG_CUR!=="admin" && typeof ENG_CUR!=="undefined" && ENG_CUR!=="admin") return; }catch(e){}
+      try{ bind(f.contentDocument,"body"); }catch(e){}
+      /* 대시보드 ①과 겹치는 노무사 시절 「💳 종합반 신청 승인 대기」 칸은 관제실에서 숨김 */
+      try{ [].slice.call(f.contentDocument.querySelectorAll(".panel>h3")).forEach(function(h){ if(/종합반 신청 승인/.test(h.textContent)) h.parentNode.style.display="none"; }); }catch(e){} }); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",hook); else hook();
+})();
+</script>
+<script>
+/* ═══ 관리자 대시보드 정리 (2026-11-30) — 4묶음: ① 오늘 처리할 일 ② 수강생 관리 ③ 콘텐츠 · 설정 ④ 보안
+   · 통계 칸(수강생 구성 · 밀림 분포 · 분야별 평균 · 수험 유형별 분석 · 전체 진단 한눈판)은 🖥 운영 관제실에서 봄 → 대시보드에서는 숨김
+   · ①은 처리할 건수가 많은 칸이 위로, 0건은 아래로 흐리게 · 묶음 제목을 누르면 묶음째 접힘
+   · ③ 맨 위 「🔘 메뉴 열기」 — 단계 · 실전 메뉴를 수강생에게 「준비중 / 열림」으로 바꿈 (cc_settings stage_open) ═══ */
+(function(){
+  var GR=[{k:"todo",t:"① 오늘 처리할 일",o:1},{k:"stu",t:"② 수강생 관리",o:1},{k:"set",t:"③ 콘텐츠 · 설정",o:0},{k:"sec",t:"④ 보안",o:0}];
+  var ORD={
+    todo:["app","sub","tk","pw","tr","qna","mu"],
+    stu:["roster","alert","gift","hof","mnp","pl","mn","out"],
+    set:["menusw","qb","qup","pub","ord","lt","bl","gy","dl","err","wb","diag","dt","etc"],
+    sec:["mfa"]};
+  var GOF={}; Object.keys(ORD).forEach(function(g){ ORD[g].forEach(function(k){ GOF[k]=g; }); });
+  var ID={ccAppPanel:"app",ccTkPanel:"tk",ccPwReqPanel:"pw",ccTrReqPanel:"tr",ccQnaAdm:"qna",ccQnaPanel:"mu",ccGiftAdm:"gift",nxHofAdm:"hof",ccMNPanel:"mnp",ccPLPanel:"pl",ccMnWipe:"mn",
+    ccMenuSw:"menusw",ccQBPanel:"qb",qupPanel:"qup",ccPubPanel:"pub",ccOrdPanel:"ord",ccLtPanel:"lt",ccBLPanel:"bl",ccGYPanel:"gy",ccDLPanel:"dl",ccErrPanel:"err",ccWBPanel:"wb",ccDtPanel:"dt",ccMfaPanel:"mfa"};
+  function keyOf(p){
+    if(p.id&&ID[p.id]) return ID[p.id];
+    if(p.querySelector("#ccSubs")) return "sub"; if(p.querySelector("#roster")) return "roster"; if(p.querySelector("#ccAlerts")) return "alert";
+    if(p.querySelector("#schoolBars,#stageDist,#avgRates,#bySchool,#heatmap")) return "dup";
+    if(p.querySelector("#byYear")) return "skip";
+    var h=p.querySelector(":scope>h3"), t=h?h.textContent:"";
+    if(/퇴원생/.test(t)) return "out"; if(/합격 진단/.test(t)) return "diag"; if(/2단계 인증/.test(t)) return "mfa";
+    return h?"etc":"skip";
+  }
+  function num(el){ if(!el) return 0; var m=String(el.textContent||"").match(/\d+/); return m?+m[0]:0; }
+  function cnt(p,k){
+    try{
+      if(k==="app") return num(document.getElementById("akApps"));
+      if(k==="sub") return num(document.getElementById("ccSubWait"));
+      if(k==="tk") return num(document.getElementById("ccTkPendN"));
+      if(k==="pw") return num(document.getElementById("ccPwReqN"));
+      if(k==="tr") return num(document.getElementById("ccTrReqN"));
+      if(k==="qna"){ var b=[].slice.call(p.querySelectorAll(".qnat button")).filter(function(x){ return /답변 대기/.test(x.textContent); })[0]; return num(b); }
+      if(k==="mu"){ var h=p.querySelector(":scope>h3"); var m=h&&h.textContent.match(/기다리는 질문\s*(\d+)/); return m?+m[1]:0; }
+    }catch(e){} return 0;
+  }
+  var CSS='#ccGrp{margin-top:18px}#ccGrp .ccg{margin:0 0 18px}#ccGrp .ccgh{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-weight:800;font-size:1.02rem;color:var(--gold);padding:10px 4px;border-bottom:1.5px solid var(--line,#d8d2c2)}'+
+    '#ccGrp .ccgh::before{content:"▸";display:inline-block;transition:transform .15s}#ccGrp .ccg.on .ccgh::before{transform:rotate(90deg)}#ccGrp .ccgh small{font-weight:600;font-size:.8rem;opacity:.75}'+
+    '#ccGrp .ccgh .ccgn{margin-left:auto;font-size:.8rem;font-weight:800;padding:2px 10px;border-radius:99px;background:rgba(217,105,92,.14);color:#d9695c}#ccGrp .ccgh .ccgn:empty{display:none}'+
+    '#ccGrp .ccg:not(.on)>.ccgb{display:none}#ccGrp .ccgb>.panel{margin-top:12px!important}#ccGrp .panel.ccz{opacity:.6}#ccGrp .panel.ccz:hover{opacity:1}'+
+    '#adminView .panel.ccdup,#adminView .agrid.ccdup{display:none!important}'+
+    '#ccMenuSw .msr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line,#e4e1d8)}#ccMenuSw .msr:last-child{border-bottom:0}#ccMenuSw .msr b{flex:1;font-weight:700}'+
+    '#ccMenuSw .msp{font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px}#ccMenuSw .msp.on{background:rgba(27,133,88,.14);color:#1b8558}#ccMenuSw .msp.off{background:rgba(120,120,120,.14);color:#777}#ccMenuSw .msp.part{background:rgba(232,185,60,.18);color:#a07a10}'+
+    '#ccMenuSw .mst{font-size:.85rem;font-weight:700;margin:14px 0 2px;color:var(--mute,#888)}';
+  function ensure(){
+    var aw=document.querySelector("#adminView .awrap"); if(!aw) return null;
+    var g=document.getElementById("ccGrp"); if(g) return g;
+    if(!document.getElementById("ccGrpSt")){ var st=document.createElement("style"); st.id="ccGrpSt"; st.textContent=CSS; document.head.appendChild(st); }
+    g=document.createElement("div"); g.id="ccGrp";
+    var SUB={todo:"처리할 건이 있는 칸이 위로",stu:"",set:"자주 안 보는 설정 — 눌러서 펼치기",sec:""};
+    g.innerHTML=GR.map(function(x){ return '<div class="ccg'+(x.o?' on':'')+'" data-g="'+x.k+'"><div class="ccgh">'+x.t+(SUB[x.k]?' <small>'+SUB[x.k]+'</small>':'')+'<span class="ccgn"></span></div><div class="ccgb"></div></div>'; }).join("");
+    var kp=aw.querySelector(".akpis"); if(kp) kp.after(g); else aw.appendChild(g);
+    g.addEventListener("click",function(e){ var h=e.target.closest&&e.target.closest(".ccgh"); if(!h) return; h.parentNode.classList.toggle("on"); });
+    return g;
+  }
+  function menuPanel(){
+    var g=ensure(); if(!g) return; if(document.getElementById("ccMenuSw")) return;
+    var p=document.createElement("div"); p.className="panel"; p.id="ccMenuSw";
+    p.innerHTML='<h3>🔘 메뉴 열기 — 수강생 화면</h3><div class="sub">「준비중」인 단계 · 메뉴를 수강생에게 열거나 다시 닫습니다 · 관리자는 늘 모두 보입니다 · 바꾼 내용은 수강생이 다음에 로그인할 때 반영됩니다</div><div id="ccMenuSwB">불러오는 중…</div>';
+    g.querySelector('[data-g="set"]>.ccgb').appendChild(p); msLoad();
+  }
+  var STG=["답안작성원리강의","답안작성강의","최신판례특강"];
+  var MNU=[["sel","🔘 변시실전선택형"],["oj","📕 변시 오지문 최종정리"],["qb2","📝 실전문제풀이(간단채점)"],["qb3","📊 실전답안첨삭(축문채점)"]];
+  var SO={};
+  async function msGet(){ var r=await sb.from("cc_settings").select("value").eq("key","stage_open").maybeSingle(); if(r.error) throw r.error; var v={}; try{ v=(r.data&&r.data.value)?JSON.parse(r.data.value):{}; }catch(e){ v={}; } return v||{}; }
+  function stState(v){ return v===true?"on":(v==null||v===false?"off":"part"); }
+  function mnOn(o,k){ var v=o["실전메뉴"]; return v===true||(v&&typeof v==="object"&&v[k]===true); }
+  function pill(st){ return '<span class="msp '+st+'">'+(st==="on"?"열림":(st==="part"?"일부 열림":"준비중"))+'</span>'; }
+  function msDraw(){
+    var b=document.getElementById("ccMenuSwB"); if(!b) return;
+    var h='<div class="mst">강의 단계 <small>(기본이론강의는 늘 열림)</small></div>'+STG.map(function(n){ var st=stState(SO[n]);
+      return '<div class="msr"><b>'+n+'</b>'+pill(st)+'<button class="mini" onclick="ccMsStage(\''+n+'\')">'+(st==="on"?"닫기":"열기")+'</button></div>'; }).join("");
+    h+='<div class="mst">실전 메뉴</div>'+MNU.map(function(m){ var on=mnOn(SO,m[0]);
+      return '<div class="msr"><b>'+m[1]+'</b>'+pill(on?"on":"off")+'<button class="mini" onclick="ccMsMenu(\''+m[0]+'\')">'+(on?"닫기":"열기")+'</button></div>'; }).join("");
+    b.innerHTML=h;
+  }
+  async function msLoad(){ try{ if(typeof sb==="undefined"||!sb) throw 0; SO=await msGet(); window.CC_STAGE_OPEN=SO; msDraw(); }catch(e){ var b=document.getElementById("ccMenuSwB"); if(b) b.innerHTML='<div class="sub">설정을 불러오지 못했습니다 — 새로고침해 주세요</div>'; } }
+  async function msSave(fn,msg){
+    try{ var o=await msGet(); fn(o); var r=await sb.from("cc_settings").upsert([{key:"stage_open",value:JSON.stringify(o),updated_at:new Date().toISOString()}],{onConflict:"key"}); if(r.error) throw r.error;
+      SO=o; window.CC_STAGE_OPEN=o; msDraw(); try{ toast(msg); }catch(e){} }
+    catch(e){ alert("저장하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):(e&&e.message||e))); }
+  }
+  window.ccMsStage=function(n){ var st=stState(SO[n]);
+    if(st==="on"){ if(!confirm("「"+n+"」을(를) 다시 「준비중」으로 닫을까요?\n수강생에게 이 단계가 보이지 않게 됩니다.")) return; msSave(function(o){ delete o[n]; },"🔒 "+n+" — 준비중으로 닫았습니다"); return; }
+    if(!confirm((st==="part"?"「"+n+"」은(는) 지금 일부만 열려 있습니다.\n이 단계 전부를 열까요?":"「"+n+"」을(를) 수강생에게 열까요?"))) return;
+    msSave(function(o){ o[n]=true; },"✅ "+n+" — 열었습니다"); };
+  window.ccMsMenu=function(k){ var on=mnOn(SO,k), nm=(MNU.filter(function(m){ return m[0]===k; })[0]||[k,k])[1];
+    if(!confirm(on?nm+" 메뉴를 다시 「준비중」으로 닫을까요?":nm+" 메뉴를 수강생에게 열까요?")) return;
+    msSave(function(o){ var v=o["실전메뉴"]; var obj={}; if(v===true) MNU.forEach(function(m){ obj[m[0]]=true; }); else if(v&&typeof v==="object") obj=v; obj[k]=!on; if(!obj[k]) delete obj[k]; o["실전메뉴"]=obj; }, (on?"🔒 ":"✅ ")+nm+(on?" — 준비중으로 닫았습니다":" — 열었습니다")); };
+
+  var busy=false;
+  function organize(){
+    if(busy) return; var g=ensure(); if(!g) return; busy=true;
+    try{
+      menuPanel();
+      var all=[].slice.call(document.querySelectorAll("#adminView .awrap .panel")).filter(function(p){ return !p.closest(".smodal"); });
+      var B={}; GR.forEach(function(x){ B[x.k]=[]; });
+      all.forEach(function(p){ var k=keyOf(p);
+        if(k==="dup"){ if(!p.classList.contains("ccdup")) p.classList.add("ccdup"); return; }
+        if(k==="skip") return; var gk=GOF[k]||"set"; B[gk].push({p:p,k:k,i:ORD[gk].indexOf(k)<0?99:ORD[gk].indexOf(k),c:(gk==="todo"?cnt(p,k):0)}); });
+      var tot=0;
+      GR.forEach(function(x){ var L=B[x.k];
+        L.sort(function(a,b){ if(x.k==="todo"){ var az=a.c>0?0:1, bz=b.c>0?0:1; if(az!==bz) return az-bz; if(a.c!==b.c) return b.c-a.c; } return a.i-b.i; });
+        var body=g.querySelector('[data-g="'+x.k+'"]>.ccgb'), cur=[].slice.call(body.children), same=cur.length===L.length&&L.every(function(o,j){ return cur[j]===o.p; });
+        if(!same) L.forEach(function(o){ body.appendChild(o.p); });
+        if(x.k==="todo"){ L.forEach(function(o){ var z=o.c<=0; if(o.p.classList.contains("ccz")!==z) o.p.classList.toggle("ccz",z); tot+=o.c; }); }
+      });
+      var n=g.querySelector('[data-g="todo"] .ccgn'), nt=tot>0?("처리할 건 "+tot):""; if(n&&n.textContent!==nt) n.textContent=nt;
+      [].slice.call(document.querySelectorAll("#adminView .awrap .agrid")).forEach(function(a){ var vis=[].slice.call(a.children).some(function(c){ return !c.classList.contains("ccdup")&&c.style.display!=="none"; }); if(a.classList.contains("ccdup")===vis) a.classList.toggle("ccdup",!vis); });
+    }catch(e){ console.warn("대시보드 정리",e); }
+    setTimeout(function(){ busy=false; },0);
+  }
+  var tmr=null; function soon(){ clearTimeout(tmr); tmr=setTimeout(organize,250); }
+  function start(){ var aw=document.querySelector("#adminView .awrap"); if(!aw) return; organize();
+    try{ new MutationObserver(soon).observe(aw,{childList:true,subtree:true,characterData:true}); }catch(e){}
+    try{ var kp=document.getElementById("akApps"); if(kp) new MutationObserver(soon).observe(kp,{childList:true,subtree:true,characterData:true}); }catch(e){} }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
+  /* 관리자 화면을 열 때마다 메뉴 설정을 새로 읽음 */
+  try{ var mo=new MutationObserver(function(){ var a=document.getElementById("adminView"); if(a&&a.classList.contains("open")) msLoad(); }); var av=document.getElementById("adminView"); if(av) mo.observe(av,{attributes:true,attributeFilter:["class"]}); }catch(e){}
 })();
 </script>
 </body>
