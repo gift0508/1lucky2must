@@ -8826,7 +8826,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   /* 단계별 학습스타일 · 학습스타일 (2026-11-21) */
   const RV_REC={"변시":{"기본이론강의":2,"답안작성강의":3,"답안작성원리강의":2,"최신판례특강":2}}; RV_REC["5급공채"]=RV_REC["변시"];
   window.CC_RV_REC=RV_REC;
-  const profA=function(){ const k=(+A.sh||1), v={wd:A.wd==null?null:A.wd*k,we:A.we==null?null:A.we*k,wd0:A.wd,we0:A.we,sh:k,goal:A.goal||null,goalSel:A.goalSel||null,exam:A.exam||null,r:"11",rm:A.rm||"rec",rs:A.rs||{},rv:A.rv||{}}; if(ccIsDual()) v.dw=A.dw||"1"; return v; };
+  const profA=function(){ const k=(+A.sh||1), v={wd:A.wd==null?null:A.wd*k,we:A.we==null?null:A.we*k,wd0:A.wd,we0:A.we,sh:k,tr:A.tr||null,goal:A.goal||null,goalSel:A.goalSel||null,exam:A.exam||null,r:"11",rm:A.rm||"rec",rs:A.rs||{},rv:A.rv||{}}; if(ccIsDual()) v.dw=A.dw||"1"; return v; };
   const recInit=function(){ A.rs=A.rs||{}; A.rv=A.rv||{}; ccTracks().forEach(function(t){ A.rs[t]=A.rs[t]||{}; A.rv[t]=A.rv[t]||{};
       nxReq(t).forEach(function(si){ const nm=CC_STAGES[t][si]; if(!A.rs[t][nm]) A.rs[t][nm]=(CC_RS_REC[t]||{})[nm]||"11"; if(!A.rv[t][nm]) A.rv[t][nm]=(RV_REC[t]||{})[nm]||2; }); }); };
   const rmHTML=function(){
@@ -14986,6 +14986,30 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
   /* 관리자 화면을 열 때마다 메뉴 설정을 새로 읽음 */
   try{ var mo=new MutationObserver(function(){ var a=document.getElementById("adminView"); if(a&&a.classList.contains("open")) msLoad(); }); var av=document.getElementById("adminView"); if(av) mo.observe(av,{attributes:true,attributeFilter:["class"]}); }catch(e){}
+})();
+</script>
+<script>
+/* ═══ 수험 종류 「미정」 바로잡기 (2026-11-30)
+   · 첫 화면을 마쳤는데 서버 수험 종류가 「미정」으로 남은 계정(옛 파일에서 저장이 거절된 경우): 첫 화면에서 고른 값으로 서버에 다시 저장하고 한 번 새로 엶
+   · 고른 기록이 없으면 첫 화면(당신이 준비하는 수험은?)을 다시 띄움 ═══ */
+(function(){
+  var OK=["변시","5급공채","노무사","감정평가사"], done=false;
+  function heal(){
+    try{
+      if(done||typeof user==="undefined"||!user||window.ccPreview||window.ccViewUid) return;
+      if(OK.indexOf(user.track)>=0){ done=true; return; }
+      if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid) return;
+      var v=(typeof ccProfGet==="function"&&ccProfGet())||null, t=v&&(OK.indexOf(v.tr)>=0?v.tr:(v.goalSel?"변시":null));
+      done=true;
+      if(!t){ try{ if(typeof nxWizOpen==="function") nxWizOpen(true); }catch(e){} return; }
+      sb.rpc("cc_set_my_track",{p_track:t}).then(function(r){
+        if(r&&r.error){ console.warn("[수험 종류]",r.error); try{ if(typeof nxWizOpen==="function") nxWizOpen(true); }catch(e){} return; }
+        try{ toast("수험 종류를 「"+(t==="변시"?"변호사시험":t)+"」로 저장했습니다 — 화면을 새로 엽니다"); }catch(e){}
+        setTimeout(function(){ location.reload(); },900);
+      },function(e){ console.warn(e); });
+    }catch(e){ console.warn(e); }
+  }
+  setInterval(heal,1500);
 })();
 </script>
 </body>
