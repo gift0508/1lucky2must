@@ -852,6 +852,7 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
     </div>
 
 
+    <div id="ccAllSt"></div>
     <div class="cctrk"><button class="mini" id="ccTk1" onclick="ccAdminTrack('5급공채')">5급공채 · 노무사 · 감평사 수강생</button><button class="mini" id="ccTk2" onclick="ccAdminTrack('변시')">변시 수강생</button></div>
     <div class="akpis" style="margin-top:14px">
       <div class="akpi"><b id="akTotal">0</b><span>총 수강생</span></div>
@@ -2061,6 +2062,7 @@ function renderAdmin(){
      <span class="${x.st==="ok"?"lk":"nolk"}" ${x.st==="ok"?'style="background:rgba(94,201,143,.15);color:#5ec98f"':'style="color:#ff9b9b"'}>${x.stl}</span>
    </div>`; }).join(""):EMPTY;
   try{ ccRenderWithdrawn(); }catch(e){ console.warn(e); }
+  try{ ccAllStRender(); }catch(e){ console.warn(e); }
 }
 
 /* ═══ 관리자: 나의 학습 기준 진행 (2026-11-20) — 들은 강의(cc_nxdone) · 지난주까지 밀림 · 분야별 ═══ */
@@ -15011,6 +15013,56 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     }catch(e){ console.warn(e); }
   }
   setInterval(heal,1500);
+})();
+</script>
+<style>
+#ccAllSt{margin:6px 0 14px;background:#fff;border:1px solid rgba(120,140,180,.28);border-radius:14px;padding:14px 18px;color:#1d2a44}
+#ccAllSt .ah{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+#ccAllSt .ah b{font-size:15px}#ccAllSt .ah small{font-size:12px;opacity:.6}
+#ccAllSt .ag{display:grid;grid-template-columns:1.3fr repeat(5,1fr);gap:8px}
+#ccAllSt .ac{border-radius:10px;padding:10px 12px;background:rgba(120,140,180,.10);cursor:pointer;border:2px solid transparent}
+#ccAllSt .ac span{display:block;font-size:12px;opacity:.75}#ccAllSt .ac b{font-size:22px}
+#ccAllSt .ac.tot{background:rgba(90,168,232,.18)}#ccAllSt .ac.tot b{font-size:24px;color:#1f5fa8}
+#ccAllSt .ac.und{background:rgba(232,185,60,.28)}#ccAllSt .ac.und b{color:#8a5a00}
+#ccAllSt .ac.on{border-color:#c9a227}
+#ccAllSt .an{font-size:12px;opacity:.6;margin-top:8px}
+#ccAllSt .al{margin-top:10px;border-top:1px solid rgba(120,140,180,.25)}
+#ccAllSt .ar{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(120,140,180,.15);font-size:13px;cursor:pointer}
+#ccAllSt .ar:hover{background:rgba(120,140,180,.08)}#ccAllSt .ar.hd{font-weight:600;opacity:.7;cursor:default}
+@media(max-width:700px){#ccAllSt .ag{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script>
+(function(){
+var SEL=null, K=[["전체","총 수강생","tot"],["변시","변시",""],["5급공채","5급공채",""],["노무사","노무사",""],["감정평가사","감평사",""],["미정","미정","und"]];
+function all(){ try{ return ccProfiles||[]; }catch(e){ return []; } }
+function live(){ return all().filter(function(p){ return !p.withdrawn_at && p.active!==false; }); }
+function trOf(p){ var t=p.track||"미정"; return ["변시","5급공채","노무사","감정평가사"].indexOf(t)>=0?t:"미정"; }
+window.ccAllStRender=function(){
+  var el=document.getElementById("ccAllSt"); if(!el) return;
+  var L=live(), off=all().length-L.length, c={};
+  L.forEach(function(p){ var t=trOf(p); c[t]=(c[t]||0)+1; });
+  var E=(typeof ccEsc==="function")?ccEsc:function(x){return String(x==null?"":x);};
+  var h='<div class="ah"><b>전체 수강생 현황</b><small>이용 중 계정 기준'+(off?' · 정지·탈퇴 '+off+'명 제외':'')+'</small></div><div class="ag">'+
+    K.map(function(k){ var n=k[0]==="전체"?L.length:(c[k[0]]||0); return '<div class="ac '+k[2]+(SEL===k[0]?' on':'')+'" onclick="ccAllStSel(\''+k[0]+'\')"><span>'+k[1]+'</span><b>'+n+(k[0]==="전체"?'명':'')+'</b></div>'; }).join('')+'</div>';
+  if(SEL){
+    var R=L.filter(function(p){ return SEL==="전체"||trOf(p)===SEL; }).sort(function(a,b){ return String(b.last_seen||"").localeCompare(String(a.last_seen||"")); });
+    h+='<div class="al"><div class="ar hd"><span>성명</span><span>시험</span><span>마지막 접속</span><span>상태</span></div>'+
+      (R.length?R.map(function(p){ var d=(typeof ccDaysAgo==="function")?ccDaysAgo(p.last_seen):null;
+        var st=(p.must_change_pw&&!p.last_seen)?'<span style="color:#b07d00">첫 로그인 전</span>':(d==null||d>=2)?'<span style="color:#e0685a">미접속'+(d==null?'':' '+d+'일')+'</span>':'<span style="color:#3e9c6d">정상</span>';
+        var tn=trOf(p)==="감정평가사"?"감평사":trOf(p);
+        return '<div class="ar" onclick="ccAllStOpen(\''+p.id+'\')"><span><b>'+E(p.name||p.login_id)+'</b></span><span>'+E(tn)+'</span><span>'+E(typeof ccLastStr==="function"?ccLastStr(p.last_seen):(p.last_seen||"—"))+'</span><span>'+st+'</span></div>'; }).join(''):'<div class="an">해당 수강생이 없습니다.</div>')+'</div>';
+  }
+  h+='<div class="an">칸을 누르면 아래에 그 시험 수강생 명단이 펼쳐집니다 · 이름을 누르면 학생 상세로 갑니다 · 미정은 다음 로그인 때 시험을 고르게 됩니다</div>';
+  el.innerHTML=h;
+};
+window.ccAllStSel=function(k){ SEL=(SEL===k)?null:k; ccAllStRender(); };
+window.ccAllStOpen=function(id){
+  var p=live().filter(function(x){return x.id===id;})[0]; if(!p) return;
+  var tab=(typeof ccTrk==="function")?ccTrk(p.track):"변시";
+  try{ if(TRACK!==tab) ccAdminTrack(tab); }catch(e){}
+  var i=-1; try{ i=adminList.findIndex(function(x){ return x.pf&&x.pf.id===id; }); }catch(e){}
+  if(i>=0) openStudent(i);
+};
 })();
 </script>
 </body>
