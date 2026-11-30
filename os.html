@@ -3458,7 +3458,6 @@ function ccTkChip(){
     b=document.createElement("button"); b.id="ccTkChip"; b.className="tkchip"; b.onclick=function(){ ccTkOpen(); };
     const qa=chip.querySelector(".qatop"); if(qa) qa.after(b); else chip.prepend(b); }
   b.innerHTML='🎫 응시권 <b>'+(CC_TK.n==null?"–":CC_TK.n)+'</b>장';
-  try{ var mb=document.querySelector('#engmenu [data-nx="tk"]'); if(mb&&CC_TK.n!=null) mb.innerHTML='🎫 응시권 구매 <b>'+CC_TK.n+'장</b>'; }catch(e){}
   return b;
 }
 async function ccTkLoad(){
@@ -9087,7 +9086,6 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     '<span class="nxbr" aria-hidden="true"></span>'+
     '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 실전문제풀이(간단채점) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="openEngine(\'score\')">📊 실전답안첨삭(축문채점)</button>'+
     '<button class="mini nxtab" data-nx="dt" onclick="ccOpenDt()">🎓 베리답안특강</button><button class="mini nxtab" data-nx="book" data-book="1" onclick="ccOpenBooks()">📚 교재</button>'+
-    '<button class="mini nxtab" data-nx="tk" onclick="ccTkOpen()">🎫 응시권 구매</button>'+
     '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
   /* (2026-11-28) 실전 메뉴(변시실전선택형 · 실전문제풀이 · 실전답안첨삭)도 열 때까지 「준비중」 — cc_settings stage_open 의 "실전메뉴": true 면 모두 열림 (관리자는 늘 열림) */
@@ -9949,21 +9947,49 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
 (function(){
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const D=function(x){ try{ const d=new Date(x); return (d.getMonth()+1)+"/"+d.getDate(); }catch(e){ return ""; } };
-  const T={info:null,err:null,at:0};
-  const load=async function(){ if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid||window.ccPreview||window.ccViewUid) return;
-    try{ const a=await sb.rpc("cc_ticket_info"); if(a.error) throw a.error; T.info=a.data; T.err=null; }catch(e){ console.warn("[응시권 탭]",e); T.err=e; }
+  const T={info:null,err:null,at:0,set:{},pend:null};
+  const PV=function(){ return !!(window.ccPreview||window.ccViewUid); };
+  const W=function(n){ return String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,","); };
+  const WON=function(p){ return (p%10000===0)?(p/10000)+"만원":W(p)+"원"; };
+  const load=async function(){ if(typeof sb==="undefined"||!sb) return;
+    try{
+      const st=await sb.from("cc_settings").select("key,value").in("key",["ticket_packs","pay_guide","pay_url"]); const S={}; (st.data||[]).forEach(function(x){ S[x.key]=x.value; }); T.set=S;
+      if(!PV()){
+        const a=await sb.rpc("cc_ticket_info"); if(a.error) throw a.error; T.info=a.data;
+        const u=(typeof ccUid!=="undefined"&&ccUid)||((await sb.auth.getUser()).data.user||{}).id;
+        T.pend=null; if(u){ const q=await sb.from("cc_ticket_requests").select("*").eq("user_id",u).eq("status","결제 대기").order("created_at",{ascending:false}).limit(1); T.pend=(q.data||[])[0]||null; }
+      }
+      T.err=null;
+    }catch(e){ console.warn("[응시권 탭]",e); T.err=e; }
     T.at=Date.now(); try{ if(CC_REC.tab==="ticket") ccRecDraw(); }catch(e){} };
+  const packs=function(){ return String(T.set.ticket_packs||"10000:5,20000:10,30000:15,40000:20").split(",").map(function(x){ const a=x.trim().split(":"); return {price:+a[0],n:+a[1]}; }).filter(function(p){ return p.price>0&&p.n>0; }); };
+  window.ccRtkBuy=async function(price,n){
+    if(PV()){ alert("관리자 미리보기입니다 — 수강생 화면에서는 이 단추로 충전 신청이 됩니다"); return; }
+    if(!confirm("응시권 "+n+"장 ("+WON(price)+")을 충전 신청할까요?\n\n신청 후 안내된 방법으로 결제하시면, 확인 뒤 구매응시권으로 들어옵니다.")) return;
+    try{ const r=await sb.rpc("cc_request_tickets",{p_price:price}); if(r.error) throw r.error; try{ toast("충전 신청이 접수되었습니다 — 안내된 방법으로 결제해 주세요"); }catch(e){} T.at=0; await load();
+      if(T.set.pay_url){ try{ window.open(T.set.pay_url,"_blank","noopener"); }catch(e){} }
+    }catch(e){ alert("신청하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):(e&&e.message||e))); } };
+  window.ccRtkCancel=async function(id){ if(!confirm("결제 대기 중인 충전 신청을 취소할까요?")) return;
+    try{ const r=await sb.rpc("cc_cancel_ticket_request",{p_id:id}); if(r.error) throw r.error; try{ toast("충전 신청을 취소했습니다"); }catch(e){} await load(); }
+    catch(e){ alert("취소하지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):(e&&e.message||e))); } };
+  const buyHTML=function(){ const P=T.pend;
+    let h='<div class="rtkh">💳 응시권 구매 <small>한 번에 한 묶음 · 할인 없음 · 1장 2,000원</small></div>';
+    if(P){ return h+'<div class="rtkp"><b>⏳ 결제 대기 — '+WON(P.price)+' '+P.tickets+'장</b><div class="rtkg">'+E(T.set.pay_guide||"결제 방법은 곧 안내드립니다")+'</div>'+
+      (T.set.pay_url?'<a class="mini" href="'+E(T.set.pay_url)+'" target="_blank" rel="noopener">💳 결제하기 ↗</a> ':'')+
+      '<div class="rtkn">결제가 확인되면 구매응시권으로 들어옵니다</div><button class="mini" onclick="ccRtkCancel('+P.id+')">신청 취소</button></div>'; }
+    return h+'<div class="rtkpk">'+packs().map(function(p){ return '<button class="rtkpb" onclick="ccRtkBuy('+p.price+','+p.n+')"><b>'+p.n+'장</b><span>'+WON(p.price)+'</span></button>'; }).join("")+'</div>'+
+      (PV()?'<div class="rtkn">관리자 미리보기 — 수강생에게 보이는 모습입니다 (눌러도 신청되지 않음)</div>':''); };
   const html=function(){ const I=T.info;
-    if(window.ccPreview||window.ccViewUid) return '<div class="tksub" style="padding:14px 2px">관리자 미리보기에서는 응시권을 보여 드리지 않습니다 — 관리자 대시보드 「🎫 응시권 현황」에서 보세요</div>';
     if(T.err) return '<div class="tksub" style="padding:14px 2px">응시권 정보를 불러오지 못했습니다 — 잠시 후 다시 열어 주세요</div>';
+    if(PV()) return '<div class="rtk"><div class="tksub" style="padding:6px 2px">관리자 미리보기에서는 수강생의 남은 응시권을 보여 드리지 않습니다 — 관리자 대시보드 「🎫 응시권 현황」에서 보세요</div>'+buyHTML()+'</div>';
     if(!I) return '<div class="tksub" style="padding:14px 2px">불러오는 중…</div>';
     let h='<div class="rtk"><div class="rtkh">🎫 응시권 현황 <small>남은 응시권 '+(I.balance||0)+'장</small></div>'+
       '<div class="rtkk"><div class="gk hof"><b>시상응시권</b><span>남은 <b>'+(I.hof_left||0)+'장</b></span><em>먼저 사용 · 환불 안 됨 (환불할 때 폐기)</em></div>'+
-      '<div class="gk buy"><b>구매응시권</b><span>남은 <b>'+(I.buy_left||0)+'장</b></span><em>환불 가능 · 1장 '+String(I.unit||2000).replace(/\B(?=(\d{3})+(?!\d))/g,",")+'원</em></div>'+
+      '<div class="gk buy"><b>구매응시권</b><span>남은 <b>'+(I.buy_left||0)+'장</b></span><em>환불 가능 · 1장 '+W(I.unit||2000)+'원</em></div>'+
       '<div class="gknote">쓸 때는 시상응시권 → 구매응시권 순서로 씁니다</div></div>';
+    h+=buyHTML();
     h+='<div class="rtkh">🎁 실전답안첨삭 보너스</div><div class="rtkr"><span></span><span>첨삭 <b>'+(I.subs||0)+'회</b> · 받은 시상응시권 <b>'+(I.bonus||0)+'장</b></span><em>다음 1장까지 '+(I.next_bonus||3)+'회</em></div>'+
       '<div class="gknote" style="font-size:12px;color:#7a7f8c;margin-top:4px">3회 낼 때마다 시상응시권 1장 · 반려 · 취소된 답안은 쓴 응시권을 돌려 드리고 횟수에서도 뺍니다</div>';
-    h+='<div class="rtkh">💳 응시권 구매</div><div class="rtkb"><button class="mini" onclick="try{nmRvClose()}catch(e){}ccTkOpen()">응시권 충전 신청하기 →</button></div>';
     return h+'</div>'; };
   const dr=window.ccRecDraw; if(!dr) return;
   window.ccRecDraw=ccRecDraw=function(){
@@ -9983,7 +10009,9 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
    '.rtk{margin-top:8px}.rtkh{margin:14px 0 6px;font-size:14px;font-weight:800;color:#0D1F3C}.rtkh small{font-weight:600;color:#7a7f8c;margin-left:6px;font-size:12px}'+
    '.rtkk{display:flex;flex-direction:column;gap:6px}.rtkk .gk{display:grid;grid-template-columns:120px 1fr;gap:2px 10px;border:1px solid #e3ddcc;border-radius:10px;padding:8px 12px;font-size:13.5px;background:#fff}.rtkk .gk>b{grid-row:span 2}'+
    '.rtkk .gk em{font-style:normal;font-size:12px;font-weight:700}.rtkk .gk.buy em{color:#2f7d4f}.rtkk .gk.hof em,.rtkk .gk.recv em{color:#c2412d}.rtkk .gknote{font-size:12px;color:#7a7f8c}'+
-   '.rtkk .gk.gkg{grid-template-columns:120px 1fr auto}.rtkk .gkbtn{grid-row:1 / span 2;grid-column:3;align-self:center}'+'.rtkb{display:flex;flex-direction:column;gap:6px;max-width:260px}.rtkr{display:grid;grid-template-columns:56px 1fr auto;gap:8px;font-size:13.5px;padding:6px 4px;border-bottom:1px dashed #e3ddcc}.rtkr em{font-style:normal;font-size:12px;color:#7a7f8c}';
+   '.rtkk .gk.gkg{grid-template-columns:120px 1fr auto}.rtkk .gkbtn{grid-row:1 / span 2;grid-column:3;align-self:center}'+'.rtkpk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:520px){.rtkpk{grid-template-columns:repeat(2,minmax(0,1fr))}}.rtkpb{font:inherit;cursor:pointer;border:1.5px solid #d8c48a;background:#fff;border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}.rtkpb b{font-size:18px;color:#0D1F3C}.rtkpb span{font-size:13px;font-weight:800;color:#9a7412}.rtkpb:hover{background:#fbf3dc}'+
+   '.rtkp{border:1.5px dashed #d8c48a;border-radius:12px;padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.rtkg{white-space:pre-wrap;line-height:1.6}.rtkn{font-size:12px;color:#7a7f8c;margin-top:4px}'+
+   '.rtkb{display:flex;flex-direction:column;gap:6px;max-width:260px}.rtkr{display:grid;grid-template-columns:56px 1fr auto;gap:8px;font-size:13.5px;padding:6px 4px;border-bottom:1px dashed #e3ddcc}.rtkr em{font-style:normal;font-size:12px;color:#7a7f8c}';
   document.head.appendChild(st);
   /* 버튼 글씨가 테마 변환으로 흐려지지 않게 (2026-11-21) */
   try{ const c=new CSSStyleSheet(); c.replaceSync(
