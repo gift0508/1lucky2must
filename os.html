@@ -9081,14 +9081,14 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const NAVF=function(){ const tr=(typeof TRACK!=="undefined"&&TRACK)||"변시";
     return '<button class="mini nxtab" data-nx="home" onclick="nxHome()">🏠 홈으로</button>'+
     '<button class="mini nxtab" data-nx="mine" data-rec="0" onclick="nxShowMine()">📘 나의 학습</button>'+
-    (tr==="변시"?'<button class="mini nxtab" data-nx="sel" data-sel="1" onclick="ccOpenSel()">🔘 변시실전선택형</button>':'')+
+    (tr==="변시"?'<button class="mini nxtab" data-nx="sel" data-sel="1" onclick="ccOpenSel()">🔘 변시실전선택형</button><button class="mini nxtab" data-nx="oj" data-sel="1" onclick="ccOpenOJ()">📕 변시 오지문 최종정리</button>':'')+
     '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 실전문제풀이(간단채점) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="openEngine(\'score\')">📊 실전답안첨삭(축문채점)</button>'+
     '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button>'+
     '<button class="mini nxtab" data-nx="dt" onclick="ccOpenDt()">🎓 베리답안특강</button><button class="mini nxtab" data-nx="book" data-book="1" onclick="ccOpenBooks()">📚 교재</button><button class="mini nxtab" data-nx="story" data-story="1" onclick="ccOpenStory()">💬 이용의 이유</button>'+
     '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
   /* (2026-11-28) 실전 메뉴(변시실전선택형 · 실전문제풀이 · 실전답안첨삭)도 열 때까지 「준비중」 — cc_settings stage_open 의 "실전메뉴": true 면 모두 열림 (관리자는 늘 열림) */
-  const NX_LOCK=["sel","qb2","qb3"];
+  const NX_LOCK=["sel","oj","qb2","qb3"];
   const nxMenuOpen=function(k){ if(window.adminAuthed) return true; const v=(window.CC_STAGE_OPEN||{})["실전메뉴"]; return v===true||(v&&typeof v==="object"&&v[k]===true); };
   const nxLockMark=function(){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ const k=b.getAttribute("data-nx"); if(NX_LOCK.indexOf(k)>=0) b.classList.toggle("nxlock",!nxMenuOpen(k)); }); };
   try{ const st=document.createElement("style"); st.textContent="#engmenu .nxtab.nxlock{opacity:.55}#engmenu .nxtab.nxlock::after{content:' · 준비중';color:#E8C66A;font-weight:800;font-size:.85em}"; document.head.appendChild(st); }catch(e){}
@@ -13010,6 +13010,80 @@ var qrcode = function() {
   };
   /* 🔘 변시실전선택형 — 변호사시험 화면에만 · 행정법 선택형(5지선다) 문항을 진도별로 푸는 엔진 */
   try{ var st=document.createElement("style"); st.textContent='body:not([data-exam="변시"]) #engmenu [data-sel]{display:none!important}#heroMe #hmOut{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:800;padding:6px 14px;border:1.5px solid #d9695c;border-radius:8px;background:rgba(217,105,92,.10);color:#d9695c;cursor:pointer;transition:.15s;letter-spacing:0}#heroMe #hmOut:hover{background:#d9695c;color:#fff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(217,105,92,.35)}'; document.head.appendChild(st); }catch(e){}
+
+  /* ═══ 📕 변시 오지문 최종정리 (2026-11-30) — 변시 전용 · 기출 440 + 모의고사 507
+     지문 속 밑줄 번호 중 틀린 부분을 고르는 방식 · 맞히면 바른 문장 + ✕ 이유(근거 점검 중인 147개는 답만) · 기록은 이 기기에 저장 ═══ */
+  (function(){
+    var OJ=null, ST={kind:"기출",ch:"",mok:"",mode:"seq",i:0,list:[]}, LK="cc_oj_v1";
+    var N="①②③④⑤⑥";
+    var esc=function(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+    var key=function(){ try{ return LK+"_"+((typeof ccUid!=="undefined"&&ccUid)||(window.ccViewUid)||"me"); }catch(e){ return LK; } };
+    var rec=function(){ try{ return JSON.parse(localStorage.getItem(key())||"{}")||{}; }catch(e){ return {}; } };
+    var save=function(id,v){ try{ var r=rec(); if(!(id in r)||v===0) r[id]=v; if(v===1&&r[id]===0) r[id]=0; localStorage.setItem(key(),JSON.stringify(r)); }catch(e){} };
+    var css='#ojW{position:fixed;inset:0;z-index:9000;background:#f6f4ee;overflow:auto;font-family:inherit}#ojW .top{position:sticky;top:0;background:#0D1F3C;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:2}#ojW .top b{color:#E8C66A}#ojW .x{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}#ojW .wrap{max-width:860px;margin:0 auto;padding:16px 16px 70px}#ojW .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}#ojW .tb{font:inherit;font-size:14px;font-weight:800;padding:8px 14px;border-radius:9px;border:1.5px solid #d8d2c2;background:#fff;color:#0D1F3C;cursor:pointer}#ojW .tb.on{background:#0D1F3C;color:#fff;border-color:#0D1F3C}#ojW select{font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;border:1.5px solid #d8d2c2;background:#fff;max-width:100%}#ojW .card{background:#fff;border:1px solid #e4e1d8;border-radius:16px;padding:18px 20px;box-shadow:0 6px 18px rgba(13,31,60,.05)}#ojW .meta{font-size:12.5px;color:#7a7f8c;margin-bottom:6px}#ojW .ask{font-weight:800;color:#0D1F3C;margin-bottom:10px}#ojW .st{font-size:16.5px;line-height:2.45}#ojW .u{border-bottom:2.5px solid #0D1F3C;cursor:pointer;padding-bottom:1px}#ojW .u sub{font-size:12px;color:#B8860B;font-weight:800;margin-left:1px}#ojW .u.ok{border-color:#2f7d4f;background:#e7f4ec}#ojW .u.no{border-color:#b04a3a;background:#fbe9e6}#ojW .res{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.75;display:none}#ojW .res.g{display:block;background:#eef7f1;border:1px solid #bfe0cb}#ojW .res.r{display:block;background:#fbefec;border:1px solid #f0c9c1;color:#8a2f22}#ojW .fix{margin-top:6px;padding:9px 11px;background:#fff;border-left:4px solid #2f7d4f;border-radius:0 8px 8px 0;color:#16351f;font-weight:600}#ojW .why{margin-top:8px;color:#333}#ojW .nav{display:flex;gap:10px;margin-top:14px;justify-content:space-between;align-items:center}#ojW .nb{font:inherit;font-weight:800;padding:10px 18px;border-radius:10px;border:1.5px solid #0D1F3C;background:#fff;color:#0D1F3C;cursor:pointer}#ojW .nb.p{background:#0D1F3C;color:#fff}#ojW .sum{font-size:13px;color:#555}#ojW .empty{text-align:center;color:#7a7f8c;padding:40px 10px}';
+    function ensure(){ if(document.getElementById("ojCss")) return; var st=document.createElement("style"); st.id="ojCss"; st.textContent=css; document.head.appendChild(st); }
+    function build(){
+      var L=OJ.filter(function(x){ return x.kind===ST.kind&&(!ST.ch||x.ch===ST.ch)&&(!ST.mok||x.mok===ST.mok); });
+      if(ST.mode==="wrong"){ var r=rec(); L=L.filter(function(x){ return r[x.id]===0; }); }
+      if(ST.mode==="mix"){ L=L.slice(); for(var i=L.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=L[i]; L[i]=L[j]; L[j]=t; } }
+      ST.list=L; ST.i=0;
+    }
+    function opts(arr,cur,all){ return '<option value="">'+all+'</option>'+arr.map(function(v){ return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'; }).join(""); }
+    function uniq(a){ var s=[]; a.forEach(function(v){ if(v&&s.indexOf(v)<0) s.push(v); }); return s; }
+    function draw(){
+      var W=document.getElementById("ojW"); if(!W) return;
+      var base=OJ.filter(function(x){ return x.kind===ST.kind; });
+      var chs=uniq(base.map(function(x){ return x.ch; }));
+      var moks=uniq(base.filter(function(x){ return !ST.ch||x.ch===ST.ch; }).map(function(x){ return x.mok; }));
+      var r=rec(), done=base.filter(function(x){ return x.id in r; }).length, wr=base.filter(function(x){ return r[x.id]===0; }).length;
+      var h='<div class="bar"><button class="tb'+(ST.kind==="기출"?' on':'')+'" data-k="기출">기출 오지문 '+OJ.filter(function(x){return x.kind==="기출";}).length+'</button><button class="tb'+(ST.kind==="모의"?' on':'')+'" data-k="모의">모의고사 오지문 '+OJ.filter(function(x){return x.kind==="모의";}).length+'</button><span class="sum">푼 문제 '+done+' · 다시 볼 문제 '+wr+'</span></div>';
+      h+='<div class="bar"><select id="ojCh">'+opts(chs,ST.ch,"전체 분야")+'</select><select id="ojMok">'+opts(moks,ST.mok,"전체 목차")+'</select>';
+      h+='<button class="tb'+(ST.mode==="seq"?' on':'')+'" data-m="seq">순서대로</button><button class="tb'+(ST.mode==="mix"?' on':'')+'" data-m="mix">섞어서</button><button class="tb'+(ST.mode==="wrong"?' on':'')+'" data-m="wrong">틀린 것만</button></div>';
+      var L=ST.list, x=L[ST.i];
+      if(!x){ h+='<div class="card empty">'+(ST.mode==="wrong"?"다시 볼 문제가 없습니다.":"해당하는 지문이 없습니다.")+'</div>'; }
+      else{
+        var q=x.q, sp=x.sp, out="", pos=0;
+        sp.forEach(function(s,k){ out+=esc(q.slice(pos,s[0]))+'<span class="u" data-i="'+(k+1)+'">'+esc(q.slice(s[0],s[1]))+'<sub>'+N[k]+'</sub></span>'; pos=s[1]; });
+        out+=esc(q.slice(pos));
+        h+='<div class="card"><div class="meta">'+(x.kind==="기출"?"변시 ":"모의고사 ")+esc(x.src)+' · '+esc(x.mok||x.ch||"")+'</div><div class="ask">다음 지문에서 틀린 부분을 고르시오.</div><div class="st" id="ojSt">'+out+'</div><div class="res" id="ojRes"></div>';
+        h+='<div class="nav"><button class="nb" id="ojPrev">◀ 이전</button><span class="sum">'+(ST.i+1)+' / '+L.length+'</span><button class="nb p" id="ojNext">다음 ▶</button></div></div>';
+      }
+      W.querySelector(".wrap").innerHTML=h;
+      W.querySelectorAll("[data-k]").forEach(function(b){ b.onclick=function(){ ST.kind=b.getAttribute("data-k"); ST.ch=""; ST.mok=""; build(); draw(); }; });
+      W.querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ ST.mode=b.getAttribute("data-m"); build(); draw(); }; });
+      var c=document.getElementById("ojCh"); if(c) c.onchange=function(){ ST.ch=c.value; ST.mok=""; build(); draw(); };
+      var m=document.getElementById("ojMok"); if(m) m.onchange=function(){ ST.mok=m.value; build(); draw(); };
+      var pv=document.getElementById("ojPrev"); if(pv) pv.onclick=function(){ if(ST.i>0){ ST.i--; draw(); } };
+      var nx=document.getElementById("ojNext"); if(nx) nx.onclick=function(){ if(ST.i<ST.list.length-1){ ST.i++; draw(); W.scrollTop=0; } else { try{ toast("마지막 지문입니다"); }catch(e){} } };
+      var stEl=document.getElementById("ojSt"); if(!stEl||!x) return;
+      var tried=false, solved=false;
+      stEl.onclick=function(e){
+        var u=e.target.closest&&e.target.closest(".u"); if(!u||solved) return;
+        var i=+u.getAttribute("data-i"), ok=(x.ok||[x.w]).indexOf(i)>=0, R=document.getElementById("ojRes");
+        if(ok){
+          solved=true; u.classList.add("ok"); save(x.id,tried?0:1);
+          var main=stEl.querySelector('.u[data-i="'+x.w+'"]'); if(main) main.classList.add("ok");
+          R.className="res g";
+          R.innerHTML='<b style="color:#2f7d4f">정답 — 이 부분이 틀렸어요.</b>'+(i!==x.w?' <span style="color:#555">(핵심은 '+N[x.w-1]+'번이에요.)</span>':'')+'<div class="fix">바른 문장 · '+esc(x.fix)+'</div>'+(x.e?'<div class="why">✕ 이유 · '+esc(x.e)+'</div>':'');
+        } else {
+          tried=true; u.classList.add("no"); save(x.id,0);
+          R.className="res r"; R.textContent="이 부분은 맞는 내용이에요. 다시 골라 보세요.";
+        }
+      };
+    }
+    window.ccOpenOJ=function(){
+      if(ccExam()!=="변시"&&!window.adminAuthed){ try{ toast("변시 오지문 최종정리는 변호사시험 과정에서 씁니다"); }catch(e){} return; }
+      ensure();
+      var W=document.getElementById("ojW");
+      if(!W){ W=document.createElement("div"); W.id="ojW"; W.innerHTML='<div class="top"><span>📕 <b>변시 오지문 최종정리</b> · 다음 지문에서 틀린 부분을 고르시오</span><button class="x" id="ojX">닫기 ✕</button></div><div class="wrap"><div class="card empty">불러오는 중…</div></div>'; document.body.appendChild(W); document.getElementById("ojX").onclick=function(){ W.remove(); }; }
+      if(OJ){ build(); draw(); return; }
+      Promise.resolve().then(function(){ return sb.from("cc_ojimun").select("id,kind,n,ch,mok,src,q,sp,ok,w,fix,e,fl,sort").order("sort").limit(2000); }).then(function(res){
+        if(res.error) throw res.error; OJ=res.data||[];
+        if(!OJ.length){ W.querySelector(".wrap").innerHTML='<div class="card empty">아직 오지문이 서버에 올라가 있지 않습니다.</div>'; return; }
+        build(); draw();
+      }).catch(function(e){ W.querySelector(".wrap").innerHTML='<div class="card empty">불러오지 못했습니다 — '+esc(e&&e.message||e)+'</div>'; });
+    };
+  })();
   window.ccOpenSel=function(){
     if(ccExam()!=="변시"){ try{ toast("변시실전선택형은 변호사시험 과정에서 씁니다"); }catch(e){} return; }
     window.qbSelTrack=TRACK; window.qbSubjLock=null; window.qbJump=null; window.qbMode=null;
