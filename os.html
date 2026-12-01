@@ -8729,7 +8729,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
              :'');
     h+='<details class="pchg"'+(window.__nxPOpen?' open':'')+' ontoggle="window.__nxPOpen=this.open"><summary>⏱ 공부시간 · 학습스타일 바꾸기</summary>'+
       '<div class="fx2">주중 하루 '+hs("wd",d.wd0!=null?d.wd0:d.wd)+' 시간 · 주말 하루 '+hs("we",d.we0!=null?d.we0:d.we)+' 시간'+dws+'<div class="rsw">📊 1주 행정법 공부시간 <select data-k="sh" onchange="nxPick2(\'all\',this)">'+[[1,"100%"],[0.8,"80% : 20%"],[0.6,"60% : 40%"]].map(function(z){ return '<option value="'+z[0]+'"'+(z[0]===(+d.sh||1)?' selected':'')+'>'+z[1]+'</option>'; }).join("")+'</select></div>'+'<div class="rsw">📚 학습스타일 '+rs+'</div></div>'+dg+'</details>'+
-      (window.ccViewUid||window.ccPreview?'':'<div class="redo2"><button type="button" onclick="nxRedesign()">🔄 학습설계 다시 하기</button><small>들은 강의 · 풀이 기록은 그대로 두고, 남은 강의를 오늘부터 다시 짭니다</small></div>');
+      (window.ccViewUid||window.ccPreview?'':'<div class="redo2"><button type="button" onclick="nxRedesign()">🔄 학습설계 다시 하기</button>'+(localStorage.getItem("cc_redo_bak")?'<button type="button" style="border-color:#8b95a7;color:#4b5563" onclick="nxRedoUndo()">↩ 직전 설계로 되돌리기</button>':'')+'<small>들은 강의 · 풀이 기록은 그대로 두고, 남은 강의를 오늘부터 다시 짭니다</small></div>');
     return h+'</div></div>';
   };
   window.nxPick2=function(t,sel){ const box=sel.closest(".fx2")||sel.closest(".fx"); const g=function(k){ const e=box.querySelector('[data-k="'+k+'"]'); return e?e.value:""; };
@@ -9006,7 +9006,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<div class="cfseg"><button class="cfb'+(own?'':' on')+'" onclick="nxCfRM(\'rec\')">⭐ 추천스타일</button><button class="cfb'+(own?' on':'')+'" onclick="nxCfRM(\'own\')">✏️ 내가 정한스타일</button></div>'+
         '<div class="cfbox"><b>📘 단계별 복습횟수</b> <small class="mu">— 단계를 누르면 복습횟수를 바꿀 수 있습니다</small><div class="cfvl">'+stg+'</div></div>'+
         ccTracks().map(function(t){ return planHTML(t,c,true); }).join("")+
-        '<div class="nav"><button class="back" onclick="nxWizGo('+S.length+')">← 이전</button><button class="next" onclick="nxWizGo('+(S.length+2)+')">✅ 이 학습스타일로 확정</button></div></div>'; return; }
+        '<div class="nav"><button class="back" onclick="nxWizGo('+S.length+')">← 이전</button>'+(window.__nxRedoMode?'<button class="back" style="margin-left:auto;margin-right:8px" onclick="nxWizCancel()">↩ 변경취소</button>':'')+'<button class="next" onclick="nxWizGo('+(S.length+2)+')">✅ 이 학습스타일로 확정</button></div></div>'; return; }
     if(step>S.length+1){ const c=calc(), pl=function(v,list){ return list.map(function(x){ return '<span class="pill'+(x===v?' on':'')+'">'+E(x)+'</span>'; }).join(""); }, tn=trName();
       app.innerHTML='<div class="done"><div class="t">당신의 합격 설계</div><div class="box">'+
         '<h3>행정법 '+E(trLabel(tn))+(A.mode?' · '+E(A.mode):'')+' 수험</h3><div class="kv">'+
@@ -9018,7 +9018,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div>'+(A.exam?'<span>응시 시험</span><div><b>'+E(A.exam.slice(0,4))+'년 시험</b> <small class="mu">'+E(A.exam.replace(/-/g,'.'))+'</small></div>':'')+(A.goal?'<span>목표점수</span><div><b>사례형 '+E(A.goal)+'점</b> <small class="mu">/100</small>'+(A.goalSel?' · <b>선택형 '+E(A.goalSel)+'점</b> <small class="mu">/50</small>':'')+'</div>':'')+'<span>1주 행정법</span><div><b>행정법 : 타과목 = '+shName(A.sh)+' · 행정법 한 주 '+shH(c)+'시간</b>'+'</div>'+(A.rng?'<span>수강기간</span><div><b>단계별로 내가 정함</b> <small class="mu">아래 막대</small></div>':'')+'</div>'+
 '</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
-        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+(S.length+1)+')">← 학습스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button></div>'; return; }
+        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+(S.length+1)+')">← 학습스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button>'+(window.__nxRedoMode?'<button class="redo" style="margin-left:10px" onclick="nxWizCancel()">↩ 변경취소 — 원래 설계 그대로</button>':'')+'</div>'; return; }
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=0.5;x<=16;x+=0.5) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=calc(); body='<div class="hrs"><div class="hrow"><div><b>주중</b><small>월~금 하루</small></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말</b><small>토~일 하루</small></div><div>'+hs("we")+' 시간</div></div></div>'+
@@ -9029,7 +9029,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         return '<button class="opt'+(A[st.k]===o[0]?' on':'')+'"'+(dis?' disabled':'')+' onclick="nxWizPick(\''+st.k+'\',\''+J(o[0])+'\')"><span class="dot"></span><span><b>'+E(o[1])+'</b><small>'+E(o[2])+'</small></span>'+(o[3]?'<span class="tag">'+o[3]+'</span>':'')+'</button>'; }).join("")+'</div>';
     const ok=st.k==="hrs"?(A.wd!=null&&A.we!=null):(st.k==="rng"?rngOK():A[st.k]!=null);
     app.innerHTML='<div class="card">'+prog(S)+'<div class="no">STEP '+step+' / '+S.length+'</div><div class="q">'+st.q+'</div><div class="hint">'+st.hint+'</div>'+body+
-      '<div class="nav"><button class="back" onclick="nxWizGo('+(step-1)+')">← 이전</button><button class="next"'+(ok?'':' disabled')+' onclick="nxWizGo('+(step+1)+')">'+'다음'+' →</button></div></div>';
+      '<div class="nav"><button class="back" onclick="nxWizGo('+(step-1)+')">← 이전</button>'+(window.__nxRedoMode?'<button class="back" style="margin-left:auto;margin-right:8px" onclick="nxWizCancel()">↩ 변경취소</button>':'')+'<button class="next"'+(ok?'':' disabled')+' onclick="nxWizGo('+(step+1)+')">'+'다음'+' →</button></div></div>';
   };
   window.nxWizSet=function(k,v){ A[k]=v===""?null:+v; draw(); };
   window.nxWizPick=function(k,v){ A[k]=v; if(k==="exam"){ window.__ccWizExam=v; A.tgt=null; } if(k==="tr") setTrack(v); if(k==="dw"){ window.__nxDW=v; A.rs=null; A.rv=null; } draw(); setTimeout(function(){ if(step<stepsOf().length) nxWizGo(step+1); },260); };
@@ -9047,6 +9047,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   };
   const finish=function(){
     if(prev()) return;
+    if(window.__nxRedoMode){ try{ const B={at:new Date().toISOString()}; ["cc_prof","cc_me","cc_state"].forEach(function(k){ B[k]=localStorage.getItem(k); }); localStorage.setItem("cc_redo_bak",JSON.stringify(B)); }catch(e){} window.__nxRedoMode=false; }
     try{ if(A.tr) setTrack(A.tr); }catch(e){}
     try{ if(typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid) sb.rpc("cc_set_my_track",{p_track:user.track}).then(function(r){ if(r&&r.error){ console.warn(r.error); try{ toast("수험 종류를 서버에 저장하지 못했습니다 — 관리자에게 알려 주세요"); }catch(e){} } },function(e){ console.warn(e); }); }catch(e){}
     const v=profA(); v.at=new Date().toISOString(); if(v.rm!=="own"){ delete v.rs; delete v.rv; } WR("cc_prof",v);
@@ -9065,11 +9066,14 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const m=ccMeGet(), v=ccProfGet();
     A={tr:trName(),mode:m.mode||null,exp:m.exp||null,opt:(ccTracks().indexOf("변시")>=0&&typeof nmOpt2==="function")?nmOpt2():null,dw:(v&&v.dw)||null,rm:(v&&v.rm)||null,rs:v&&v.rs?JSON.parse(JSON.stringify(v.rs)):null,rv:v&&v.rv?JSON.parse(JSON.stringify(v.rv)):null,wd:v?+(v.wd0!=null?v.wd0:v.wd):null,we:v?+(v.we0!=null?v.we0:v.we):null,sh:(v&&v.sh)?+v.sh:1,goal:(v&&v.goal)||null,goalSel:(v&&v.goalSel)||null,exam:(v&&v.exam)||null,rngX:(function(){ const o={}; ccTracks().forEach(function(t){ const p=ccPlanOf(t); if(p.rng) o[t]=JSON.parse(JSON.stringify(p.rng)); }); return Object.keys(o).length?o:null; })()};
     step=0;
+    if(window.__nxWizStart){ const si=stepsOf().findIndex(function(x){ return x.k===window.__nxWizStart; }); if(si>=0) step=si+1; window.__nxWizStart=null; }
     WZ=document.getElementById("nxWiz"); if(!WZ){ WZ=document.createElement("div"); WZ.id="nxWiz"; WZ.innerHTML='<button type="button" class="wzout" onclick="event.stopPropagation();nxWizLogout()">로그아웃 · 관리자 로그인</button><div class="stage"></div>'; document.body.appendChild(WZ); }
     WZ.style.display="block"; draw();
     try{ history.pushState({nxw:1},""); }catch(e){}
   };
   /* 첫 화면에서도 바로 로그아웃 (관리자 로그인 · 다른 아이디) */
+  /* (2026-12-01) ✕ 취소 — 아무것도 바꾸지 않고 나의 학습으로 */
+  window.nxWizCancel=function(){ window.__nxRedo=false; window.__nxRedoMode=false; try{ window.__ccWizExam=null; }catch(e){} if(WZ) WZ.style.display="none"; try{ nxShowMine(); nxRender(); }catch(e){} try{ toast("학습설계를 바꾸지 않았습니다"); }catch(e){} };
   window.nxWizLogout=function(){ if(WZ) WZ.style.display="none"; try{ const m=document.getElementById("nxMine"); if(m) m.style.display="none"; }catch(e){} try{ logout(); }catch(e){ console.warn(e); } };
   window.nxWizClose=function(){ if(step>stepsOf().length) finish(); if(WZ) WZ.style.display="none"; nxShowMine(); };
 
@@ -9873,9 +9877,19 @@ window.ccLecShare=function(t,si,v,s){ return s; };
 /* 🔄 학습설계 다시 하기 (2026-11-22) — 합격 설계 화면(수험 종류 · 공부시간 · 학습스타일)을 처음부터 다시
    · 남김: 들은 강의 체크 · 답안작성강의 기록 · 합격 진단 · 나의노트 · 질문함 · 응시권 · 적응기 시작일
    · 새로: 아직 듣지 않은 강의(밀린 강의 포함)를 오늘부터 다시 배정 · 완료예정일 · 1강당 시간 다시 계산 */
+/* (2026-12-01) ↩ 직전 설계로 되돌리기 — 마지막 「학습설계 다시 하기」 직전의 설계(공부시간 · 학습스타일 · 단계별 기간 · 배정)로. 들은 강의 · 풀이 기록은 그대로 */
+window.nxRedoUndo=function(){
+  let B=null; try{ B=JSON.parse(localStorage.getItem("cc_redo_bak")||"null"); }catch(e){}
+  if(!B){ try{ toast("되돌릴 설계가 없습니다"); }catch(e){} return; }
+  if(!confirm("직전 학습설계로 되돌립니다.\n\n들은 강의 · 풀이 기록은 그대로 남습니다.")) return;
+  ["cc_prof","cc_me","cc_state"].forEach(function(k){ try{ if(B[k]==null) localStorage.removeItem(k); else localStorage.setItem(k,B[k]); }catch(e){} });
+  try{ localStorage.removeItem("cc_redo_bak"); }catch(e){}
+  try{ ccLastState=""; ccRestoreState(); ccSaveState(); }catch(e){}
+  try{ toast("직전 학습설계로 되돌렸습니다"); }catch(e){}
+  setTimeout(function(){ location.reload(); },900); };
 window.nxRedesign=function(){
-  if(!confirm("학습설계를 다시 합니다.\n\n들은 강의 · 풀이 기록은 그대로 남고,\n아직 듣지 않은 강의를 오늘부터 다시 배정합니다.")) return;
-  window.__nxRedo=true; nxWizOpen(true); };
+  /* (2026-12-01) 첫 질문부터가 아니라 「단계별 수강기간 정하기」로 바로 — 앞 질문은 ← 이전으로 · 어느 단계에서든 ✕ 취소 */
+  window.__nxRedo=true; window.__nxRedoMode=true; window.__nxWizStart="rng"; nxWizOpen(true); };
 (function(){
   const go=function(){ const oc=window.nxWizClose; if(!oc||oc.__redo) return;
     const w=function(){
@@ -14002,13 +14016,23 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
   function nrm(x){ try{ return nmdNorm(x); }catch(e){ return String(x||"").replace(/\s/g,""); } }
   function DL(P,G,full){ var b=ccTierBand(P,G,full); var t=b[0]==="목표점수이상권"||b[0]==="목표점수달성권"?b[0]:(b[0]==="기초부터 다져야 합니다"?"기초부터 다짐 필요":"노력 필요");
     return [t,b[1],b[2]]; }
+  /* (2026-12-01) ✏️ 목표점수 바꾸기 — 목표점수달성진단 창 안에서 바로 (학습설계 전체를 다시 하지 않음) */
+  window.ccGoalEdit=function(){
+    var m=document.getElementById("nmdModal"); if(!m) return; var G=goal(), close='document.getElementById(\'nmdModal\').classList.remove(\'on\')';
+    var o=[50,55,60,65,70,75,80,85,90,95].map(function(x){ return '<button type="button" onclick="ccGoalSet('+x+')" style="font:inherit;font-size:15px;font-weight:800;padding:10px 0;border-radius:10px;cursor:pointer;border:1.5px solid '+(x===G?'#0D1F3C;background:#0D1F3C;color:#fff':'#d9cfa8;background:#fff;color:#0D1F3C')+'">'+x+'점</button>'; }).join("");
+    m.innerHTML='<div class="tkbox nmdbox"><button class="tkx" onclick="'+close+'">✕</button><h3>✏️ 목표점수 바꾸기 <small>사례형 100점 만점</small></h3><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0">'+o+'</div><button type="button" onclick="ccGoalDiagOpen()" style="font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid #c9cfdb;background:#fff;cursor:pointer">↩ 변경취소</button></div>';
+    m.classList.add("on"); };
+  window.ccGoalSet=function(x){ try{ var v=ccProfGet()||{}; v.goal=String(x); v.at=new Date().toISOString(); localStorage.setItem("cc_prof",JSON.stringify(v)); }catch(e){}
+    try{ toast("목표점수를 "+x+"점으로 바꿨습니다"); }catch(e){} try{ if(window.nxRender) nxRender(); }catch(e){} try{ if(window.nxHome&&document.getElementById("homeHero")) {} }catch(e){} ccGoalDiagOpen(); };
   window.ccGoalDiagOpen=async function(){
     var m=document.getElementById("nmdModal");
     if(!m){ m=document.createElement("div"); m.id="nmdModal"; m.className="tkmodal"; m.onclick=function(e){ if(e.target===m) m.classList.remove("on"); }; document.body.appendChild(m); }
     var close='document.getElementById(\'nmdModal\').classList.remove(\'on\')', G=goal(), D=null, A=ADMV(); try{ D=nmDiag2(); }catch(e){}
     var FB=[]; try{ if(window.nmFbLoad) FB=(await nmFbLoad(true))||[]; }catch(e){}
     var h='<div class="tkbox nmdbox"><button class="tkx" onclick="'+close+'">✕</button><h3>🎯 목표점수달성진단 <small>행정법 '+E(typeof TRACK!=="undefined"?TRACK:"")+(D?' · 시험까지 '+D.days+'일':'')+'</small></h3>';
-    if(!G){ h+='<div class="nmdempty">아직 목표점수를 정하지 않았습니다.<br>나의 학습 → 「🔄 학습설계 다시 하기」에서 「당신이 맞고자 하는 행정법 목표점수」를 고르세요.</div></div>'; m.innerHTML=h; m.classList.add("on"); return; }
+    /* (2026-12-01) 목표점수는 여기서 바로 바꿈 */
+    h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px;font-size:14px">'+(G?'나의 목표점수 <b>사례형 '+G+'점</b>':'목표점수를 아직 정하지 않았습니다')+' <button type="button" onclick="ccGoalEdit()" style="font:inherit;font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:999px;border:1.5px solid #C9A227;background:#fff8e6;color:#0D1F3C;cursor:pointer">✏️ 목표점수 바꾸기</button></div>';
+    if(!G){ h+='<div class="nmdempty">위 「✏️ 목표점수 바꾸기」로 행정법 목표점수를 고르면 진단이 나옵니다.</div></div>'; m.innerHTML=h; m.classList.add("on"); return; }
     /* 분야별 축문채점 */
     var F={}; FB.forEach(function(x){ var p=fbPct(x.score); if(p==null||!x.subject) return; var k=nrm(x.subject); (F[k]=F[k]||[]).push(p); });
     var rows=(D&&D.S||[]).map(function(x){ var f=F[nrm(x.subj)]||[], nf=f.length, fa=nf?f.reduce(function(a,b){return a+b;},0)/nf:null, n=x.n||0, g=x.score;
