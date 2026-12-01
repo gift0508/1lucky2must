@@ -8278,6 +8278,12 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   window.nxCatApply=function(C){ try{ Object.keys(C||{}).forEach(function(k){ const p=k.split("|"), t=p[0], l=p[1], si=+p[2];
       if(!CC_CATALOG[t]) CC_CATALOG[t]={}; if(!CC_CATALOG[t][l]) CC_CATALOG[t][l]=[]; const a=CC_CATALOG[t][l]; while(a.length<=si) a.push(0); a[si]=+C[k]||0; }); }catch(e){ console.warn(e); } };
   window.nxCatLoad=async function(){ if(typeof sb==="undefined"||!sb) return; const r=await sb.from("cc_settings").select("value").eq("key","catalog").maybeSingle(); if(r.error) throw r.error; if(r.data&&r.data.value) nxCatApply(JSON.parse(r.data.value));
+    /* (2026-12-01) 올린 자료로 강의 수 자동 — 단계마다 서버에 올라간 마지막 강 번호(cc_lec_max)까지는 예정 강의 수를 저절로 늘림 (줄이는 것은 관리자가 직접) */
+    try{ const v=await sb.from("cc_lec_max").select("track,subject,stage,maxlec"); if(!v.error&&v.data){
+        window.CC_CAT_ADMIN=JSON.parse(JSON.stringify(CC_CATALOG||{})); const A={};
+        v.data.forEach(function(x){ const t=x.track==="변시"?"변시":"5급공채", si=((CC_STAGES&&CC_STAGES[t])||[]).indexOf(x.stage); if(si<0||!x.subject) return; const k=t+"|"+x.subject+"|"+si; A[k]=Math.max(A[k]||0,+x.maxlec||0); });
+        window.CC_CAT_AUTO=A;
+        Object.keys(A).forEach(function(k){ const p=k.split("|"), t=p[0], l=p[1], si=+p[2]; if(!CC_CATALOG[t]) CC_CATALOG[t]={}; if(!CC_CATALOG[t][l]) CC_CATALOG[t][l]=[]; const a=CC_CATALOG[t][l]; while(a.length<=si) a.push(0); if(A[k]>a[si]) a[si]=A[k]; }); } }catch(e){ console.warn("강의 수 자동",e); }
     try{ const q=await sb.from("cc_settings").select("value").eq("key","order").maybeSingle(); if(!q.error&&q.data&&q.data.value){ window.CC_ORD=JSON.parse(q.data.value)||{}; nmSetLaws(); } }catch(e){ console.warn("분야 순서",e); } };
   /* 관리자: 📚 분야 순서 — 강의 공개 현황 아래 */
   window.ccOrdPanel=function(){ const pub=document.getElementById("ccPubPanel"); if(!pub) return; let p=document.getElementById("ccOrdPanel");
@@ -15093,6 +15099,10 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
   if(p>=40) return ['노력이 필요합니다','#a8862a','#fdf6e3'];
   if(p>=Math.ceil(g*0.6)) return ['과락의 위험이 있으니 노력이 필요합니다','#b0601f','#fdf0e6'];
   return ['기초부터 다져야 합니다','#b0391f','#fbeeee']; };
+</script>
+<script>
+/* (2026-12-01) 강의 수가 자료로 늘어났을 때: 관리자가 예정 강의를 모두 공개해 둔 칸이면 늘어난 강의도 함께 공개 (번호를 끼워 넣어도 다시 [+1강]을 누를 필요 없음) */
+(function(){ try{ var o=ccPub; ccPub=window.ccPub=function(t,l,si){ var v=o(t,l,si); try{ var A=(window.CC_CAT_AUTO||{})[t+"|"+l+"|"+si]||0, C=((((window.CC_CAT_ADMIN||{})[t]||{})[l])||[])[si]||0; if(A>C&&v>=C) return A; }catch(e){} return v; }; }catch(e){ console.warn(e); } })();
 </script>
 </body>
 </html>
