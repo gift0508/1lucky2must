@@ -3047,6 +3047,7 @@ window.ccMissionStack=function(){
         const both=ccHasBoth(t,o.l,o.si);
         const sh=ccSharedName(t,o.l,o.si,o.src,o.i);
         let ttl=""; try{ ttl=window.ccLecTitle?ccLecTitle(t,o.l,o.si,o.i,o.src):""; }catch(e){}
+        if(window.ccIsWon&&ccIsWon(t,o.si)&&ttl) ttl=ccWonSub(t,sh?sh.subj:o.l,o.si);   /* (2026-12-01) 원리 이름이 강의명 */
         S[d].push({light:ccIsLight(t,o.si,o.l,o.i), ttl:ttl, url:(window.ccLecUrl?ccLecUrl(t,o.l,o.si,o.i):""), subj:sh?sh.subj:o.l, qsubj:sh?sh.list[0]:o.l, lec:(ccIsDual()?t+" · ":"")+ccLecName(t,o.l,o.si,o.i,o.src), stage:CC_STAGES[t][o.si]+(both?" · "+((window.CC_SRC_LABEL||{})[o.src==="n"?"n":"o"]||(o.src==="n"?"신규":"작년")):""), track:t, first:ccIsBasic(t,o.si), lecNo:o.i+1, src:o.src, color:pal[o.li%pal.length], gx:80+((j*7)%20), key:key, rv:rv});
       });
     });
@@ -3122,7 +3123,8 @@ window.ccMissionRefresh=function(){ try{ openEngine('mission',true); }catch(e){}
 /* (2026-11-28) 단계 공개 설정 (cc_settings 「stage_open」) — 기본이론강의는 늘 열림 · 나머지는 적힌 만큼만
    값: {"답안작성원리강의":true} = 그 단계 전부 · {"답안작성원리강의":2} = 모든 분야 2강까지 · {"답안작성강의":{"행정소송의 개관과 한계":3}} = 그 분야 3강까지 · 없으면 닫힘 */
 window.CC_STAGE_OPEN=window.CC_STAGE_OPEN||{};
-window.ccStageOpen=function(stage,subj,lec){ if(stage==="기본이론강의") return true; var v=(window.CC_STAGE_OPEN||{})[stage]; if(v===true) return true;
+/* (2026-12-01) 시험영역별 공개: {"답안작성원리강의@5급공채":{…}} 가 있으면 그 강좌(변시 · 5급공채 — 노무사 · 감평은 5급공채와 같은 강의)는 그것을 먼저 따름 */
+window.ccStageOpen=function(stage,subj,lec,t){ if(stage==="기본이론강의") return true; var SO=window.CC_STAGE_OPEN||{}, v=(t&&SO[stage+"@"+t]!=null)?SO[stage+"@"+t]:SO[stage]; if(v===true) return true;
   if(typeof v==="number") return (+lec||0)<=v; if(v&&typeof v==="object"){ var n=v[subj]; return n===true||(typeof n==="number"&&(+lec||0)<=n); } return false; };
 window.ccPlanStart=async function(){
   try{ const r=await sb.from("cc_settings").select("value").eq("key","stage_open").maybeSingle(); window.CC_STAGE_OPEN=(r&&r.data&&r.data.value)?JSON.parse(r.data.value):{}; }catch(e){ window.CC_STAGE_OPEN={}; }
@@ -8384,6 +8386,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const itemOf=function(t,o){
     const sh=ccSharedName(t,o.l,o.si,o.src,o.i); let ttl=""; try{ ttl=window.ccLecTitle?ccLecTitle(t,o.l,o.si,o.i,o.src):""; }catch(e){}
     let light=false; try{ light=ccIsLight(t,o.si,o.l,o.i); }catch(e){}
+    if(window.ccIsWon&&ccIsWon(t,o.si)&&ttl) ttl=ccWonSub(t,sh?sh.subj:o.l,o.si);   /* (2026-12-01) 원리 = 원리 이름이 강의명 · 작은 글씨는 분야 */
     return {t:t,l:o.l,si:o.si,i:o.i,src:o.src,key:t+"|"+o.key,subj:sh?sh.subj:o.l,qsubj:sh?sh.list[0]:o.l,stage:CC_STAGES[t][o.si],lecNo:o.i+1,light:light,ttl:ttl,
       name:(ccIsDual()?t+" · ":"")+ccLecName(t,o.l,o.si,o.i,o.src)};
   };
@@ -8393,7 +8396,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const steps=function(o,day){
     const st=o.stage, two=ccCase(o.t);
     /* (2026-11-28) 단계 공개: 기본이론강의만 열고, 나머지 단계는 선생님이 열 때까지 「🔒 준비중」 */
-    if(two&&st!=="기본이론강의"&&!window.adminAuthed&&window.ccStageOpen&&!ccStageOpen(st,o.qsubj||o.l,o.lecNo)) return [["🔒","준비중 — 곧 열립니다","lock"]];   /* (2026-11-30) 관리자는 잠긴 단계도 모두 봄 */
+    if(two&&st!=="기본이론강의"&&!window.adminAuthed&&window.ccStageOpen&&!ccStageOpen(st,o.qsubj||o.l,o.lecNo,o.t)) return [["🔒","준비중 — 곧 열립니다","lock"]];   /* (2026-11-30) 관리자는 잠긴 단계도 모두 봄 */
     if(!two&&o.light){
       const th=o.light==="theme", nm=th?"암기노트":"강의노트";
       if(day>0&&noteHas(o.key)) return [["🧠","떠올리기 복습 (내 노트)","noter"]];
@@ -14971,6 +14974,7 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
   function msDraw(){
     var b=document.getElementById("ccMenuSwB"); if(!b) return;
     var h='<div class="mst">강의 단계 <small>(기본이론강의는 늘 열림)</small></div>'+STG.map(function(n){ var st=stState(SO[n]);
+      if(st==="off"&&Object.keys(SO).some(function(k){ return k.indexOf(n+"@")===0; })) st="part";   /* (2026-12-01) 시험영역별로 일부 열림 */
       return '<div class="msr"><b>'+n+'</b>'+pill(st)+'<button class="mini" onclick="ccMsStage(\''+n+'\')">'+(st==="on"?"닫기":"열기")+'</button></div>'; }).join("");
     h+='<div class="mst">실전 메뉴</div>'+MNU.map(function(m){ var on=mnOn(SO,m[0]);
       return '<div class="msr"><b>'+m[1]+'</b>'+pill(on?"on":"off")+'<button class="mini" onclick="ccMsMenu(\''+m[0]+'\')">'+(on?"닫기":"열기")+'</button></div>'; }).join("");
@@ -15339,5 +15343,35 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
 })();
 </script>
 
+<script>
+/* ═══ (2026-12-01) 답안작성원리강의 = 「원리 하나 = 목차 한 칸」 (선생님 확정)
+   · 강의 이름을 「분야 답안작성원리강의 N강」이 아니라 그 강의 답안 틀의 원리 이름으로 (분야는 작은 글씨로 함께)
+   · 원리 이름 = cc_questions 「[답안 틀] …」 제목 (Legal mind 계산식 틀은 빼고, 둘 이상이면 「 · 」로 이음)
+     · 없으면 관리자가 붙인 강의명(lec_titles) · 영상은 원리 하나에 하나 (lec_urls 그대로) ═══ */
+(function(){
+  window.CC_WON_TTL={};
+  const ST="답안작성원리강의";
+  window.ccIsWon=function(t,si){ try{ return CC_STAGES[t][si]===ST; }catch(e){ return false; } };
+  const wt=function(t,l,i){ const T=window.CC_WON_TTL||{}; return T[t+"|"+l+"|"+(i+1)]||""; };
+  const load=async function(){ try{ if(typeof sb==="undefined"||!sb) return;
+      const r=await sb.from("cc_questions").select("track,subject,lec,question,sort,id").eq("stage",ST).eq("qtype","요약").like("question","[답안 틀]%");
+      if(r.error||!r.data) return; const M={};
+      r.data.slice().sort(function(a,b){ return (a.sort||0)-(b.sort||0)||(a.id-b.id); }).forEach(function(q){
+        const nmq=String(q.question||"").replace(/^\[답안 틀\]\s*/,"").trim(); if(!nmq||/^Legal mind/i.test(nmq)) return;
+        const t=q.track==="변시"?"변시":"5급공채", k=t+"|"+q.subject+"|"+q.lec;
+        if(q.track!==t&&M[k]&&M[k].own) return;   /* 5급공채 자료가 있으면 그것을 씀 (노무사·감평은 같은 원리) */
+        if(!M[k]||(q.track===t&&!M[k].own)) M[k]={own:q.track===t,a:[]};
+        if(M[k].a.indexOf(nmq)<0) M[k].a.push(nmq); });
+      const T={}; Object.keys(M).forEach(function(k){ T[k]=M[k].a.join(" · "); }); window.CC_WON_TTL=T;
+      try{ if(window.nxRender) nxRender(); }catch(e){}
+    }catch(e){ console.warn("[원리 이름]",e); } };
+  try{ const oL=window.nxCatLoad; if(oL) window.nxCatLoad=async function(){ const v=await oL.apply(this,arguments); try{ await load(); }catch(e){} return v; }; }catch(e){}
+  /* 원리 이름 */
+  try{ const oT=window.ccLecTitle; window.ccLecTitle=function(t,l,si,i,src){ if(ccIsWon(t,si)){ const w=wt(t,l,i); if(w) return w; } return oT(t,l,si,i,src); }; }catch(e){}
+  try{ const oN=window.ccLecName; window.ccLecName=ccLecName=function(t,l,si,i,src){ if(ccIsWon(t,si)){ const w=window.ccLecTitle(t,l,si,i,src); if(w) return w; } return oN(t,l,si,i,src); }; }catch(e){}
+  /* 강의 밑 작은 글씨 = 분야 · 답안작성원리강의 (원리 이름이 굵은 글씨로 이미 나옴) */
+  window.ccWonSub=function(t,l,si){ return l+" · "+ST; };
+})();
+</script>
 </body>
 </html>
