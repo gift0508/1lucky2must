@@ -15123,6 +15123,7 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
    복습 날: 🗂️ 목차카드 정렬 → ✍️ 판례빈칸 채우기(핵심어 + 앞뒤 어구) → 🧺 종합 캐치
    · 목차 = cc_questions qtype '요약' 「[답안 틀] …」의 # / ## 머리말 (번호는 오른쪽 틀에만, 왼쪽 카드는 목차명만)
    · 판례빈칸 = qtype '필수암기' 문장의 [[ ]] — 답안 틀 본문에서 그 문장이 있는 목차 밑에 놓음
+   · 종합 캐치 풀이시간 8분 (2026-12-01 선생님 결정)
    · 풀이시간 안에 다 못 채우거나 틀린 것이 30% 이상 → 「🔁 재학습」 또는 「📌 복습필요」
    · 틀린 목차·단어 = cc_won_v1 (강의별) · 복습필요 = cc_won_rc_v1 (단계 이름 옆 📌) ═══ */
 (function(){
@@ -15302,7 +15303,7 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
       /* ── 🧺 종합 캐치 ── */
       const catchG=function(){ stopAll();
         const q=[]; H.forEach(function(h,hi){ if(!h.pre) q.push({k:"t",t:h.t,hi:hi}); BL.forEach(function(b,bi){ if(b.hi===hi) q.push({k:"w",t:b.w,bi:bi}); }); });
-        const C={q:q,pos:0,hit:0,miss:0,mset:new Set(),left:Math.max(90,Math.round(q.length*6.5)),items:[],speed:1,spT:0}; CUR=C;
+        const C={q:q,pos:0,hit:0,miss:0,mset:new Set(),left:480 /* (2026-12-01) 종합 캐치 = 8분 (먼저 다 채우면 그때 끝남) */,items:[],speed:1,spT:0}; CUR=C;
         const weak=function(x){ return x.k==="t"?WS.toc.has(x.t):WS.word.has(x.t); };
         const frameHTML=function(){ let h=""; H.forEach(function(x,hi){ const qi=q.findIndex(function(z){ return z.k==="t"&&z.hi===hi; });
             h+=ftt(hi)+(x.pre?'':'<div class="slot'+lvc(x)+(qi<C.pos?' ok':(qi===C.pos?' cur':''))+'"><b>'+E(num(x.t))+'</b>'+(qi<C.pos?E(nm(x.t)):(qi===C.pos?'여기에 들어갈 목차는?':''))+'</div>');
