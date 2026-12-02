@@ -2634,7 +2634,12 @@ function ccGroups(t,l,si,src){
 }
 window.ccGroups=ccGroups;
 function ccLecGroup(t,l,si,i,src){ const g=ccGroups(t,l,si,src); if(!g) return null; let k=i; for(let j=0;j<g.length;j++){ if(k<g[j][1]) return {name:g[j][0],k:k}; k-=g[j][1]; } return null; }
-function ccLecLabel(t,l,si,i,src){ const g=ccLecGroup(t,l,si,i,src); return g?(g.name+" "+(g.k+1)+"강"):ccJindo(i+1); }
+/* (2026-12-02) 기본이론강의는 분야마다 1강부터 세지 않고 교재 제목의 「제N」을 그대로 강 번호로 씀 (교재 제목 하나 = 강의 하나)
+   같은 제N이 두 강의에 붙어 있으면 N강-1 · N강-2 · 교안 제목이 없는 강의는 예전처럼 분야 안 순번 */
+window.CC_GNO={};
+function ccGLabel(t,l,si,i){ try{ if(CC_STAGES[t][si]==="기본이론강의"){ const g=CC_GNO[l+"|"+(i+1)]; if(g) return g; } }catch(e){} return ccJindo(i+1); }
+window.ccGLabel=ccGLabel;
+function ccLecLabel(t,l,si,i,src){ const g=ccLecGroup(t,l,si,i,src); return g?(g.name+" "+(g.k+1)+"강"):ccGLabel(t,l,si,i); }
 window.ccLecLabel=ccLecLabel;
 /* 노동법Ⅰ·Ⅱ처럼 두 분야가 함께 듣는 강의: CC_SHARED_OLD[t][분야] = {to:기준 분야, si:[단계…]} (작년 강의) */
 /* from:{단계:번호} 이 있으면 그 단계는 그 번호(0부터)부터만 공동 · 번호를 모르면(i 없음) 공동으로 봄 */
@@ -2649,7 +2654,7 @@ window.ccSharedName=ccSharedName;
 function ccLecName(t,l,si,i,src){
   src=src||(typeof ccSrc==="function"?ccSrc(t,l,si):"n");
   const sh=ccSharedName(t,l,si,src,i), who=sh?sh.subj:l, g=ccLecGroup(t,l,si,i,src);
-  return g?(who+" "+g.name+" "+(g.k+1)+"강"):(who+" "+CC_STAGES[t][si]+" "+ccJindo(i+1));
+  return g?(who+" "+g.name+" "+(g.k+1)+"강"):(who+" "+CC_STAGES[t][si]+" "+ccGLabel(t,l,si,i));
 }
 window.ccLecName=ccLecName;
 /* OX(머리쏙쏙) 단계: 이 단계까지 — 기본은 첫 단계 · 시험 설정 CC_BASIC_SI */
@@ -3237,7 +3242,7 @@ window.ccQBOpen=function(track){
     ccFlat(track,p2).forEach(function(o){ const a=A[o.key]||(PA2&&PA2[o.key]); if(a&&a<=SN){
       const sh=window.ccSharedName&&ccSharedName(track,o.l,o.si,o.src,o.i);
       (sh?sh.list:[o.l]).forEach(function(l){ open[l+"|"+stg[o.si]+"|"+(o.i+1)]=1; }); last=o; } });
-    if(last) upto=last.l+" "+stg[last.si]+" "+ccJindo(last.i+1);
+    if(last) upto=last.l+" "+stg[last.si]+" "+ccGLabel(TRACK,last.l,last.si,last.i);
   }
   return {per:pl.per||0, upto:upto, isOpen:function(subj,stage,lec){ return !!(open[subj+"|"+stage+"|*"]||open[subj+"|"+stage+"|"+lec]); }};
 };
@@ -6077,7 +6082,7 @@ function closeEngine(){
       if(!have){ st="없음"; sc="#e74c3c"; none++; }
       else if(core){ st=note?"노트형":"완비"; sc="var(--gold)"; full++; }
       else { st="일부"; sc="#e8a33d"; part++; }
-      rows.push('<div class="arow2" style="grid-template-columns:'+cols+'"><span><b>'+i+'강</b></span>'+
+      rows.push('<div class="arow2" style="grid-template-columns:'+cols+'"><span><b>'+(function(){ try{ const si=CC_STAGES[s.t].indexOf(s.s); return si>=0?ccGLabel(s.t,s.l,si,i-1):i+'강'; }catch(e){ return i+'강'; } })()+'</b></span>'+
         TY.map(function(x){ const v=L[x]||0; return '<span style="text-align:center;color:'+(v?'inherit':'var(--mute)')+'">'+(v||'·')+'</span>'; }).join("")+
         '<span style="color:'+sc+';font-weight:700">'+st+(i>cat&&cat?' <small style="color:var(--mute);font-weight:400">(편성 밖)</small>':'')+'</span>'+
         '<span>'+(have?'<button class="mini" onclick="qxView('+i+')">보기</button> <button class="mini" style="border-color:#2f7d4f;color:#2f7d4f" onclick="qxStuRow('+i+')">👀 수강생 화면</button>':'')+'</span></div>');
@@ -6820,7 +6825,7 @@ window.nmFbLoad=async function(force){
   window.nmFbCard=function(s){
     let h=o(s);
     if(s.review_lecs){ const L=nmRL(s.review_lecs);
-      h=h.replace(/<\/div>$/,'<div style="margin-top:8px;padding:7px 10px;border-radius:9px;background:#eef3fb;font-size:13px;color:#2a3a6e"><b>[첨삭피드백보완복습]</b> '+qpE(s.subject||"")+' 기본이론강의 '+L.map(function(n){ return n+"강"; }).join(" · ")+(s.review_done_at?' · <b style="color:#2f7d4f">완료 ✓</b>':' · 오늘할당된학습하기 맨 위에 있어요')+'</div></div>'); }
+      h=h.replace(/<\/div>$/,'<div style="margin-top:8px;padding:7px 10px;border-radius:9px;background:#eef3fb;font-size:13px;color:#2a3a6e"><b>[첨삭피드백보완복습]</b> '+qpE(s.subject||"")+' 기본이론강의 '+L.map(function(n){ try{ return parent.ccGLabel(TRACK||"변시",s.subject,0,n-1); }catch(e){ return n+"강"; } }).join(" · ")+(s.review_done_at?' · <b style="color:#2f7d4f">완료 ✓</b>':' · 오늘할당된학습하기 맨 위에 있어요')+'</div></div>'); }
     return h;
   };
 })();
@@ -14260,7 +14265,7 @@ window.nxRvChk=function(k,on){
   const lec=function(t){ try{ const pl=ccPlanOf(t), f=ccFlat(t,pl), D=RD("cc_nxdone"); let o=null;
       f.forEach(function(x){ if(D["0|"+t+"|"+x.key]) o=x; });
       if(!o) return "아직 완료한 강의 없음";
-      return CC_STAGES[t][o.si]+" "+o.l+" "+ccJindo(o.i+1)+"까지 완료"; }catch(e){ return "—"; } };
+      return CC_STAGES[t][o.si]+" "+o.l+" "+ccGLabel(t,o.l,o.si,o.i)+"까지 완료"; }catch(e){ return "—"; } };
   const dd=function(t){ try{ const td=ccToday(); return Math.max(0,Math.round((ccExamDate(t,td)-td)/864e5)); }catch(e){ return null; } };
   const go=function(){ try{
     const top=document.getElementById("hmTop"); if(!top||typeof user==="undefined"||!user) return;
@@ -14838,8 +14843,12 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
 (function(){
   var K=null;
   function load(){ try{ if(typeof sb==="undefined"||!sb) return;
-    sb.from("cc_gyoan").select("subject,lec").eq("track",ccDataTrack(TRACK)).eq("stage","기본이론강의").eq("tpl","촬영교안").then(function(r){
-      if(r&&r.data){ K={}; r.data.forEach(function(x){ K[x.subject+"|"+x.lec]=1; }); try{ if(window.nxRender) nxRender(); }catch(e){} } }); }catch(e){} }
+    sb.from("cc_gyoan").select("subject,lec,title").eq("track",ccDataTrack(TRACK)).eq("stage","기본이론강의").eq("tpl","촬영교안").then(function(r){
+      if(r&&r.data){ K={}; const N={}, G={};
+        r.data.forEach(function(x){ K[x.subject+"|"+x.lec]=1; const m=String(x.title||"").match(/^\s*제\s*(\d+)/); if(m){ (N[m[1]]=N[m[1]]||[]).push(x); } });
+        const LW=(window.CC_LAWS&&CC_LAWS[TRACK])||[]; const ord=function(a){ const i=LW.indexOf(a.subject); return (i<0?999:i)*1000+(+a.lec||0); };
+        Object.keys(N).forEach(function(n){ const a=N[n].sort(function(x,y){ return ord(x)-ord(y); }); a.forEach(function(x,k){ G[x.subject+"|"+x.lec]=n+"강"+(a.length>1?"-"+(k+1):""); }); });
+        window.CC_GNO=CC_GNO=G; try{ if(window.nxRender) nxRender(); }catch(e){} } }); }catch(e){} }
   window.nmGyoHas=function(o){ return !!(K&&o&&K[(o.qsubj||o.l)+"|"+o.lecNo]); };
   window.nmGyoOpen=async function(o,opt){ var STG=(opt&&opt.stage)||"기본이론강의", TPL=(opt&&opt.tpl)||"촬영교안";
     var w=window.open("","_blank"); if(!w){ try{ toast("새 창을 열 수 없습니다 — 팝업 차단을 풀어 주세요"); }catch(e){} return; }
@@ -14853,6 +14862,10 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     }catch(e){ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">교안을 불러오지 못했습니다.</p>'; }
   };
   if(document.readyState==="complete") setTimeout(load,800); else addEventListener("load",function(){ setTimeout(load,800); });
+  /* (2026-12-02) 로그인 전에 한 번만 불러 오면 목록이 비어(로그인한 수강생만 읽을 수 있음) 「🎬 유튜브강의듣기」가 사라짐
+     → 로그인 · 시험 바꾸기 뒤에 다시 불러 옴 */
+  try{ var oA=window.applyUser; if(typeof oA==="function"){ window.applyUser=applyUser=function(){ var r=oA.apply(this,arguments); setTimeout(load,600); setTimeout(load,2500); return r; }; } }catch(e){}
+  try{ var oI=initTrack; initTrack=function(){ var r=oI.apply(this,arguments); setTimeout(load,300); return r; }; window.initTrack=initTrack; }catch(e){}
 })();
 </script>
 
