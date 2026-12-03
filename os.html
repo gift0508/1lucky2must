@@ -808,8 +808,8 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
       <button class="btn gbtn" onclick="ccChangePw()">비밀번호 바꾸고 시작하기 →</button>
       <button class="quickbtn" onclick="logout()">다른 아이디로 로그인</button>
     </div>
-    <div class="gdivider"></div>
-    <div class="gadmin">
+    <div class="gdivider" id="gAdmDiv" style="display:none"></div>
+    <div class="gadmin" id="gAdmBox" style="display:none">
       <button class="quickbtn" style="border-style:solid;border-color:#5a6a8a;color:#cfd8ea" onclick="toggleAdminForm()">🖥 관리자 · 관제실 입장</button>
       <div id="adminForm" style="display:none">
         <input id="fAdmin" type="password" placeholder="관리자 코드" onkeydown="if(event.key==='Enter')document.getElementById('fAdminEmail').focus()">
@@ -9177,7 +9177,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     A={tr:trName(),mode:m.mode||null,exp:m.exp||null,opt:(ccTracks().indexOf("변시")>=0&&typeof nmOpt2==="function")?nmOpt2():null,dw:(v&&v.dw)||null,rm:(v&&v.rm)||null,rs:v&&v.rs?JSON.parse(JSON.stringify(v.rs)):null,rv:v&&v.rv?JSON.parse(JSON.stringify(v.rv)):null,wd:v?+(v.wd0!=null?v.wd0:v.wd):null,we:v?+(v.we0!=null?v.we0:v.we):null,sh:(v&&v.sh)?+v.sh:1,goal:(v&&v.goal)||null,goalSel:(v&&v.goalSel)||null,exam:(v&&v.exam)||null,rngX:(function(){ const o={}; ccTracks().forEach(function(t){ const p=ccPlanOf(t); if(p.rng) o[t]=JSON.parse(JSON.stringify(p.rng)); }); return Object.keys(o).length?o:null; })()};
     step=0;
     if(window.__nxWizStart){ const si=stepsOf().findIndex(function(x){ return x.k===window.__nxWizStart; }); if(si>=0) step=si+1; window.__nxWizStart=null; }
-    WZ=document.getElementById("nxWiz"); if(!WZ){ WZ=document.createElement("div"); WZ.id="nxWiz"; WZ.innerHTML='<button type="button" class="wzout" onclick="event.stopPropagation();nxWizLogout()">로그아웃 · 관리자 로그인</button><div class="stage"></div>'; document.body.appendChild(WZ); }
+    WZ=document.getElementById("nxWiz"); if(!WZ){ WZ=document.createElement("div"); WZ.id="nxWiz"; WZ.innerHTML='<button type="button" class="wzout" onclick="event.stopPropagation();nxWizLogout()">로그아웃</button><div class="stage"></div>'; document.body.appendChild(WZ); }
     WZ.style.display="block"; draw();
     try{ history.pushState({nxw:1},""); }catch(e){}
   };
@@ -15788,6 +15788,25 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
     p.nickname=v.trim()||null; try{ toast("닉네임을 "+(p.nickname?"「"+p.nickname+"」(으)로 바꿨습니다":"지웠습니다")); }catch(e){}
     try{ var bt=document.querySelector('#studentBody .smeta b:nth-of-type(2)'); if(bt) bt.textContent=p.nickname||"—"; }catch(e){}
   };
+})();
+</script>
+<script>
+/* ═══ (2026-12-03) 「🖥 관리자 · 관제실 입장」은 수강생 로그인 화면에서 숨김
+   보이게 하는 법: ① 주소 끝에 #admin (예: 1lucky2must.com/os.html#admin)  ② 로그인 카드 맨 위 「1행2필 아카데미 · 행정법 학습OS」 글자를 3초 안에 5번 누름
+   한 번 관리자로 들어간 기기(브라우저)는 다음부터 늘 보임 · 숨겨도 관리자 로그인 자체의 보안(코드 + 이메일 + 비밀번호 + 2단계 인증)은 그대로 */
+(function(){
+  var K="cc_adm_dev";
+  function show(){ var d=document.getElementById("gAdmDiv"), b=document.getElementById("gAdmBox"); if(d) d.style.display=""; if(b) b.style.display=""; }
+  function want(){ try{ if(/(^|[#?&])admin\b/i.test(location.hash+"&"+location.search)) return true; if(localStorage.getItem(K)==="1") return true; }catch(e){} return false; }
+  function init(){
+    if(want()) show();
+    window.addEventListener("hashchange",function(){ if(want()) show(); });
+    var br=document.querySelector("#gate .gbrand"), n=0, t0=0;
+    if(br) br.addEventListener("click",function(){ var now=Date.now(); if(now-t0>3000){ n=0; t0=now; } n++; if(n>=5){ n=0; show(); try{ document.getElementById("gAdmBox").scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} } });
+    /* 관리자 대시보드가 한 번 열리면 이 기기는 기억 */
+    try{ var _o=window.ccOpenAdmin; if(typeof _o==="function"){ window.ccOpenAdmin=ccOpenAdmin=async function(){ try{ localStorage.setItem(K,"1"); }catch(e){} return _o.apply(this,arguments); }; } }catch(e){}
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 })();
 </script>
 </body>
