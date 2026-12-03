@@ -2637,6 +2637,7 @@ function ccLecGroup(t,l,si,i,src){ const g=ccGroups(t,l,si,src); if(!g) return n
 /* (2026-12-02) 기본이론강의는 분야마다 1강부터 세지 않고 교재 제목의 「제N」을 그대로 강 번호로 씀 (교재 제목 하나 = 강의 하나)
    같은 제N이 두 강의에 붙어 있으면 N강-1 · N강-2 · 교안 제목이 없는 강의는 예전처럼 분야 안 순번 */
 window.CC_GNO={};
+window.ccLecTxt=function(subj,stage,lec){ try{ if(stage==="기본이론강의"){ const g=(window.CC_GNO||{})[subj+"|"+(+lec)]; if(g) return g; } }catch(e){} return lec+"강"; };
 function ccGLabel(t,l,si,i){ try{ if(CC_STAGES[t][si]==="기본이론강의"){ const g=CC_GNO[l+"|"+(i+1)]; if(g) return g; } }catch(e){} return ccJindo(i+1); }
 window.ccGLabel=ccGLabel;
 function ccLecLabel(t,l,si,i,src){ const g=ccLecGroup(t,l,si,i,src); return g?(g.name+" "+(g.k+1)+"강"):ccGLabel(t,l,si,i); }
@@ -3299,7 +3300,7 @@ async function ccQBCheck(){
     '<div class="sub" style="margin-bottom:6px">맞는 쪽을 열어 [✏️ 수정] 후 저장하면 같은 묶음이 모두 그 내용으로 맞춰집니다</div>';
   bad.slice(0,300).forEach(function(b){ const x=b.L[0], f=b.diff[0];
     b.L.sort(function(p,q){ return ord.indexOf(p.track)-ord.indexOf(q.track); });
-    h+='<div style="padding:7px 0;border-top:1px solid rgba(127,127,127,.2)"><b>'+qeE(x.subject)+'</b> · '+qeE(x.stage)+' '+qeE(x.lec)+'강 · '+qeE(x.qtype)+' — <span style="color:#e8a"><b>다른 칸:</b> '+b.diff.map(function(d){ return CC_CHK_F[d]; }).join(" · ")+'</span>'+
+    h+='<div style="padding:7px 0;border-top:1px solid rgba(127,127,127,.2)"><b>'+qeE(x.subject)+'</b> · '+qeE(x.stage)+' '+qeE(ccLecTxt(x.subject,x.stage,x.lec))+' · '+qeE(x.qtype)+' — <span style="color:#e8a"><b>다른 칸:</b> '+b.diff.map(function(d){ return CC_CHK_F[d]; }).join(" · ")+'</span>'+
       b.L.map(function(y){ QE.rows[y.id]=y; return '<div style="display:flex;gap:8px;align-items:baseline;font-size:.82rem;margin-top:3px"><span style="min-width:70px;font-weight:700">'+qeE(y.track)+'</span><span style="flex:1;opacity:.8">'+qeE(N(y[f]).slice(0,90))+'</span><button class="mini" style="padding:2px 9px" onclick="qxEdit('+y.id+')">✏️ 수정</button></div>'; }).join("")+'</div>'; });
   if(bad.length>300) h+='<div class="sub">… 그 밖에 '+(bad.length-300)+'개</div>';
   el.innerHTML=h+'</div>';
@@ -5563,7 +5564,7 @@ function qupPreview(){
   el.innerHTML='<div class="sub" style="margin-top:10px">읽은 문항 <b>'+R.length+'</b>개 · 올릴 수 있는 문항 <b class="qupok">'+ok.length+'</b>개'+(bad?' · 빠진 칸이 있는 문항 <b class="qupbad">'+bad+'</b>개(저장에서 빠짐)':'')+' · 강의 '+Object.keys(lecs).length+'개</div>'+
     '<div class="qupwrap"><table class="quptbl"><thead><tr><th>#</th><th>분야 · 단계 · 강의</th><th>유형</th><th>내용(앞부분)</th><th>배점표</th><th>상태</th></tr></thead><tbody>'+
     R.map(function(r){ const gl=r.grid?r.grid.split("\n").filter(function(l){ return /\|/.test(l); }).length:0;
-      return '<tr class="'+(r.err.length?'bad':'')+'"><td>'+r.n+'</td><td>'+qupEsc((r.subject||"?")+" · "+(r.stage||"?")+" · "+(r.lec||"?")+"강")+'</td><td>'+qupEsc(r.qtype==="콤보형"?"선다형":(r.qtype||"?"))+'</td><td>'+qupEsc(String(r.topic?("["+r.topic+"] "):"")+String(r.question||"").replace(/\s+/g," ").slice(0,60))+'</td>'+
+      return '<tr class="'+(r.err.length?'bad':'')+'"><td>'+r.n+'</td><td>'+qupEsc((r.subject||"?")+" · "+(r.stage||"?")+" · "+(r.lec?ccLecTxt(r.subject,r.stage,r.lec):"?강"))+'</td><td>'+qupEsc(r.qtype==="콤보형"?"선다형":(r.qtype||"?"))+'</td><td>'+qupEsc(String(r.topic?("["+r.topic+"] "):"")+String(r.question||"").replace(/\s+/g," ").slice(0,60))+'</td>'+
         '<td>'+((ccCase(r.track)&&!r.choices)?(gl?gl+'줄':'—'):(r.choices?r.choices.length+'지 · 정답 '+qupEsc(r.answer||"?"):(r.answer?"정답 "+qupEsc(r.answer):"")))+'</td>'+
         '<td>'+(r.err.length?'<span class="qupbad">빠짐: '+qupEsc(r.err.join(", "))+'</span>':'<span class="qupok">✓</span>')+(r.warn?'<div class="qupwarn">'+qupEsc(r.warn)+'</div>':'')+'</td></tr>'; }).join("")+'</tbody></table></div>'+
     (ok.length?'<div class="qupact"><label style="font-size:.84rem"><input type="radio" name="qupMode" value="add" checked> 기존 문항 뒤에 <b>추가</b></label>'+
@@ -6133,7 +6134,7 @@ function closeEngine(){
       const r=await q.order("qtype").order("sort").order("id"); if(r.error) throw r.error; R=r.data||[]; }
     catch(e){ ov.firstChild.innerHTML='<div class="empty-log">불러오지 못했습니다 — '+E(e.message||e)+'</div>'; return; }
     const by={}; R.forEach(function(x){ (by[x.qtype]=by[x.qtype]||[]).push(x); });
-    let h='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">'+E(s.t)+' '+E(s.l)+' · '+E(s.s)+' '+lec+'강 <small style="color:var(--mute);font-weight:400;font-size:.8rem">'+srcName(s.src)+' · '+R.length+'문항</small></h3>'+
+    let h='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">'+E(s.t)+' '+E(s.l)+' · '+E(s.s)+' '+E(ccLecTxt(s.l,s.s,lec))+' <small style="color:var(--mute);font-weight:400;font-size:.8rem">'+srcName(s.src)+' · '+R.length+'문항</small></h3>'+
       '<span><button class="mini" onclick="qxView('+(lec-1)+')"'+(lec<=1?' disabled':'')+'>◀ 이전 강</button> <button class="mini" onclick="qxView('+(lec+1)+')">다음 강 ▶</button> <button class="mini" onclick="document.getElementById(\'qxModal\').remove()">✕ 닫기</button></span></div>';
     if(by["요약"]) h+=sec("📝 강의요약(머리쏙쏙)",by["요약"].length,by["요약"].map(function(x){ return qxEB(x)+'<div style="margin-bottom:12px"><div style="font-weight:700;color:var(--gold)">'+E(x.question)+'</div>'+md(x.model_answer||x.explanation||"")+'</div>'; }).join('<hr style="border:0;border-top:1px dashed var(--line)">'));
     if(by["카드"]) h+=sec("🃏 플래시카드",by["카드"].length,by["카드"].map(function(x,i){ return qxEB(x)+'<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:6px 0;border-top:1px solid rgba(127,127,127,.15)"><div><b>'+(i+1)+'. '+E(x.explanation||"")+' '+E(x.question)+'</b></div><div><b>'+E(x.case_text||"")+'</b><div style="white-space:pre-wrap;font-size:.86rem">'+E(x.model_answer||"")+'</div></div></div>'; }).join(""));
@@ -6653,7 +6654,7 @@ window.qxEdit=async function(id){
   ov=document.createElement("div"); ov.id="qeModal";
   ov.style.cssText="position:fixed;inset:0;z-index:9900;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px";
   ov.innerHTML='<div style="background:'+bg+';color:'+fg+';border:1px solid var(--line);border-radius:14px;max-width:980px;width:100%;padding:18px 22px">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">✏️ 문항 수정 <small style="font-weight:400;font-size:.8rem;color:var(--mute)">'+qeE(x.track)+' '+qeE(x.subject)+' · '+qeE(x.stage)+' '+x.lec+'강 · '+qeE(x.qtype)+' #'+x.id+(x.src==="o"?' · 26년 대비':x.src==="n"?' · 27년 대비':'')+'</small></h3>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">✏️ 문항 수정 <small style="font-weight:400;font-size:.8rem;color:var(--mute)">'+qeE(x.track)+' '+qeE(x.subject)+' · '+qeE(x.stage)+' '+ccLecTxt(x.subject,x.stage,x.lec)+' · '+qeE(x.qtype)+' #'+x.id+(x.src==="o"?' · 26년 대비':x.src==="n"?' · 27년 대비':'')+'</small></h3>'+
     '<span><button class="mini" onclick="document.getElementById(\'qeModal\').remove()">✕ 닫기</button></span></div>'+
     (x.edited_at?'<div class="sub" style="margin-top:4px">마지막 수정 '+qeE(new Date(x.edited_at).toLocaleString("ko-KR"))+(x.edited_by?' · '+qeE(x.edited_by):'')+'</div>':'')+
     '<div class="sub" style="margin:6px 0 10px">저장하면 서버 문제 은행의 이 문항이 바로 바뀌고, 수강생은 새로고침하면 고친 내용을 봅니다.</div>'+
@@ -6707,7 +6708,7 @@ window.qxOne=async function(id){
   ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
   const box=function(t,v,pre){ return v?'<div style="font-weight:800;margin-top:12px">'+t+'</div><div style="white-space:pre-wrap;font-size:.9rem;line-height:1.7;'+(pre?'padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.08);':'')+'">'+qeE(v)+'</div>':''; };
   ov.innerHTML='<div style="background:'+bg+';color:'+fg+';border:1px solid var(--line);border-radius:14px;max-width:920px;width:100%;padding:18px 22px">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🔍 문제 · 해설 <small style="font-weight:400;font-size:.8rem;color:var(--mute)">'+qeE(x.track)+' '+qeE(x.subject)+' · '+qeE(x.stage)+' '+x.lec+'강'+(x.chapter?' · '+qeE(x.chapter):'')+' · #'+x.id+'</small></h3>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🔍 문제 · 해설 <small style="font-weight:400;font-size:.8rem;color:var(--mute)">'+qeE(x.track)+' '+qeE(x.subject)+' · '+qeE(x.stage)+' '+ccLecTxt(x.subject,x.stage,x.lec)+(x.chapter?' · '+qeE(x.chapter):'')+' · #'+x.id+'</small></h3>'+
     '<span>'+qxEB(x)+' <button class="mini" onclick="document.getElementById(\'qeOne\').remove()">✕ 닫기</button></span></div>'+
     (x.topic?'<div style="margin-top:6px;color:var(--gold);font-weight:700">'+qeE(x.topic)+'</div>':'')+
     box("문제",(x.case_text&&x.qtype==="주관식"?x.case_text+"\n\n":"")+(x.question||""),true)+
@@ -6778,7 +6779,7 @@ window.qpDraw=function(){
     (groups.length?groups.map(function(g){ return '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-weight:800;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:4px">'+qpE(g.k)+'<small style="color:var(--mute);font-weight:400">'+g.a.length+'문항</small></div>'+
       g.a.map(function(x){ const pr=x.stage==="기본이론강의", first=String(x.question||"").replace(/\s+/g," ");
         return '<div style="display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(127,127,127,.15)">'+
-          '<span style="font-size:.75rem;color:var(--mute)">'+qpE(x.stage)+' '+x.lec+'강</span>'+
+          '<span style="font-size:.75rem;color:var(--mute)">'+qpE(x.stage)+' '+ccLecTxt(x.subject,x.stage,x.lec)+'</span>'+
           '<span style="min-width:0"><span style="font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-right:6px;'+(pr?'background:#fbf5e3;color:#8a6a10':'background:#eef3fb;color:#2d5aa0')+'">'+(pr?'실전 사례':'교재 기출')+'</span>'+
             '<b style="font-size:.88rem">'+qpE(x.topic||first.slice(0,40))+'</b>'+(x.edited_at?' <small style="color:var(--gold);font-weight:700">✏️ '+qeDate(x.edited_at)+' 수정</small>':'')+(subN[x.id]?' <small style="color:#e0685a;font-weight:700">📝 첨삭 신청 '+subN[x.id]+'</small>':'')+
             '<div style="font-size:.76rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+qpE(first.slice(0,140))+'</div></span>'+
@@ -6840,7 +6841,7 @@ window.nmFbRvBand=function(){
     L.map(function(s){ const R=nmRL(s.review_lecs);
       return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed #c8d6ee">'+
         '<span style="flex:1;min-width:180px"><b>'+qpE(s.subject||"")+'</b> · '+qpE(s.problem)+(s.score?' <small>('+qpE(s.score)+')</small>':'')+'</span>'+
-        R.map(function(n){ return '<button '+b+' onclick="parent.ccOpenSum(\''+qpE(s.subject)+'\',\'기본이론강의\','+n+',\'변시\')">🧠 기본이론강의 '+n+'강 다시 보기</button>'; }).join("")+
+        R.map(function(n){ return '<button '+b+' onclick="parent.ccOpenSum(\''+qpE(s.subject)+'\',\'기본이론강의\','+n+',\'변시\')">🧠 기본이론강의 '+ccLecTxt(s.subject,'기본이론강의',n)+' 다시 보기</button>'; }).join("")+
         (s.q_id?'<button '+b+' onclick="parent.nmFbRewrite('+s.id+')">✍️ 이 문제 다시 쓰기</button>':'')+
         (s.pdf_path?'<button '+b+' onclick="parent.nmFbOpen('+s.id+')">📄 첨삭 PDF</button>':'')+
         '<button '+b.replace('#fff','#2a3a6e').replace('color:#2a3a6e','color:#fff')+' onclick="parent.nmFbRvDone('+s.id+')">보완복습 완료 ✓</button></div>'; }).join("")+'</div>';
@@ -6909,7 +6910,7 @@ window.nmFbRvSuggest=async function(s){
   try{ const q=await sb.from("cc_questions").select("subject,chapter").eq("id",s.q_id).maybeSingle(); if(q.error||!q.data) return;
     const r=await sb.from("cc_questions").select("lec,topic").eq("track","변시").eq("subject",q.data.subject).eq("stage","기본이론강의").eq("qtype","주관식").eq("chapter",q.data.chapter).order("lec");
     const L=(r.data||[]); if(!L.length){ el.textContent="같은 장의 기본이론강의 강을 찾지 못했습니다 — 강 번호를 직접 적어 주세요"; return; }
-    el.innerHTML='같은 장('+ccEsc(q.data.chapter)+') 기본이론강의: '+L.map(function(x){ return '<a href="#" onclick="nmFbRvAdd('+s.id+','+x.lec+');return false" title="'+ccEsc(x.topic||"")+'" style="color:var(--gold);font-weight:700;margin-right:6px">+'+x.lec+'강</a>'; }).join("");
+    el.innerHTML='같은 장('+ccEsc(q.data.chapter)+') 기본이론강의: '+L.map(function(x){ return '<a href="#" onclick="nmFbRvAdd('+s.id+','+x.lec+');return false" title="'+ccEsc(x.topic||"")+'" style="color:var(--gold);font-weight:700;margin-right:6px">+'+ccLecTxt(x.subject||(q.data&&q.data.subject),'기본이론강의',x.lec)+'</a>'; }).join("");
   }catch(e){}
 };
 window.nmFbRvAdd=function(id,n){ const i=document.getElementById("ccFbR"+id); if(!i) return; const L=nmRL(i.value); if(L.indexOf(n)<0) L.push(n); i.value=L.sort(function(a,b){ return a-b; }).join(", "); };
@@ -6965,7 +6966,7 @@ window.qsDraw=function(){
   res.innerHTML='<div class="sub" style="margin:4px 0 8px"><b>「'+qpE(q)+'」</b> '+R.length+'문항'+(R.length>=2000?' (2,000개까지만 보입니다 — 더 좁혀 찾아 주세요)':'')+'</div>'+
     (R.length?Object.keys(by).map(function(k){ return '<div style="margin-top:10px"><div style="font-weight:800;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:4px">'+qpE(k)+' <small style="color:var(--mute);font-weight:400">'+by[k].length+'문항</small></div>'+
       by[k].map(function(x){ return '<div style="display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:start;padding:7px 2px;border-bottom:1px solid rgba(127,127,127,.15)">'+
-        '<span style="font-size:.75rem;color:var(--mute)">'+qpE(x.stage)+' '+x.lec+'강 · '+qpE(x.qtype)+(x.src==="o"?'<br>26년 대비':x.src==="n"?'<br>27년 대비':'')+'</span>'+
+        '<span style="font-size:.75rem;color:var(--mute)">'+qpE(x.stage)+' '+ccLecTxt(x.subject,x.stage,x.lec)+' · '+qpE(x.qtype)+(x.src==="o"?'<br>26년 대비':x.src==="n"?'<br>27년 대비':'')+'</span>'+
         '<span style="font-size:.82rem;line-height:1.55;min-width:0">'+snip(x)+(x.edited_at?' <small style="color:var(--gold);font-weight:700">✏️ '+qeDate(x.edited_at)+' 수정</small>':'')+'</span>'+
         '<span style="white-space:nowrap"><button class="mini" onclick="qxOne('+x.id+')">🔍</button> <button class="mini" onclick="qxEdit('+x.id+')">✏️ 수정</button></span></div>'; }).join("")+'</div>'; }).join("")
      :'<div class="empty-log">찾는 표현이 들어간 문항이 없습니다</div>');
@@ -8523,7 +8524,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const k=dk(day,o.key); REG[k]={o:o,day:day};
     const D=RD("cc_nxdone"), P=RD("cc_nxstep"), done=!!D[k], S=steps(o,day), s=done?S.length:Math.min(P[k]||0,S.length), op=!!OPEN[k];
     let h='<div class="it'+(done?' done':'')+((day>0&&RD("cc_nxrvskip")[k])?' skip':'')+(cls?' '+cls:'')+(op?' open':'')+'" onclick="'+(op?'':'nxAdpTap('+day+');')+'nxTog(\''+J(k)+'\')"><input type="checkbox"'+(done?' checked':'')+' onclick="event.stopPropagation()" onchange="'+((day>0&&day<8)?'nxRvChk':'nxChk')+'(\''+J(k)+'\',this.checked)">'+
-      '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+'><b>'+(num?num+'. ':'')+E(o.name)+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">복습생략</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+(o.ttl?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
+      '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+'><b>'+(num?(function(){ try{ if(o.stage==="기본이론강의"){ const g=String(ccGLabel(o.t,o.l,o.si,o.i)||"").match(/^(\d+)강(-\d+)?$/); if(g) return g[1]+(g[2]||""); } }catch(e){} return num; })()+'. ':'')+E(o.name)+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">복습생략</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+(o.ttl?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
     /* 다 들은 강의: [복습필요 | 수강완료] (2026-11-23) — 기본 복습필요 · 수강완료를 누르면 이 강의는 복습에 올라오지 않음 */
     let wkRv='', rvRow='', rvLtn='';   /* (2026-11-24) 복습 강의도 [복습필요 | 복습불필요]를 펼친 칸의 마지막 줄로 */   /* (2026-11-24) 이번 주 강의: [복습필요 | 복습불필요]는 펼친 학습 단계의 「완료」 아래로 */
     if(day===0&&(done||s>=S.length)&&!window.ccViewUid){ let rvn=0; try{ rvn=ccRvNFor(o.t,o.si); }catch(e){}
@@ -13782,7 +13783,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
     while(tabs.nextSibling) body.removeChild(tabs.nextSibling);
     var view=!!window.ccViewUid;
     var h=ROWS.length?'<div class="tksub" style="margin:8px 0">강의마다 「📷 내 공부기록」에서 올린 것 — 교재에 가필한 것 · 노트로 정리한 것</div>'+ROWS.map(function(x){
-        return '<div class="nmrvitem"><div class="nmrvmeta">'+E(x.subject)+' · '+E(x.stage)+' '+(+x.lec)+'강 · '+when(x.created_at)+(x.pages?' · '+x.pages+'장':'')+' · '+size(x.bytes)+'</div>'+
+        return '<div class="nmrvitem"><div class="nmrvmeta">'+E(x.subject)+' · '+E(x.stage)+' '+E(ccLecTxt(x.subject,x.stage,x.lec))+' · '+when(x.created_at)+(x.pages?' · '+x.pages+'장':'')+' · '+size(x.bytes)+'</div>'+
           '<div class="nmrvq" style="font-weight:600;font-size:14px">'+E(x.title||"내 공부")+'</div>'+
           (view?'<div style="display:flex;gap:6px;margin:6px 0"><input id="ccMyRp'+x.id+'" value="'+E(x.reply||"")+'" placeholder="선생님 한 줄 답" style="flex:1;min-width:0;padding:8px 10px;border:1px solid #d9d4c6;border-radius:9px;font:inherit"><button onclick="ccMyNoteReply('+x.id+')">저장</button></div>'
                :(x.reply?'<div style="margin:6px 0;padding:8px 11px;border-radius:9px;background:#FFF8E6;border:1.5px solid #E5C96A;font-size:13.5px;line-height:1.6;color:#5a4410;font-weight:600">💬 선생님 한 줄 — '+E(x.reply)+'</div>':''))+
@@ -13862,7 +13863,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
     var keep={}; ["gyaTr","gyaSt","gyaSj","gyaLec","gyaTpl"].forEach(function(i){ var e=document.getElementById(i); if(e) keep[i]=e.value; });
     box.innerHTML='<div class="ccadmr" style="border-top:0"><select id="gyaTr" title="시험 — 같은 자료를 쓰는 시험에도 각각 올라감">'+["5급공채","변시","노무사","감정평가사"].map(function(x){ return '<option>'+E(x)+'</option>'; }).join("")+'</select><select id="gyaSt" onchange="ccAdmGyTpl()">'+gyStages().map(function(x){ return '<option>'+E(x)+'</option>'; }).join("")+'</select>'+
       '<select id="gyaSj" onchange="ccAdmGyTpl()">'+gySubs().map(function(x){ return '<option>'+E(x)+'</option>'; }).join("")+'</select>'+
-      '<input id="gyaLec" type="number" min="1" value="1" style="flex:0 0 80px" onchange="ccAdmGyTpl()" title="강의 번호"> 강'+
+      '<input id="gyaLec" type="number" min="1" value="1" style="flex:0 0 80px" onchange="ccAdmGyTpl()" oninput="ccAdmGyLab()" title="칸 번호"> 번째 칸 <b id="gyaLab" style="color:var(--gold)"></b>'+
       '<select id="gyaTpl" style="flex:2 1 260px;min-width:0"><option value="">강의 전체</option></select>'+
       '<label class="mini" style="cursor:pointer">📤 HTML 파일 올리기<input type="file" multiple accept=".html,.htm,text/html" style="display:none" onchange="ccAdmGyUp(this)"></label><span id="gyaMsg" style="opacity:.85"></span></div>'+
       '<div style="opacity:.7;margin-top:6px">올라온 교안 '+GY.length+'개</div><div id="gyList">'+gyList()+'</div>';
@@ -13883,11 +13884,13 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
       var st=[]; L.forEach(function(x){ if(st.indexOf(x.stage)<0) st.push(x.stage); }); st.sort(function(a,b){ return SO.indexOf(a)-SO.indexOf(b); });
       st.forEach(function(sg){ var M=L.filter(function(x){ return x.stage===sg; }).sort(function(a,b){ return (G[2].indexOf(a.track)-G[2].indexOf(b.track))||(((LO.indexOf(a.subject)+1)||99)-((LO.indexOf(b.subject)+1)||99))||(a.lec-b.lec)||String(a.tpl).localeCompare(String(b.tpl)); }), k=G[0]+"|"+sg;
         h+=hd(k,E(sg),M.length,1); if(!GYO[k]) return;
-        h+=M.map(function(x){ return '<div class="ccadmr" style="padding-left:28px"><b>'+(G[2].length>1?E(x._pair?"5급공채 · 노무사":(x.track==="5급공채"?"5급공채만":(x.track||"")))+' · ':'')+E(x.subject)+' '+(+x.lec)+'강<small>'+E(x.tpl||"강의 전체")+' · '+E(x.title||"")+' · '+when(x.updated_at)+'</small></b><button class="mini" onclick="ccAdmGyDel('+x.id+(x._pair?','+x._pair:'')+')">삭제</button></div>'; }).join(""); });
+        h+=M.map(function(x){ return '<div class="ccadmr" style="padding-left:28px"><b>'+(G[2].length>1?E(x._pair?"5급공채 · 노무사":(x.track==="5급공채"?"5급공채만":(x.track||"")))+' · ':'')+E(x.subject)+' '+E(ccLecTxt(x.subject,x.stage,x.lec))+'<small>'+E(x.tpl||"강의 전체")+' · '+E(x.title||"")+' · '+when(x.updated_at)+'</small></b><button class="mini" onclick="ccAdmGyDel('+x.id+(x._pair?','+x._pair:'')+')">삭제</button></div>'; }).join(""); });
       return h; }).join(""); }
   function gyFoldApply(){ var pn=document.getElementById("ccGYPanel"); if(!pn) return; var o=false; try{ o=localStorage.getItem("cc_gy_open")==="1"; }catch(e){} pn.classList.toggle("gyfold",!o); var a=document.getElementById("gyArw"), b=document.getElementById("gyFoldB"); if(a) a.textContent=o?"▾":"▸"; if(b) b.textContent=o?"접기":"펼치기"; }
+  window.ccAdmGyLab=function(){ try{ var st=document.getElementById("gyaSt"), sj=document.getElementById("gyaSj"), lc=document.getElementById("gyaLec"), b=document.getElementById("gyaLab"); if(!b) return; b.textContent=(st&&st.value==="기본이론강의")?"= "+ccLecTxt(sj.value,st.value,+lc.value||1):""; }catch(e){} };
   window.ccAdmGyFold=function(k){ GYO[k]=!GYO[k]; var pn=document.getElementById("ccGYPanel"), box=pn&&pn.querySelector("#gyList"); if(box) box.innerHTML=gyList(); };
   window.ccAdmGyTpl=async function(sel){
+    try{ ccAdmGyLab(); }catch(e){}
     var st=document.getElementById("gyaSt"), sj=document.getElementById("gyaSj"), lc=document.getElementById("gyaLec"), tp=document.getElementById("gyaTpl"); if(!st||!sj||!lc||!tp) return;
     var T=[]; try{ var r=await window.ccSb.from("cc_questions").select("question,sort,id").eq("stage",st.value).eq("subject",sj.value).eq("lec",+lc.value||1).eq("qtype","요약").like("question","[답안 틀]%").order("sort").order("id").limit(60);
       ((r&&r.data)||[]).forEach(function(q){ var t=String(q.question||"").replace(/^\[답안 틀\]\s*/,""); if(T.indexOf(t)<0) T.push(t); }); }catch(e){}
@@ -13922,7 +13925,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
     return;
   };
   window.ccAdmGyDel=async function(id,id2){ var x=GY.filter(function(r){ return r.id===id; })[0]; if(!x) return;
-    if(!confirm("「"+(id2?"5급공채 · 노무사 · ":(x.track?x.track+" · ":""))+x.stage+" · "+x.subject+" "+x.lec+"강 · "+(x.tpl||"강의 전체")+"」 교안을 삭제할까요? 삭제하면 되돌릴 수 없습니다.")) return;
+    if(!confirm("「"+(id2?"5급공채 · 노무사 · ":(x.track?x.track+" · ":""))+x.stage+" · "+x.subject+" "+ccLecTxt(x.subject,x.stage,x.lec)+" · "+(x.tpl||"강의 전체")+"」 교안을 삭제할까요? 삭제하면 되돌릴 수 없습니다.")) return;
     try{ var r=await window.ccSb.from("cc_gyoan").delete().in("id",id2?[id,id2]:[id]); if(r&&r.error) throw r.error; ccAdmGy(); }catch(e){ try{ toast("삭제하지 못했습니다"); }catch(_){} } };   /* 삭제는 그 시험의 교안만 (다른 시험은 그대로) */
   /* ── 🔗 최신판례특강 ↔ 답안작성원리강의(답안 틀) 연결 — cc_settings key "dap_links"
         형식: {"분야|판례특강 강의번호": [{l: 답안작성원리강의 강의번호, p: "판례 메모(선택)"}, …]} ── */
