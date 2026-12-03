@@ -9285,7 +9285,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     p=document.createElement("div"); p.className="panel"; p.id="nxHofAdm"; p.style.marginTop="22px"; pn.parentNode.insertBefore(p,pn); return p; };
   window.nxHofAdmLoad=async function(){
     const p=admBox(); if(!p||typeof sb==="undefined"||!sb) return;
-    p.innerHTML='<h3>🏆 명예의 전당 — 지난달 시상 (매월 1회)</h3><div class="sub">지난달 실제 공부시간 1~3위 (월 '+HOFMIN()+'시간 이상인 수강생끼리) · 1위 실전답안첨삭(축문채점) 응시권 3장 · 2위 2장 · 3위 1장 · [지급]을 누르면 응시권이 들어가고 홈에 지급으로 표시됩니다</div><div id="nxHofAdmL">불러오는 중…</div>';
+    p.innerHTML='<h3>🏆 명예의 전당과 수강생 랭킹</h3><div class="sub">지난달 실제 공부시간 1~3위 (월 '+HOFMIN()+'시간 이상인 수강생끼리) · 1위 실전답안첨삭(축문채점) 응시권 3장 · 2위 2장 · 3위 1장 · [지급]을 누르면 응시권이 들어가고 홈에 지급으로 표시됩니다</div><div id="nxHofAdmL">불러오는 중…</div>';
     const L=document.getElementById("nxHofAdmL");
     try{ try{ const hs=await sb.rpc("cc_hof_status"); if(!hs.error&&hs.data&&hs.data.open===false){ var _nt='<div class="sub" style="margin-bottom:8px">현재 수강생 <b>'+hs.data.n+'명</b>(test 계정 제외) — <b>'+hs.data.need+'명 이상</b>이 되면 순위 시상·실시간 순위가 열립니다 · 지금은 인원미달: 120시간 이상 채운 수강생 모두 응시권 2장</div>'; window.__nxHofClosed=1; } else window.__nxHofClosed=0; }catch(_){}
       const r=await sb.rpc("cc_hof_admin",{p_off:-1}); if(r.error) throw r.error; const rows=r.data||[];
@@ -15557,11 +15557,12 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
     p.querySelector(".hbb").innerHTML=btn("hof","🏆 명예의 전당 (공부시간 · 전체 통합)")+' '+btn("rank","📊 수강생 랭킹 (종합지수 · 시험별)")+
       '<div class="sub" style="margin-top:8px">랭킹 마지막 게시: <b>'+(P&&P.at?E(String(P.at).slice(0,16).replace("T"," ")):"아직 없음")+'</b>'+(P&&P.ex?' · '+EXS.map(function(e){ return e+" "+((P.ex[e]||{}).n||0)+"명"; }).join(" · "):'')+
       ' <button type="button" class="mini" onclick="ccRankPublish()">📤 지금 랭킹 게시</button></div>'; }
-  function admPanel(){ var aw=document.querySelector("#adminView .awrap"); if(!aw||document.getElementById("ccHomeBoardPanel")) return;
-    var p=document.createElement("div"); p.className="panel"; p.id="ccHomeBoardPanel"; p.style.marginTop="22px";
-    p.innerHTML='<h3>🏠 수강생 홈 오른쪽 칸 — 명예의 전당 / 수강생 랭킹</h3><div class="sub">모든 수강생의 홈 오른쪽 칸에 무엇을 띄울지 고릅니다 · 명예의 전당은 모든 수험생 통합 · 수강생 랭킹은 준비하는 시험별 · 응시권 시상은 늘 명예의 전당 기준입니다 · 랭킹은 「📤 지금 랭킹 게시」를 누를 때만 새로 계산해 게시합니다 (수강생 랭킹을 고를 때 한 번 게시)</div><div class="hbb" style="margin-top:10px"></div>';
-    aw.appendChild(p); admDraw(); }
-  try{ new MutationObserver(function(){ var a=document.getElementById("adminView"); if(a&&a.classList.contains("open")){ admPanel(); if(!window.__ccHbLoaded){ window.__ccHbLoaded=1; ccHomeBoardLoad(); } } }).observe(document.getElementById("adminView"),{attributes:true,attributeFilter:["class"]}); }catch(e){}
+  /* (2026-12-03) 전환 칸 = ② 수강생 관리 「🏆 명예의 전당 — 지난달 시상」 칸 안 (명예의 전당 · 랭킹을 한곳에서) */
+  function admPanel(){ var hp=document.getElementById("nxHofAdm"); if(!hp||document.getElementById("ccHomeBoardPanel")) return;
+    var p=document.createElement("div"); p.id="ccHomeBoardPanel"; p.style.cssText="margin:4px 0 14px;padding:10px 12px;border:1px dashed var(--line,#d8d2c2);border-radius:10px";
+    p.innerHTML='<div style="font-weight:800;margin-bottom:4px">🏠 수강생 홈 오른쪽 칸</div><div class="sub">모든 수강생의 홈 오른쪽 칸에 무엇을 띄울지 고릅니다 · 명예의 전당은 모든 수험생 통합 · 수강생 랭킹은 준비하는 시험별 · 응시권 시상은 늘 명예의 전당 기준 · 랭킹은 「📤 지금 랭킹 게시」를 누를 때만 새로 계산해 게시합니다 (수강생 랭킹을 고를 때 한 번 게시)</div><div class="hbb" style="margin-top:8px"></div>';
+    var sub=hp.querySelector(":scope>.sub"); if(sub&&sub.nextSibling) hp.insertBefore(p,sub.nextSibling); else hp.appendChild(p); admDraw(); }
+  try{ var _hbT=null; new MutationObserver(function(){ var a=document.getElementById("adminView"); if(!a||!a.classList.contains("open")) return; clearTimeout(_hbT); _hbT=setTimeout(function(){ admPanel(); if(!window.__ccHbLoaded){ window.__ccHbLoaded=1; ccHomeBoardLoad(); } },150); }).observe(document.getElementById("adminView"),{attributes:true,attributeFilter:["class"],childList:true,subtree:true}); }catch(e){}
 })();
 </script>
 </body>
