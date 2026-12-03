@@ -1912,7 +1912,7 @@ function ccRenderApps(){
     rows.map(function(a){
       const act=a.status==="대기"
         ?'<span class="ccacts"><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccIssue('+a.id+')">신청 확인 · 계정 발급</button><button class="mini" onclick="ccCancelApp('+a.id+')">취소</button></span>'
-        :'<span class="ccacts" style="color:var(--mute);font-size:.7rem">'+(a.status==="발급완료"?"발급 "+ccDate(a.issued_at):"")+'</span>';
+        :'<span class="ccacts" style="color:var(--mute);font-size:.7rem">'+(a.status==="발급완료"?"발급 "+ccDate(a.issued_at)+' <button class="mini" style="border-color:var(--gold);color:var(--gold);margin-left:6px" onclick="ccAppReissue('+a.id+')" title="계정 발급 안내문을 못 보냈을 때 — 새 비밀번호로 같은 안내문을 다시 만듭니다">🔑 다시 발급</button>':"")+'</span>';
       const stc=a.status==="대기"?"color:var(--gold)":(a.status==="발급완료"?"color:#5ec98f":"color:var(--mute)");
       return '<div class="ccrow"><span>'+ccDate(a.created_at)+'</span><span class="nm2">'+ccEsc(a.name)+'</span><span>'+ccEsc(a.phone)+'</span><span>'+ccEsc(a.sdedu_id||"—")+'</span><span>'+ccEsc(a.login_id)+'</span><span style="'+stc+';font-weight:700">'+ccEsc(a.status)+'</span>'+act+'</div>';
     }).join("");
@@ -1926,11 +1926,40 @@ function ccSmsText(name,id,pw,kind,tk){
 function ccShowIssued(target,name,phone,id,pw,kind,tk){
   const box=document.getElementById(target); if(!box) return;
   const txt=ccSmsText(name,id,pw,kind,tk);
+  ccUnsentAdd({login_id:id,name:name,phone:phone,kind:kind});   /* (2026-12-03) 「보냈어요」를 누르기 전까지는 「안내문 안 보낸 발급」으로 남김 */
   box.innerHTML='<div class="ccissued"><div class="cch">✅ '+ccEsc(name)+'님 계정 '+(kind==="재발급"?"비밀번호 재발급":(kind==="복귀"?"복귀":"발급"))+' 완료 — <b>'+ccEsc(phone||"")+'</b>로 아래 안내문을 보내 주세요</div>'+
     '<textarea id="'+target+'Txt" readonly rows="8">'+ccEsc(txt)+'</textarea>'+
-    '<div class="ccbtns"><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccCopy(\''+target+'Txt\')">📋 안내문 복사</button><button class="mini" onclick="document.getElementById(\''+target+'\').innerHTML=\'\'">닫기</button></div>'+
-    '<div class="ccwarn">임시 비밀번호는 지금만 보입니다(서버에는 암호화되어 저장). 잊으셨으면 수강생 상세에서 [비밀번호 재발급]을 누르세요.</div></div>';
+    '<div class="ccbtns"><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccCopy(\''+target+'Txt\')">📋 안내문 복사</button><button class="mini" style="border-color:#5ec98f;color:#5ec98f;font-weight:800" onclick="ccUnsentDone(\''+ccEsc(id)+'\',\''+target+'\')">✅ 문자 보냈어요</button><button class="mini" onclick="ccIssuedClose(\''+ccEsc(id)+'\',\''+target+'\')">닫기</button></div>'+
+    '<div class="ccwarn">임시 비밀번호는 지금만 보입니다(서버에는 암호화되어 저장). 문자를 보낸 뒤 <b>[✅ 문자 보냈어요]</b>를 눌러 주세요 — 누르지 않으면 「안내문 안 보낸 발급」으로 대시보드 맨 위에 남습니다.</div></div>';
 }
+/* ── (2026-12-03) 안내문 안 보낸 발급: 이 기기(관리자 브라우저)에 이름 · 아이디 · 전화 · 시각만 기록 (비밀번호는 기록하지 않음) ── */
+function ccUnsentGet(){ try{ return JSON.parse(localStorage.getItem("cc_issue_unsent")||"[]")||[]; }catch(e){ return []; } }
+function ccUnsentPut(L){ try{ localStorage.setItem("cc_issue_unsent",JSON.stringify(L)); }catch(e){} try{ ccUnsentDraw(); }catch(e){} }
+function ccUnsentAdd(x){ const L=ccUnsentGet().filter(function(y){ return y.login_id!==x.login_id; }); x.at=new Date().toISOString(); L.push(x); ccUnsentPut(L); }
+function ccUnsentDone(id,target){ ccUnsentPut(ccUnsentGet().filter(function(y){ return y.login_id!==id; })); if(target){ const b=document.getElementById(target); if(b) b.innerHTML=""; } try{ toast("발송 완료로 표시했습니다"); }catch(e){} }
+function ccIssuedClose(id,target){
+  const pend=ccUnsentGet().some(function(y){ return y.login_id===id; });
+  if(pend&&!confirm("안내문 문자를 보냈나요?\n\n[확인] 보냈어요 — 발송 완료로 표시하고 닫습니다\n[취소] 아직 — 창은 닫되 「안내문 안 보낸 발급」으로 대시보드 맨 위에 남깁니다\n\n※ 닫으면 이 비밀번호는 다시 볼 수 없습니다. 보내지 못했다면 나중에 [🔑 다시 발급]으로 새로 만들어 보내면 됩니다.")){ const b=document.getElementById(target); if(b) b.innerHTML=""; try{ ccUnsentDraw(); }catch(e){} return; }
+  ccUnsentDone(id,target); }
+function ccUnsentDraw(){
+  const av=document.getElementById("adminView"); const aw=av&&av.querySelector(".awrap"); if(!aw) return;
+  let bx=document.getElementById("ccUnsentBar"); const L=ccUnsentGet();
+  if(!L.length){ if(bx) bx.remove(); return; }
+  if(!bx){ bx=document.createElement("div"); bx.id="ccUnsentBar"; bx.style.cssText="margin:14px 0 4px;padding:12px 14px;border:1.5px solid #e0685a;border-radius:12px;background:rgba(224,104,90,.08)"; const kp=aw.querySelector(".akpis"); if(kp) kp.after(bx); else aw.prepend(bx); }
+  bx.innerHTML='<div style="font-weight:800;color:#e0685a;margin-bottom:6px">⚠ 안내문 문자를 보내지 않은 발급 '+L.length+'건</div><div class="sub" style="margin-bottom:6px">발급한 비밀번호는 다시 볼 수 없습니다 — 문자를 보내지 못했다면 <b>[🔑 다시 발급]</b>으로 새 비밀번호를 만들어 보내 주세요 (먼저 만든 비밀번호는 쓰이지 않게 됩니다)</div>'+
+    L.map(function(x){ return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(224,104,90,.35)"><b>'+ccEsc(x.name||"")+'</b><span style="opacity:.8">'+ccEsc(x.login_id)+' · '+ccEsc(x.phone||"")+' · '+ccEsc(x.kind||"")+' '+ccDate(x.at)+'</span><span style="margin-left:auto"></span><button class="mini" style="border-color:var(--gold);color:var(--gold)" onclick="ccUnsentRe(\''+ccEsc(x.login_id)+'\')">🔑 다시 발급</button><button class="mini" onclick="if(confirm(\'이 발급은 안내문을 보낸 것으로 표시할까요?\')) ccUnsentDone(\''+ccEsc(x.login_id)+'\')">보냈음</button></div>'; }).join("")+'<div id="ccUnsentIssued"></div>';
+}
+async function ccUnsentRe(id){
+  const p=(typeof ccProfiles!=="undefined"?ccProfiles:[]).find(function(x){ return x.login_id===id; }); if(!p){ alert("수강생 정보를 찾지 못했습니다 — 대시보드를 새로고침한 뒤 다시 해 주세요"); return; }
+  if(!confirm((p.name||p.login_id)+" ("+p.login_id+")님 비밀번호를 다시 새로 만들까요?\n먼저 만든 비밀번호는 더 이상 쓰이지 않습니다.\n안내문은 등록된 번호 "+(p.phone||"")+"로 보내 주세요.")) return;
+  const pw=ccNewPw(); const r=await sb.rpc("cc_reset_password",{p_user:p.id,p_pw:pw});
+  if(r.error){ alert("다시 발급하지 못했습니다 — "+ccErr(r.error)); return; }
+  p.must_change_pw=true; ccUnsentDraw(); ccShowIssued("ccUnsentIssued",p.name||p.login_id,p.phone,p.login_id,pw,"재발급");
+  const b=document.getElementById("ccUnsentIssued"); if(b&&b.scrollIntoView) b.scrollIntoView({block:"center"});
+}
+/* 관리자 화면을 열 때 · 바뀔 때 띄움 · 안 보낸 발급이 있으면 페이지를 떠날 때 한 번 더 확인 */
+(function(){ try{ new MutationObserver(function(){ const a=document.getElementById("adminView"); if(a&&a.classList.contains("open")&&!document.getElementById("ccUnsentBar")&&ccUnsentGet().length) ccUnsentDraw(); }).observe(document.getElementById("adminView")||document.body,{attributes:true,childList:true,subtree:true}); }catch(e){}
+  window.addEventListener("beforeunload",function(e){ try{ if(window.adminAuthed&&document.querySelector(".ccissued")&&ccUnsentGet().length){ e.preventDefault(); e.returnValue=""; } }catch(x){} }); })();
 async function ccCopy(id){
   const t=document.getElementById(id); if(!t) return;
   try{ await navigator.clipboard.writeText(t.value); toast("안내문을 복사했습니다"); return; }catch(e){}
@@ -1958,6 +1987,19 @@ async function ccIssue(appId){
   }
   ccShowIssued("ccIssued",a.name,a.phone,lid,pw,"발급",nt);
   await ccLoadAdmin(true);
+  const box=document.getElementById("ccIssued"); if(box&&box.scrollIntoView) box.scrollIntoView({block:"center"});
+}
+/* (2026-12-03) 발급완료 신청 → [🔑 다시 발급]: 처음 「계정 발급」 안내문과 같은 문구로, 새 임시 비밀번호를 만들어 다시 보냄 */
+async function ccAppReissue(appId){
+  const a=ccApps.find(function(x){ return x.id===appId; }); if(!a) return;
+  const p=ccProfiles.find(function(x){ return (a.user_id&&x.id===a.user_id)||x.app_id===appId; })||ccProfiles.find(function(x){ return x.login_id===String(a.login_id||"").toLowerCase(); });
+  if(!p){ alert("이 신청으로 발급된 계정을 찾지 못했습니다 — 수강생 명부에서 확인해 주세요"); return; }
+  if(p.withdrawn_at){ alert("퇴원한 계정입니다 — 재신청이면 [복귀]로 처리해 주세요"); return; }
+  if(!confirm(a.name+" ("+p.login_id+")님 계정 발급 안내문을 다시 만들까요?\n\n새 임시 비밀번호가 만들어지고, 먼저 보낸(또는 못 보낸) 비밀번호는 더 이상 쓰이지 않습니다."+(p.last_seen?"\n※ 이 수강생은 이미 로그인한 적이 있습니다("+ccDate(p.last_seen)+") — 지금 쓰는 비밀번호도 바뀝니다.":"")+"\n안내문은 등록된 번호 "+(p.phone||a.phone||"")+"로 보내 주세요.")) return;
+  const pw=ccNewPw(); const r=await sb.rpc("cc_reset_password",{p_user:p.id,p_pw:pw});
+  if(r.error){ alert("다시 발급하지 못했습니다 — "+ccErr(r.error)); return; }
+  p.must_change_pw=true;
+  ccShowIssued("ccIssued",a.name,p.phone||a.phone,p.login_id,pw,"발급",p.tickets||0);
   const box=document.getElementById("ccIssued"); if(box&&box.scrollIntoView) box.scrollIntoView({block:"center"});
 }
 async function ccCancelApp(appId){
