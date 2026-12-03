@@ -14980,11 +14980,10 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     if(!w){ try{ toast("새 창을 열 수 없습니다 — 팝업 차단을 풀어 주세요"); }catch(e){} return; }
     var heads=[].slice.call(doc.querySelectorAll("style,link[rel=stylesheet]")).map(function(x){ return x.outerHTML; }).join("");
     var root=doc.documentElement;
-    w.document.open();
-    w.document.write('<!DOCTYPE html><html lang="ko"'+(root.getAttribute("data-theme")?' data-theme="'+root.getAttribute("data-theme")+'"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ttl.replace(/[<>&]/g,"")+' — '+WH+'</title>'+heads+
-      '<style>body{margin:0;padding:18px 22px;overflow:auto!important}#ccpwBody>.panel{margin:0!important;display:block!important}#ccpwBody>.panel>h3{cursor:default!important}#ccpwBody>.panel>h3::before{content:none!important}#ccpwBody>.panel>*{display:revert}.ccpwbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a8f99;margin:0 0 10px}</style></head>'+
-      '<body class="'+(doc.body.className||"")+'"><div class="ccpwbar"><span>🖥 '+WH+' · 새 창</span><span>원래 화면과 실시간으로 이어져 있습니다</span></div><div class="wrap" id="ccpwBody"></div></body></html>');
-    w.document.close();
+    var HTML='<!DOCTYPE html><html lang="ko"'+(root.getAttribute("data-theme")?' data-theme="'+root.getAttribute("data-theme")+'"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ttl.replace(/[<>&]/g,"")+' — '+WH+'</title>'+heads+
+      '<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;padding:18px 22px;overflow:auto!important}#ccpwBody>.panel{margin:0!important;display:block!important}#ccpwBody>.panel>h3{cursor:default!important}#ccpwBody>.panel>h3::before{content:none!important}#ccpwBody>.panel>*{display:revert}.ccpwbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a8f99;margin:0 0 10px}</style></head>'+
+      '<body class="'+(doc.body.className||"")+'"><div class="ccpwbar"><span>🖥 '+WH+' · 새 창</span><span>원래 화면과 실시간으로 이어져 있습니다</span></div><div class="wrap" id="ccpwBody"></div></body></html>';
+    var rest=function(){
     var tgt=w.document.getElementById("ccpwBody");
     /* (2026-12-03) 새 창에서 누른 버튼의 확인창(confirm) · 알림(alert) · 입력창(prompt)은 새 창에 띄움 — 원래 화면 뒤에 숨어 「안 눌리는 것처럼」 보이던 문제 */
     var SW=doc.defaultView;
@@ -15020,6 +15019,11 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     w.addEventListener("beforeunload",function(){ stop(); try{ if(SW.__ccDlgW===w) SW.__ccDlgW=null; }catch(x){} });
     w.addEventListener("focus",function(){ try{ SW.__ccDlgW=w; }catch(x){} });
     try{ w.focus(); }catch(e){}
+    };
+    if(touch){   /* (2026-12-03) 태블릿 · 휴대폰: 빈 창(about:blank)은 화면 맞춤이 안 되어 아주 작게 보임 → 정식 문서(blob 주소)로 열고 다 뜨면 연결 */
+      try{ try{ w.document.documentElement.setAttribute("data-ccold","1"); }catch(x){} var u=URL.createObjectURL(new Blob([HTML],{type:"text/html"})); w.location.replace(u); var n0=0, iv=setInterval(function(){ n0++; try{ if(w.document&&w.document.readyState==="complete"&&w.document.getElementById("ccpwBody")&&!w.document.documentElement.hasAttribute("data-ccold")){ clearInterval(iv); rest(); setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} },5000); return; } }catch(e){} if(n0>100) clearInterval(iv); },100); }
+      catch(e){ w.document.open(); w.document.write(HTML); w.document.close(); rest(); }
+    } else { w.document.open(); w.document.write(HTML); w.document.close(); rest(); }
   };
   function bind(doc,sc){
     if(!doc||doc.__ccAcc) return; doc.__ccAcc=1;
