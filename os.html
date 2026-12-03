@@ -14986,6 +14986,15 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
       '<body class="'+(doc.body.className||"")+'"><div class="ccpwbar"><span>🖥 '+WH+' · 새 창</span><span>원래 화면과 실시간으로 이어져 있습니다</span></div><div class="wrap" id="ccpwBody"></div></body></html>');
     w.document.close();
     var tgt=w.document.getElementById("ccpwBody");
+    /* (2026-12-03) 새 창에서 누른 버튼의 확인창(confirm) · 알림(alert) · 입력창(prompt)은 새 창에 띄움 — 원래 화면 뒤에 숨어 「안 눌리는 것처럼」 보이던 문제 */
+    var SW=doc.defaultView;
+    if(SW&&!SW.__ccDlgO){ SW.__ccDlgO={c:SW.confirm,a:SW.alert,p:SW.prompt};
+      var pick=function(){ var x=SW.__ccDlgW; return (x&&!x.closed)?x:null; };
+      SW.confirm=function(m){ var x=pick(); return x?x.confirm(m):SW.__ccDlgO.c.call(SW,m); };
+      SW.alert=function(m){ var x=pick(); return x?x.alert(m):SW.__ccDlgO.a.call(SW,m); };
+      SW.prompt=function(m,d){ var x=pick(); return x?x.prompt(m,d):SW.__ccDlgO.p.call(SW,m,d); };
+      /* 원래 화면을 직접 누르면 확인창도 원래 화면에 */
+      try{ SW.document.addEventListener("pointerdown",function(){ SW.__ccDlgW=null; },true); SW.document.addEventListener("keydown",function(){ SW.__ccDlgW=null; },true); }catch(x){} }
     function copy(){ try{ if(w.closed) return stop(); var a=w.document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|button|submit|file)$/i.test(a.type||"")){ pend=true; return; }   /* 글자 입력 중에만 다시 그리기를 미룸 (체크박스 · 선택은 바로) */
       var y=w.scrollY; tgt.innerHTML='<div class="'+panel.className+' ccop">'+panel.innerHTML+'</div>';
       /* 체크 · 입력 · 선택 상태는 HTML에 남지 않으므로 원래 칸에서 그대로 옮김 */
@@ -15002,12 +15011,14 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
       var lb=t.closest("label"); if(lb&&lb.querySelector("input,select,textarea")) return;
       var c=t.closest("[onclick],button,a[href^='#'],a[href^='javascript'],summary,[data-i],[data-d],[data-ex],label"); if(!c) return;
       if(c.tagName==="A"&&c.getAttribute("href")&&!/^(#|javascript)/.test(c.getAttribute("href"))) return;
-      var s=twin(c); if(!s) return; e.preventDefault(); e.stopPropagation(); try{ s.click(); }catch(x){} setTimeout(copy,60); },true);
+      var s=twin(c); if(!s) return; e.preventDefault(); e.stopPropagation(); try{ SW.__ccDlgW=w; }catch(x){} try{ s.click(); }catch(x){} setTimeout(copy,60); },true);
     ["input","change"].forEach(function(ev){ w.document.addEventListener(ev,function(e){ var t=e.target, s=twin(t); if(!s) return;
+      try{ SW.__ccDlgW=w; }catch(x){}
       if(t.type==="checkbox"||t.type==="radio") s.checked=t.checked; else s.value=t.value;
       try{ s.dispatchEvent(new (doc.defaultView.Event)(ev,{bubbles:true})); }catch(x){} },true); });
     w.addEventListener("focusout",function(){ if(pend) setTimeout(copy,50); });
-    w.addEventListener("beforeunload",stop);
+    w.addEventListener("beforeunload",function(){ stop(); try{ if(SW.__ccDlgW===w) SW.__ccDlgW=null; }catch(x){} });
+    w.addEventListener("focus",function(){ try{ SW.__ccDlgW=w; }catch(x){} });
     try{ w.focus(); }catch(e){}
   };
   function bind(doc,sc){
