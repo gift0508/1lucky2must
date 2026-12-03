@@ -8871,7 +8871,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     '<span class="nxbr" aria-hidden="true"></span>'+
     '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 실전문제풀이(간단채점) ▾</button><button class="mini nxtab" data-nx="qb3" onclick="openEngine(\'score\')">📊 실전답안첨삭(축문채점)</button>'+
     '<button class="mini nxtab" data-nx="dt" onclick="ccOpenDt()">🎓 베리답안특강</button><button class="mini nxtab" data-nx="book" data-book="1" onclick="ccOpenBooks()">📚 교재</button>'+
-    '<button class="mini nxtab" onclick="ccNickOpen()">👤 닉네임</button><button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
+    '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
   /* (2026-11-28) 실전 메뉴(변시실전선택형 · 실전문제풀이 · 실전답안첨삭)도 열 때까지 「준비중」 — cc_settings stage_open 의 "실전메뉴": true 면 모두 열림 (관리자는 늘 열림) */
   const NX_LOCK=["sel","oj","qb2","qb3"];
