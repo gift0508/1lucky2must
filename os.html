@@ -14381,10 +14381,9 @@ window.nxRvChk=function(k,on){
     const xp=String(user.exp2||"");
     const ex=xp==="응시해 봄"?"재시":(xp==="합격·면제"?"면제":(xp?"초시":""));
     b.innerHTML='<div class="mt">[합격을 향해 가는 나]</div>'+
-      '<div>- 이름: <b>'+E(user.name||user.login_id||"")+'</b></div>'+
-      '<div>- 유형: '+E(lab+(ex?" "+ex:""))+'</div>'+
-      '<div>- 수강: '+E(lec(t))+'</div>'+
-      '<div>- 시험일: D-'+E(dd(t))+'</div>';
+      '<div>- 시험유형: '+E(lab+(ex?" "+ex:""))+'</div>'+
+      '<div>- 수강현황: '+E(lec(t))+'</div>'+
+      '<div>- 시험기간: D-'+E(dd(t))+'</div>';
   }catch(e){ console.warn("[합격을 향해 가는 나]",e); } };
   setInterval(go,800); setTimeout(go,300);
 })();
