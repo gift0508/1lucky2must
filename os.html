@@ -2699,12 +2699,23 @@ window.ccOOS=function(){ try{ var ex=ccExam(), sc=(window.CC_EXAM_SCOPE||{})[ex]
   B.forEach(function(l,i){ if(sc.drop.indexOf(l)>=0&&CC_OOS_BASIC[l]) out.push({subj:l,list:CC_OOS_BASIC[l],order:i}); }); return out; }catch(e){ return []; } };
 /* (2026-12-03) 답안작성원리강의 · 답안작성강의 · 최신판례특강도 분야마다 1강부터 세지 않고 교재 목차 순서(NM_BASE2)대로 이어서 셈
    예: 행정소송의 개관과 한계 1~4강 → 취소소송 · 소제기의 적법성 5강부터 · 표시만 바뀌고 내부 강의 번호(lec)는 그대로 */
-window.ccSeqOff=function(t,l,si){ try{ const B=window.NM_BASE2||(window.CC_LAWS&&CC_LAWS[t])||[], k=B.indexOf(l); if(k<0) return 0; let off=0;
-  for(let j=0;j<k;j++){ off+=((typeof ccCatNew==="function"?ccCatNew(t,B[j]):[])[si]||0); } return off; }catch(e){ return 0; } };
+window.ccSeqOff=function(t,l,si){ try{ const B=window.NM_BASE2||[], F=(window.CC_CAT_FULL&&CC_CAT_FULL[t])||null;
+  const cnt=function(x){ const a=(F&&F[x])||[], b=(typeof ccCatNew==="function"?ccCatNew(t,x):[])||[]; return Math.max(a[si]||0,b[si]||0); };
+  let k=B.indexOf(l), off=0;
+  if(k>=0){ for(let j=0;j<k;j++) off+=cnt(B[j]); return off; }
+  /* 시험 전용 분야(감정평가사 보상법규 등) = 공통 목차를 모두 지난 뒤 교재 순서대로 */
+  const S=(window.CC_EXAM_SCOPE&&window.ccExam)?CC_EXAM_SCOPE[ccExam()]:null, X=(S&&S.extra)?Object.keys(S.extra):[];
+  const xi=X.indexOf(l); if(xi<0) return 0;
+  if(S.caseOwn&&CC_STAGES[t][si]==="답안작성강의"){ for(let j=0;j<xi;j++) off+=((S.extra[X[j]]||[])[si]||0); return off; }   /* 감정평가사 답안작성강의 = 감평 사례집 목차만 (감정평가법 → 토지보상법) */
+  B.forEach(function(x){ off+=cnt(x); }); for(let j=0;j<xi;j++) off+=((S.extra[X[j]]||[])[si]||0); return off; }catch(e){ return 0; } };
+/* 강 번호(연속) — 노무사 · 감정평가사의 「각론 · …」 묶음은 각론 안의 원래 강의 번호(kr)로 셈 */
+window.ccSeqNo=function(t,l,si,lec){ try{ const S=(window.CC_EXAM_SCOPE&&window.ccExam)?CC_EXAM_SCOPE[ccExam()]:null;
+  if(S&&S.name===l){ const st=CC_STAGES[t][si], kr=(S.krs&&S.krs[st])||S.kr||[], n=kr[(+lec)-1]; if(n) return ccSeqOff(t,"각론",si)+n; }
+  return ccSeqOff(t,l,si)+(+lec); }catch(e){ return +lec; } };
 window.ccLecTxt=function(subj,stage,lec){ try{ if(stage==="기본이론강의"){ const g=(window.CC_GNO||{})[subj+"|"+(+lec)]; if(g) return g; }
-  else { const t=(typeof TRACK!=="undefined"&&CC_STAGES[TRACK])?TRACK:"변시", si=(CC_STAGES[t]||[]).indexOf(stage); if(si>0) return (ccSeqOff(t,subj,si)+(+lec))+"강"; } }catch(e){} return lec+"강"; };
+  else { const t=(typeof TRACK!=="undefined"&&CC_STAGES[TRACK])?TRACK:"변시", si=(CC_STAGES[t]||[]).indexOf(stage); if(si>0) return ccSeqNo(t,subj,si,lec)+"강"; } }catch(e){} return lec+"강"; };
 function ccGLabel(t,l,si,i){ try{ const st=CC_STAGES[t][si]; if(st==="기본이론강의"){ const g=CC_GNO[l+"|"+(i+1)]; if(g) return g; }
-  else if(si>0) return ccJindo(ccSeqOff(t,l,si)+i+1); }catch(e){} return ccJindo(i+1); }
+  else if(si>0) return ccJindo(ccSeqNo(t,l,si,i+1)); }catch(e){} return ccJindo(i+1); }
 window.ccGLabel=ccGLabel;
 function ccLecLabel(t,l,si,i,src){ const g=ccLecGroup(t,l,si,i,src); return g?(g.name+" "+(g.k+1)+"강"):ccGLabel(t,l,si,i); }
 window.ccLecLabel=ccLecLabel;
@@ -12751,7 +12762,7 @@ var qrcode = function() {
   var P0=null, TS=["변시","5급공채"];
   function scope(){
     try{
-      if(!P0){ P0={}; TS.forEach(function(t){ P0[t]=JSON.parse(JSON.stringify(CC_CATALOG[t]||CC_CATALOG[BASE])); }); }
+      if(!P0){ P0={}; TS.forEach(function(t){ P0[t]=JSON.parse(JSON.stringify(CC_CATALOG[t]||CC_CATALOG[BASE])); }); } window.CC_CAT_FULL=P0;
       TS.forEach(function(t){ CC_LAWS[t]=NM_BASE2.slice(); CC_CATALOG[t]=JSON.parse(JSON.stringify(P0[t])); });
       var s=CC_EXAM_SCOPE[ccExam()], B="5급공채";
       if(s){
@@ -15679,6 +15690,29 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
     p.innerHTML='<div style="font-weight:800;margin-bottom:4px">🏠 수강생 홈 오른쪽 칸</div><div class="sub">모든 수강생의 홈 오른쪽 칸에 무엇을 띄울지 고릅니다 · 명예의 전당은 모든 수험생 통합 · 수강생 랭킹은 준비하는 시험별 · 응시권 시상은 늘 명예의 전당 기준 · 랭킹은 「📤 지금 랭킹 게시」를 누를 때만 새로 계산해 게시합니다 (수강생 랭킹을 고를 때 한 번 게시)</div><div class="hbb" style="margin-top:8px"></div>';
     var sub=hp.querySelector(":scope>.sub"); if(sub&&sub.nextSibling) hp.insertBefore(p,sub.nextSibling); else hp.appendChild(p); admDraw(); }
   try{ var _hbT=null; new MutationObserver(function(){ var a=document.getElementById("adminView"); if(!a||!a.classList.contains("open")) return; clearTimeout(_hbT); _hbT=setTimeout(function(){ admPanel(); if(!window.__ccHbLoaded){ window.__ccHbLoaded=1; ccHomeBoardLoad(); } },150); }).observe(document.getElementById("adminView"),{attributes:true,attributeFilter:["class"],childList:true,subtree:true}); }catch(e){}
+})();
+</script>
+<script>
+/* ═══ (2026-12-03) 비밀번호 칸 👁 — 누르면 입력한 비밀번호를 눈으로 확인 · 다시 누르면 가림 (로그인 · 비밀번호 변경 · 관리자 칸 모두) ═══ */
+(function(){
+  var st=document.createElement("style");
+  st.textContent=".pwwrap{position:relative}.pwwrap>input{padding-right:42px!important;box-sizing:border-box}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:17px;line-height:1;padding:4px 6px;opacity:.6;color:inherit}.pweye:hover,.pweye.on{opacity:1}";
+  document.head.appendChild(st);
+  function add(inp){
+    if(!inp||inp.__pweye||!inp.parentNode) return; inp.__pweye=1;
+    var cs=getComputedStyle(inp), w=document.createElement("span"); w.className="pwwrap";
+    w.style.display="block";   /* 비밀번호 칸은 모두 한 줄 전체 너비 */
+    w.style.marginTop=cs.marginTop; w.style.marginBottom=cs.marginBottom; inp.style.marginTop="0"; inp.style.marginBottom="0";
+    if(w.style.display==="block") inp.style.width="100%";
+    inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
+    var b=document.createElement("button"); b.type="button"; b.className="pweye"; b.tabIndex=-1; b.textContent="👁"; b.title="비밀번호 보기"; b.setAttribute("aria-label","비밀번호 보기");
+    b.addEventListener("mousedown",function(e){ e.preventDefault(); });
+    b.addEventListener("click",function(){ var show=inp.type==="password"; inp.type=show?"text":"password"; b.classList.toggle("on",show); b.textContent=show?"🙈":"👁"; b.title=show?"비밀번호 가리기":"비밀번호 보기"; b.setAttribute("aria-label",b.title); try{ inp.focus(); }catch(e){} });
+    w.appendChild(b);
+  }
+  function scan(root){ try{ (root||document).querySelectorAll('input[type="password"]').forEach(add); }catch(e){} }
+  function go(){ scan(document); try{ new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes&&m.addedNodes.forEach(function(n){ if(n.nodeType!==1) return; if(n.matches&&n.matches('input[type="password"]')) add(n); else scan(n); }); }); }).observe(document.body,{childList:true,subtree:true}); }catch(e){} }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
 })();
 </script>
 </body>
