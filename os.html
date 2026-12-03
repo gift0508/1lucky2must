@@ -9252,7 +9252,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     if(!HOFON()&&!D.err){ const C0=wk(0), me0=(D.cur||[]).filter(function(x){ return x.me; })[0];
       a+='<div class="hof"><h3>⏱ 이번 달 나의 공부시간 <small>'+C0.m+' 1일 ~</small></h3><div class="me">'+(me0?('이번 달 <b>'+HM(me0.sec)+'</b>'+(me0.sec<HOFMIN()*3600?' — 최저시상기준까지 <b>'+HM(HOFMIN()*3600-me0.sec)+'</b>':' — 🎉 최저시상기준 충족')):'아직 이번 달 기록이 없습니다')+'</div></div>';
       c.innerHTML=a+HOWF(); if(open){ const d=c.querySelector(".how"); if(d) d.open=true; } return; }
-    let b='<div class="hof"><h3>⏱ 실시간 순위 <small>'+C.m+' 1일 ~ · 전체 통합</small></h3>';
+    let b='<div class="hof"><h3>⏱ 명예의 전당 실시간 순위 <small>'+C.m+' 1일 ~ · 전체 통합</small></h3>';
     const cur=D.cur||[], top=cur.filter(function(x){ return x.rk<=5; }), me=cur.filter(function(x){ return x.me; })[0], t3=cur.filter(function(x){ return x.rk===3; })[0];
     b+=D.err?'<div class="emp">명예의 전당을 준비하고 있습니다</div>':(!D.cur?'<div class="emp">불러오는 중…</div>':(top.length?top.map(function(x){
         return '<div class="r'+(x.rk<=3?' t3':'')+(x.me?' mine':'')+'"><span class="m">'+x.rk+'</span><span class="n">'+E(x.nm)+' '+TB(x.track)+'</span><span class="h">'+HM(x.sec)+'</span></div>'; }).join(""):'<div class="emp">아직 이번 달 기록이 없습니다</div>'));
@@ -15514,25 +15514,39 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
   window.CC_HOME_BOARD="hof"; window.CC_RANK_PUB=null;
   function mask(n){ n=String(n||"").trim(); if(n.length<=1) return n+"○"; if(n.length===2) return n.charAt(0)+"○"; return n.charAt(0)+"○".repeat(n.length-2)+n.charAt(n.length-1); }
   async function getSet(k){ try{ var r=await sb.from("cc_settings").select("value").eq("key",k).maybeSingle(); return (r&&r.data)?r.data.value:null; }catch(e){ return null; } }
-  window.ccHomeBoardLoad=async function(){ try{ if(typeof sb==="undefined"||!sb) return; var b=await getSet("home_board"); window.CC_HOME_BOARD=(b==="rank")?"rank":"hof";
+  window.ccHomeBoardLoad=async function(){ try{ if(typeof sb==="undefined"||!sb) return; var b=await getSet("home_board"); var prevB=window.CC_HOME_BOARD; window.CC_HOME_BOARD=(b==="rank")?"rank":"hof";
       if(window.CC_HOME_BOARD==="rank"){ var v=await getSet("rank_pub"); try{ window.CC_RANK_PUB=v?JSON.parse(v):null; }catch(e){ window.CC_RANK_PUB=null; } }
       paint(); try{ admDraw(); }catch(e){} }catch(e){} };
   /* ── 수강생 홈: 랭킹 칸 ── */
   function myExam(){ try{ var t=user&&user.track; return EXS.indexOf(t)>=0?t:(typeof TRACK!=="undefined"?TRACK:"변시"); }catch(e){ return "변시"; } }
   function rankHTML(){ var P=window.CC_RANK_PUB, ex=myExam(), X=P&&P.ex&&P.ex[ex], uid=(typeof ccUid!=="undefined"&&ccUid)||"";
     var dt=(function(){ var d=P&&P.at?new Date(P.at):new Date(); return String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")+"."; })();
-    var h='<div class="hof" id="ccRankBox"><h3>📊 '+dt+' 기준 수강생 랭킹</h3>';
+    var h='<div class="hof" id="ccRankBox"><h3>📊 '+dt+' 기준 수강생 종합지수 랭킹</h3>';
     if(!X||!X.top||!X.top.length){ h+='<div class="emp">랭킹을 준비하고 있습니다</div></div>'; return h; }
     h+=X.top.map(function(x){ var me=(X.me&&X.me[uid]&&X.me[uid][0]===x.rk); return '<div class="r'+(x.rk<=3?' t3':'')+(me?' mine':'')+'"><span class="m">'+x.rk+'</span><span class="n">'+E(x.nm)+'</span></div>'; }).join("");
     var m=X.me&&X.me[uid]; h+='<div class="me">'+(m?('나: <b>'+m[0]+'위</b>'):'아직 랭킹에 오르지 않았습니다 — 강의를 듣고 답안을 쓰면 다음 게시 때 올라갑니다')+'</div>';
-    h+='<details class="how"><summary>랭킹 방식</summary><ul><li>들은 강의 · 답안 일치정도 · 누적 답안 · 밀린 강의를 함께 반영합니다</li><li>준비하는 시험끼리 비교합니다 (변시 · 5급공채 · 노무사 · 감정평가사)</li><li>이름은 가운데 글자를 가립니다 · 같은 시험 수강생의 상위 15%와 나의 순위만 보입니다</li><li>응시권 시상은 명예의 전당(공부시간) 기준입니다</li></ul></details></div>';
+    h+='<details class="how"><summary>실시간 랭킹 설명</summary><ol style="margin:6px 0 0;padding-left:20px"><li>학습과정상의 모든 문제풀이점수가 반영됩니다.</li><li>진도상황이 종합적으로 반영됩니다.</li><li>준비하는 시험끼리 비교합니다 (변시 · 5급공채 · 노무사 · 감정평가사)</li><li>응시권 시상은 1위:3장, 2위:2장, 3위:1장입니다. 시험별 수강생이 15명 이상일 때 운영하며, 그 이하에서는 한 달 동안 계획대로 학습하고 일정 수준 이상의 문제풀이 성과를 낸 수강생 모두에게 2장을 시상합니다. — 환불대상이 아닙니다.</li></ol></details></div>';
     return h; }
   var painting=false;
-  function paint(){ if(window.CC_HOME_BOARD!=="rank") return; var c=document.getElementById("nxHofCol"); if(!c||painting) return; if(c.querySelector("#ccRankBox")&&c.__rk===JSON.stringify(window.CC_RANK_PUB||0)) return;
-    painting=true; try{ c.innerHTML=rankHTML(); c.__rk=JSON.stringify(window.CC_RANK_PUB||0); }catch(e){} painting=false; }
-  try{ new MutationObserver(function(){ if(window.CC_HOME_BOARD==="rank") setTimeout(paint,0); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  /* (2026-12-03) 랭킹을 고르면 「🏆 이달의 명예의 전당」 칸만 「📊 수강생 랭킹」으로 바꿈 — ⏱ 실시간 순위(공부시간)와 명예의 전당 방식은 그대로 */
+  function paint(){ var c=document.getElementById("nxHofCol"); if(!c||painting) return; painting=true;
+    try{ var rb=c.querySelector("#ccRankBox");
+      if(window.CC_HOME_BOARD!=="rank"){ if(rb&&rb.__hof){ rb.parentNode.replaceChild(rb.__hof,rb); } }
+      else { var key=JSON.stringify(window.CC_RANK_PUB||0);
+        if(rb){ if(rb.__k!==key){ var t=document.createElement("div"); t.innerHTML=rankHTML(); var nb=t.firstChild; nb.__hof=rb.__hof; nb.__k=key; rb.parentNode.replaceChild(nb,rb); } }
+        else { var hb=[].slice.call(c.querySelectorAll(":scope>.hof")).filter(function(x){ var h=x.querySelector("h3"); return h&&/이달의 명예의 전당/.test(h.textContent); })[0];
+          if(hb){ var t2=document.createElement("div"); t2.innerHTML=rankHTML(); var nb2=t2.firstChild; nb2.__hof=hb; nb2.__k=key; hb.parentNode.replaceChild(nb2,hb); } } } }catch(e){ console.warn("[랭킹 칸]",e); }
+    painting=false; }
+  try{ new MutationObserver(function(){ if(!painting) setTimeout(paint,0); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   try{ var o=window.nxHofLoad; if(o) window.nxHofLoad=async function(){ var r=await o.apply(this,arguments); try{ await ccHomeBoardLoad(); }catch(e){} return r; }; }catch(e){}
+  /* (2026-12-03) 홈은 showHome → 명예의 전당 내부 load를 바로 부르므로(nxHofLoad를 거치지 않음) 홈을 열 때마다 여기서도 설정을 읽음 — 불일치 수정 */
+  try{ var oh=window.showHome; if(oh) window.showHome=showHome=function(){ var r=oh.apply(this,arguments); try{ ccHomeBoardLoad(); }catch(e){} return r; }; }catch(e){}
+  try{ setInterval(function(){ try{ if(document.getElementById("nxHofCol")) ccHomeBoardLoad(); }catch(e){} },60000); }catch(e){}
   /* ── 관리자: 시험별 랭킹 계산 · 게시 ── */
+  /* 지난달(달력 기준) 학습 기록 수 = 문제풀이 · 머리쏙쏙 완료 기록 (cc_learnlog 「d」) */
+  function lastMonth(){ var d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  function lmAct(uid){ try{ var L=(typeof ccLearn!=="undefined"&&ccLearn[uid])||{}, D=L.d||{}, m=lastMonth(), n=0; Object.keys(D).forEach(function(k){ if(k.slice(0,7)===m) n+=+D[k]||0; }); return n; }catch(e){ return 0; } }
+  window.CC_RANK_RULE={min:15,miss:3,rate:70,act:20};   /* 인원미달 시상 기준: 밀린 강의 3강 이하 · 답안 일치정도 70% 이상 · 지난달 학습 기록 20건 이상 */
   window.ccRankCompute=function(){ var out={at:new Date().toISOString(),ex:{}}, keep=(typeof TRACK!=="undefined")?TRACK:"변시";
     var laws=(window.CC_ADMIN_LAWS2||(window.CC_LAWS&&CC_LAWS["변시"])||[]).slice();
     var avg=function(x){ var a=(x.rates||[]).filter(function(v){ return v!=null; }); return a.length?Math.round(a.reduce(function(s,b){ return s+b; },0)/a.length):null; };
@@ -15540,9 +15554,9 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
     var G={}; EXS.forEach(function(e){ G[e]=[]; });
     ["변시","5급공채"].forEach(function(t){ var R=[]; try{ TRACK=t; R=ccCockpitRows(true,laws)||[]; }catch(e){ console.warn("[랭킹]",e); } finally{ TRACK=keep; }
       R.forEach(function(x){ var p=((typeof ccProfiles!=="undefined"&&ccProfiles)||[]).filter(function(q){ return q.id===x.uid; })[0]||{}; if(/^test/i.test(p.login_id||"")) return; var ex=EXS.indexOf(p.track)>=0?p.track:t;
-        G[ex].push({uid:x.uid,nm:mask(p.name||p.login_id),sc:sc(x),pct:x.pct||0,rate:avg(x)}); }); });
+        G[ex].push({uid:x.uid,nm:mask(p.name||p.login_id),sc:sc(x),pct:x.pct||0,rate:avg(x),miss:x.miss||0,act:lmAct(x.uid)}); }); });
     EXS.forEach(function(e){ var L=G[e].sort(function(a,b){ return b.sc-a.sc; }), me={}, rk=0, prev=null;
-      L.forEach(function(x,i){ if(x.sc!==prev){ rk=i+1; prev=x.sc; } x.rk=rk; me[x.uid]=[rk,x.sc,x.pct,x.rate]; });
+      L.forEach(function(x,i){ if(x.sc!==prev){ rk=i+1; prev=x.sc; } x.rk=rk; me[x.uid]=[rk,x.sc,x.pct,x.rate,x.miss,x.act]; });
       var tn=L.length?Math.max(1,Math.ceil(L.length*0.15)):0;   /* 시험별 수강생의 상위 15% */
       out.ex[e]={n:L.length,tn:tn,top:L.slice(0,tn).map(function(x){ return {rk:x.rk,nm:x.nm,sc:x.sc}; }),me:me}; });
     return out; };
@@ -15552,14 +15566,26 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
   window.ccHomeBoardSet=async function(b){ try{ var r=await sb.from("cc_settings").upsert([{key:"home_board",value:b,updated_at:new Date().toISOString()}],{onConflict:"key"}); if(r.error) throw r.error;
       window.CC_HOME_BOARD=b; if(b==="rank"&&!window.__ccRankAt) await ccRankPublish(true); admDraw(); toast("수강생 홈 오른쪽 칸 = "+(b==="rank"?"📊 수강생 랭킹":"🏆 명예의 전당")); }
     catch(e){ alert("저장하지 못했습니다 — "+(e.message||e)); } };
+  function pname(uid){ try{ var p=((typeof ccProfiles!=="undefined"&&ccProfiles)||[]).filter(function(q){ return q.id===uid; })[0]; return p?(p.name||p.login_id)+" ("+p.login_id+")":uid; }catch(e){ return uid; } }
+  function prizeHTML(ex,X){ if(!X||!X.n) return ""; var R=window.CC_RANK_RULE, lm=lastMonth().replace("-","."), L=[];
+    if(X.n>=R.min){ Object.keys(X.me).forEach(function(u){ var m=X.me[u]; if(m[0]<=3) L.push({uid:u,rk:m[0],n:{1:3,2:2,3:1}[m[0]],why:m[0]+"위"}); }); L.sort(function(a,b){ return a.rk-b.rk; }); }
+    else Object.keys(X.me).forEach(function(u){ var m=X.me[u]; if((m[4]||0)<=R.miss&&(m[3]||0)>=R.rate&&(m[5]||0)>=R.act) L.push({uid:u,rk:m[0],n:2,why:"기준 충족"}); });
+    var h='<div style="flex-basis:100%;padding:10px 12px;border:1px solid var(--line,#d8d2c2);border-radius:10px;margin-top:4px"><div style="font-weight:800;margin-bottom:4px">🎫 '+E(ex)+' 수강생 랭킹 시상 — '+lm+'월분</div><div class="sub" style="margin-bottom:6px">'+
+      (X.n>=R.min?'수강생 '+X.n+'명 (15명 이상) → 1위 3장 · 2위 2장 · 3위 1장':'수강생 '+X.n+'명 (15명 미만) → 기준 충족자 모두 2장 · 기준: 밀린 강의 '+R.miss+'강 이하 · 답안 일치정도 '+R.rate+'% 이상 · 지난달 학습 기록 '+R.act+'건 이상')+' · 마지막 게시 랭킹 기준</div>';
+    h+=L.length?L.map(function(x){ return '<div style="display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line,#e4e1d8)"><b style="min-width:58px">'+E(x.why)+'</b><span style="flex:1">'+E(pname(x.uid))+'</span><button type="button" class="mini" onclick="ccRankGrant(\''+x.uid+'\','+x.n+',\''+E(ex)+'\',\''+E(x.why)+'\')">지급 '+x.n+'장</button></div>'; }).join(""):'<div class="sub">'+(X.n>=R.min?'':'기준을 채운 수강생이 없습니다')+'</div>';
+    return h+'</div>'; }
+  window.ccRankGrant=async function(uid,n,ex,why){ var lm=lastMonth().replace("-","."), memo="수강생 랭킹 "+lm+"월 "+ex+" "+why;
+    try{ var c=await sb.from("cc_ticket_log").select("id").eq("user_id",uid).like("reason","수강생 랭킹 "+lm+"월%").limit(1); if(c&&c.data&&c.data.length){ alert("이미 "+lm+"월분 수강생 랭킹 응시권을 지급했습니다"); return; } }catch(e){}
+    if(!confirm(pname(uid)+"님께 실전답안첨삭(축문채점) 응시권 "+n+"장을 지급할까요?\n("+memo+")")) return;
+    try{ var r=await sb.rpc("cc_grant_tickets",{p_user:uid,p_n:n,p_memo:memo}); if(r.error) throw r.error; toast("응시권 "+n+"장을 지급했습니다"); }catch(e){ alert("지급하지 못했습니다 — "+(e.message||e)); } };
   function admDraw(){ var p=document.getElementById("ccHomeBoardPanel"); if(!p) return; var b=window.CC_HOME_BOARD, P=window.CC_RANK_PUB, op=!!window.__hbOpen, ex=window.__hbEx||"변시";
     var btn=function(k,t,on){ return '<button type="button" class="mini" style="'+(on?'background:var(--gold);color:#1a1f2e;border-color:var(--gold);font-weight:800':'')+'" onclick="ccHbPick(\''+k+'\')">'+t+'</button>'; };
     var h=btn("hof","🏆 명예의 전당 (공부시간 · 전체 통합)",b==="hof")+' '+btn("rank","📊 수강생 랭킹 (종합지수 · 시험별) "+(op?"▾":"▸"),b==="rank");
     if(op){ h+='<div style="display:flex;gap:12px;margin-top:10px;align-items:flex-start;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px;min-width:130px">'+
         EXS.map(function(e){ var n=P&&P.ex&&P.ex[e]?P.ex[e].n:0; return '<button type="button" class="mini" style="text-align:left;'+(e===ex?'background:#0D1F3C;color:#fff;border-color:#0D1F3C;font-weight:800':'')+'" onclick="ccHbEx(\''+e+'\')">'+e+' <small style="opacity:.75">'+n+'명</small></button>'; }).join("")+'</div>';
       var X=P&&P.ex&&P.ex[ex];
-      h+='<div style="flex:1;min-width:240px;padding:10px 12px;border:1px solid var(--line,#d8d2c2);border-radius:10px"><div style="font-weight:800;margin-bottom:6px">📊 '+(P&&P.at?(function(){ var d=new Date(P.at); return String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")+"."; })():"")+' 기준 수강생 랭킹 · '+E(ex)+' <small style="font-weight:500;opacity:.7">수강생에게 보이는 그대로</small></div>'+
-        ((X&&X.top&&X.top.length)?X.top.map(function(x){ return '<div style="display:flex;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line,#e4e1d8)"><b style="width:22px">'+x.rk+'</b><span>'+E(x.nm)+'</span></div>'; }).join("")+'<div class="sub" style="margin-top:6px">'+X.n+'명 중 상위 15% '+X.top.length+'명 공개 · 각 수강생은 맨 아래에 「나: ○위」를 봅니다</div>':'<div class="sub">'+(P?'이 시험은 아직 랭킹에 오른 수강생이 없습니다':'아직 게시한 랭킹이 없습니다 — 「📤 지금 랭킹 게시」를 누르세요')+'</div>')+'</div></div>'; }
+      h+='<div style="flex:1;min-width:240px;padding:10px 12px;border:1px solid var(--line,#d8d2c2);border-radius:10px"><div style="font-weight:800;margin-bottom:6px">📊 '+(P&&P.at?(function(){ var d=new Date(P.at); return String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")+"."; })():"")+' 기준 수강생 종합지수 랭킹 · '+E(ex)+' <small style="font-weight:500;opacity:.7">수강생에게 보이는 그대로</small></div>'+
+        ((X&&X.top&&X.top.length)?X.top.map(function(x){ return '<div style="display:flex;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line,#e4e1d8)"><b style="width:22px">'+x.rk+'</b><span>'+E(x.nm)+'</span></div>'; }).join("")+'<div class="sub" style="margin-top:6px">'+X.n+'명 중 상위 15% '+X.top.length+'명 공개 · 각 수강생은 맨 아래에 「나: ○위」를 봅니다</div>':'<div class="sub">'+(P?'이 시험은 아직 랭킹에 오른 수강생이 없습니다':'아직 게시한 랭킹이 없습니다 — 「📤 지금 랭킹 게시」를 누르세요')+'</div>')+'</div></div>'+prizeHTML(ex,X)+''; }
     h+='<div class="sub" style="margin-top:8px">랭킹 마지막 게시: <b>'+(P&&P.at?(function(){ var d=new Date(P.at), z=function(n){ return String(n).padStart(2,"0"); }; return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes()); })():"아직 없음")+'</b> <button type="button" class="mini" onclick="ccRankPublish()">📤 지금 랭킹 게시</button></div>';
     p.querySelector(".hbb").innerHTML=h; }
   window.ccHbPick=async function(k){ if(k==="rank"){ if(window.CC_HOME_BOARD!=="rank"){ window.__hbOpen=true; await ccHomeBoardSet("rank"); } else { window.__hbOpen=!window.__hbOpen; admDraw(); } } else { window.__hbOpen=false; if(window.CC_HOME_BOARD!=="hof") await ccHomeBoardSet("hof"); else admDraw(); } };
