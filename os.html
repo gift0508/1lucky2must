@@ -14975,12 +14975,13 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     var h=panel.querySelector(":scope>h3"), ttl=(h?h.textContent:"관제실").replace(/^[▸\s]+/,"").trim();
     var WH=(doc===document)?"관리자 대시보드":"운영 관제실";
     var name="ccpw_"+ttl.replace(/[^가-힣A-Za-z0-9]/g,"").slice(0,30);
-    var w=window.open("",name,"width=1180,height=860,resizable=yes,scrollbars=yes");
+    var touch=false; try{ touch=matchMedia("(pointer:coarse)").matches||/Android|iPad|iPhone|Mobile|SamsungBrowser/i.test(navigator.userAgent); }catch(e){}
+    var w=touch?window.open("",name):window.open("",name,"width=1180,height=860,resizable=yes,scrollbars=yes");   /* (2026-12-03) 태블릿 · 휴대폰 = 크기를 정하지 않고 새 탭(화면 가득) */
     if(!w){ try{ toast("새 창을 열 수 없습니다 — 팝업 차단을 풀어 주세요"); }catch(e){} return; }
     var heads=[].slice.call(doc.querySelectorAll("style,link[rel=stylesheet]")).map(function(x){ return x.outerHTML; }).join("");
     var root=doc.documentElement;
     w.document.open();
-    w.document.write('<!DOCTYPE html><html lang="ko"'+(root.getAttribute("data-theme")?' data-theme="'+root.getAttribute("data-theme")+'"':'')+'><head><meta charset="utf-8"><title>'+ttl.replace(/[<>&]/g,"")+' — '+WH+'</title>'+heads+
+    w.document.write('<!DOCTYPE html><html lang="ko"'+(root.getAttribute("data-theme")?' data-theme="'+root.getAttribute("data-theme")+'"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ttl.replace(/[<>&]/g,"")+' — '+WH+'</title>'+heads+
       '<style>body{margin:0;padding:18px 22px;overflow:auto!important}#ccpwBody>.panel{margin:0!important;display:block!important}#ccpwBody>.panel>h3{cursor:default!important}#ccpwBody>.panel>h3::before{content:none!important}#ccpwBody>.panel>*{display:revert}.ccpwbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a8f99;margin:0 0 10px}</style></head>'+
       '<body class="'+(doc.body.className||"")+'"><div class="ccpwbar"><span>🖥 '+WH+' · 새 창</span><span>원래 화면과 실시간으로 이어져 있습니다</span></div><div class="wrap" id="ccpwBody"></div></body></html>');
     w.document.close();
