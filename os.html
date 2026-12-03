@@ -14986,8 +14986,11 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
       '<body class="'+(doc.body.className||"")+'"><div class="ccpwbar"><span>🖥 '+WH+' · 새 창</span><span>원래 화면과 실시간으로 이어져 있습니다</span></div><div class="wrap" id="ccpwBody"></div></body></html>');
     w.document.close();
     var tgt=w.document.getElementById("ccpwBody");
-    function copy(){ try{ if(w.closed) return stop(); var a=w.document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a!==w.document.body){ pend=true; return; }
-      var y=w.scrollY; tgt.innerHTML='<div class="'+panel.className+' ccop">'+panel.innerHTML+'</div>'; w.scrollTo(0,y); pend=false; }catch(e){} }
+    function copy(){ try{ if(w.closed) return stop(); var a=w.document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|button|submit|file)$/i.test(a.type||"")){ pend=true; return; }   /* 글자 입력 중에만 다시 그리기를 미룸 (체크박스 · 선택은 바로) */
+      var y=w.scrollY; tgt.innerHTML='<div class="'+panel.className+' ccop">'+panel.innerHTML+'</div>';
+      /* 체크 · 입력 · 선택 상태는 HTML에 남지 않으므로 원래 칸에서 그대로 옮김 */
+      try{ var SA=panel.querySelectorAll("input,select,textarea"), TA=tgt.firstChild.querySelectorAll("input,select,textarea"); for(var i=0;i<SA.length&&i<TA.length;i++){ if(SA[i].type==="checkbox"||SA[i].type==="radio") TA[i].checked=SA[i].checked; else if(SA[i].type!=="file") TA[i].value=SA[i].value; } }catch(e){}
+      w.scrollTo(0,y); pend=false; }catch(e){} }
     var pend=false, tm=null, mo=new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(copy,120); });
     function stop(){ try{ mo.disconnect(); }catch(e){} }
     mo.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true});
@@ -14995,6 +14998,8 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     /* 새 창의 요소 ↔ 원래 칸의 요소 (같은 순서) */
     function twin(el){ var A=[].slice.call(tgt.firstChild.querySelectorAll("*")), i=A.indexOf(el); if(i<0) return null; return panel.querySelectorAll("*")[i]||null; }
     w.document.addEventListener("click",function(e){ var t=e.target; if(!t||!tgt.firstChild||!tgt.firstChild.contains(t)) return;
+      if(t.closest("input,select,textarea")) return;   /* 체크박스 · 입력칸은 새 창에서 그대로 바뀌고 change로 원래 칸에 전달 */
+      var lb=t.closest("label"); if(lb&&lb.querySelector("input,select,textarea")) return;
       var c=t.closest("[onclick],button,a[href^='#'],a[href^='javascript'],summary,[data-i],[data-d],[data-ex],label"); if(!c) return;
       if(c.tagName==="A"&&c.getAttribute("href")&&!/^(#|javascript)/.test(c.getAttribute("href"))) return;
       var s=twin(c); if(!s) return; e.preventDefault(); e.stopPropagation(); try{ s.click(); }catch(x){} setTimeout(copy,60); },true);
