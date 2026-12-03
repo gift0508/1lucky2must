@@ -14224,7 +14224,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
     var st="—"; if(v){ if(v.rm==="own"&&v.rs&&v.rs[t]){ var a={}; Object.keys(v.rs[t]).forEach(function(k){ a[v.rs[t][k]]=1; }); var ks=Object.keys(a); st=ks.length===1?(SN[ks[0]]||"직접 정함"):"단계별로 직접 정함"; } else st="추천대로(단계별)"; }
     var wd=v?(v.wd0!=null?v.wd0:v.wd):null, we=v?(v.we0!=null?v.we0:v.we):null, sh=v&&v.sh?Math.round(v.sh*100):100;
     var row=function(k,val){ return '<div style="display:flex;gap:8px;padding:3px 0"><span style="flex:0 0 74px;color:#6b7280;font-size:12.5px">'+k+'</span><b style="color:#0D1F3C;font-size:13px">'+val+'</b></div>'; };
-    return '<div style="font-weight:900;color:#0D1F3C;font-size:15px;margin-bottom:6px">👤 '+E(u.nick||u.name||u.login_id||"수강생")+' <small style="font-weight:700;color:#a8862a">'+E(TN[tr]||tr||"")+'</small></div>'+
+    return '<div style="font-weight:900;color:#0D1F3C;font-size:15px;margin-bottom:6px">👤 '+E(u.nick||u.name||u.login_id||"수강생")+' <small style="font-weight:700;color:#a8862a">'+E(TN[tr]||tr||"")+'</small> <button type="button" onclick="event.stopPropagation();ccNickOpen()" style="margin-left:6px;vertical-align:1px;font:inherit;font-size:11.5px;font-weight:700;padding:2px 9px;border:1px solid #a8862a;border-radius:999px;background:transparent;color:#a8862a;cursor:pointer">👤 닉네임</button></div>'+
       row("수험 형태",E(m.mode||"—"))+
       row("목표점수",v&&v.goal?'사례형 '+E(v.goal)+'점'+(v.goalSel?' · 선택형 '+E(v.goalSel)+'점':''):'—')+
       row("학습스타일",E(st))+
@@ -15789,7 +15789,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
   /* 로그인 뒤 닉네임이 없으면 한 번 정하게 함 (관리자 미리보기 제외) */
   try{ var _en=ccEnter; ccEnter=async function(pf){ var r=await _en.apply(this,arguments); try{ if(pf&&!pf.nickname&&!window.adminAuthed&&!window.ccPreview) setTimeout(function(){ window.ccNickOpen(true); },1200); }catch(e){} return r; }; window.ccEnter=ccEnter; }catch(e){ console.warn("nick hook",e); }
   /* 홈의 로그아웃 옆에도 */
-  setInterval(function(){ try{ var o=document.getElementById("hmOut"); if(!o||document.getElementById("hmNick")) return; var b=document.createElement("button"); b.id="hmNick"; b.type="button"; b.textContent="👤 닉네임"; b.onclick=function(){ window.ccNickOpen(); }; o.parentNode.insertBefore(b,o); }catch(e){} },900);
+  /* (2026-12-03) 홈의 [👤 닉네임]은 👤 학습 정보 칸 「변호사시험」 옆으로 옮김 */
   /* 관리자: 수강생 닉네임 바꾸기 · 지우기 (횟수 제한 없음) */
   window.ccAdmNick=async function(uid){ /* 규칙(한글·영문·숫자 2~10자)은 관리자도 같음 */
     var s=sbx(); if(!s) return; var p=(typeof ccProfiles!=="undefined"?ccProfiles:[]).find(function(x){ return x.id===uid; })||{};
