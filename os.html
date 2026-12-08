@@ -3245,6 +3245,9 @@ window.ccMissionRefresh=function(){ try{ openEngine('mission',true); }catch(e){}
    값: {"답안작성원리강의":true} = 그 단계 전부 · {"답안작성원리강의":2} = 모든 분야 2강까지 · {"답안작성강의":{"행정소송의 개관과 한계":3}} = 그 분야 3강까지 · 없으면 닫힘 */
 window.CC_STAGE_OPEN=window.CC_STAGE_OPEN||{};
 /* (2026-12-01) 시험영역별 공개: {"답안작성원리강의@5급공채":{…}} 가 있으면 그 강좌(변시 · 5급공채 — 노무사 · 감평은 5급공채와 같은 강의)는 그것을 먼저 따름 */
+/* (2026-12-08) 단계별 오픈 예정 시기 — 「🔒 준비중」 칸과 안내에 보임 */
+window.CC_OPEN_AT={"답안작성원리강의":{"변시":"5월 오픈 예정","*":"12월 말 오픈 예정"},"답안작성강의":{"변시":"6월 오픈 예정","*":"1월 말 오픈 예정"},"최신판례특강":{"*":"4월 중순 오픈 예정"}};
+window.ccOpenAt=function(stage,t){ try{ var m=(window.CC_OPEN_AT||{})[stage]; if(!m) return ""; t=t||((typeof TRACK!=="undefined"&&TRACK)||"변시"); return m[t]||m["*"]||""; }catch(e){ return ""; } };
 window.ccStageOpen=function(stage,subj,lec,t){ if(stage==="기본이론강의") return true; var SO=window.CC_STAGE_OPEN||{}, v=(t&&SO[stage+"@"+t]!=null)?SO[stage+"@"+t]:SO[stage]; if(v===true) return true;
   if(typeof v==="number") return (+lec||0)<=v; if(v&&typeof v==="object"){ var n=v[subj]; return n===true||(typeof n==="number"&&(+lec||0)<=n); } return false; };
 window.ccPlanStart=async function(){
@@ -8521,7 +8524,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const steps=function(o,day){
     const st=o.stage, two=ccCase(o.t);
     /* (2026-11-28) 단계 공개: 기본이론강의만 열고, 나머지 단계는 선생님이 열 때까지 「🔒 준비중」 */
-    if(two&&st!=="기본이론강의"&&!window.adminAuthed&&window.ccStageOpen&&!ccStageOpen(st,o.qsubj||o.l,o.lecNo,o.t)) return [["🔒","준비중 — 곧 열립니다","lock"]];   /* (2026-11-30) 관리자는 잠긴 단계도 모두 봄 */
+    if(two&&st!=="기본이론강의"&&!window.adminAuthed&&window.ccStageOpen&&!ccStageOpen(st,o.qsubj||o.l,o.lecNo,o.t)) return [["🔒","준비중 — "+((window.ccOpenAt&&ccOpenAt(st,o.t))||"곧 열립니다"),"lock"]];   /* (2026-11-30) 관리자는 잠긴 단계도 모두 봄 */
     if(!two&&o.light){
       const th=o.light==="theme", nm=th?"암기노트":"강의노트";
       if(day>0&&noteHas(o.key)) return [["🧠","떠올리기 복습 (내 노트)","noter"]];
@@ -8557,7 +8560,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   };
   const run=function(o,day,act){
     const q=o.qsubj, s=o.stage, n=o.lecNo;
-    if(act==="lock"){ try{ toast("🔒 이 강의는 준비중입니다 — 열리면 바로 들을 수 있습니다"); }catch(e){} return; }
+    if(act==="lock"){ try{ var oa=window.ccOpenAt?ccOpenAt(s,o.t):""; toast("🔒 이 강의는 준비중입니다 — "+(oa?oa+" · ":"")+"열리면 바로 들을 수 있습니다"); }catch(e){} return; }
     if(act==="sum") return ccOpenSum(q,s,n,o.t,day);
     if(act==="memor") return ccOpenSum(q,s,n,o.t,day,"memo");
     if(act==="sumt") return ccOpenSum(q,s,n,o.t,day,"sum");   /* (2026-11-27) 답안작성원리강의 강의요약 = 머리쏙쏙의 「답안 틀」 탭 */   /* (2026-11-26) 필수문장 덮고 떠올리기 = 머리쏙쏙 필수암기문구 탭(모두 덮인 채로) */
@@ -8688,7 +8691,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const tracks=ccTracks(), PJ={}; let any=false;
     tracks.forEach(function(t){ try{ ccPlanSync(t); }catch(e){} PJ[t]=project(t); if(PJ[t]) any=true; });
     let rn=0; try{ tracks.forEach(function(t){ nxReq(t).forEach(function(si){ rn=Math.max(rn,ccRvNFor(t,si)||0); }); }); }catch(e){ rn=3; } if(!rn) rn=1;
-    let h='<div class="top"><h2>✅ 오늘할당된학습하기 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">학습순서 '+(window.__nxOrd?'▲':'▼')+'</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">학습설명 '+(window.__nxHow?'▲':'▼')+'</button></h2></div>';
+    let h='<div class="top"><h2>✅ 오늘할당된학습하기 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">학습순서 '+(window.__nxOrd?'▲':'▼')+'</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">학습설명 '+(window.__nxHow?'▲':'▼')+'</button><button type="button" class="ordb'+(window.__nxNew?' on':'')+'" onclick="nxNewToggle()">오늘업로드강의목록 '+(window.__nxNew?'▲':'▼')+'</button></h2></div>';
     /* 학습순서 (2026-11-20) — 제목 옆 [학습순서] 버튼을 누르면 아래로 펼침 */
     if(window.__nxOrd){ const t0=TRACK;
       const row=function(t){ const L=(CC_LAWS[t]||[]).filter(function(l){ return (CC_OPT[t]||[]).indexOf(l)<0; }), S=nxReq(t).map(function(si){ return CC_STAGES[t][si]; });
@@ -8771,6 +8774,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     }catch(e){ console.warn(e); cols[0]=cols[0].replace('@@LECCHIP@@','').replace('@@WKAV@@','').replace('@@LECH@@',''); }
     cols[0]=cols[0].replace('@@WKAV@@','').replace('@@LECH@@','');
     h+=HOW;
+    try{ if(window.__nxNew&&window.nxNewPanel) h+=nxNewPanel(); }catch(e){}
     const RVHOW='<div class="rvr"><span class="rvl">복습대상</span><div><div>1. 플래시카드 → 필수암기문장 → OX풀이 → 5지택일</div><div>2. 복습실행 후 다음복습필요나 다음복습불필요버튼을 눌러서 복습여부를 선택</div></div></div>'+
       '<div class="rvr"><span class="rvl">복습생략이용</span><div><div>1. 강의가 밀려서 이번주 강의수강수를 늘려야 하는 경우 또는 실제적으로 복습이 불필요한 경우</div><div>2. 복습생략버튼 누른 후 다음복습필요나 다음복습불필요버튼을 눌러서 복습여부를 선택</div></div></div>';
     { let done=false; for(let q=cols.length-1;q>=1;q--){ if(!done&&cols[q].indexOf('@@RVHOW@@')>=0){ cols[q]=cols[q].replace('@@RVHOW@@',RVHOW); done=true; } else cols[q]=cols[q].split('@@RVHOW@@').join(''); } }   /* 복습방법 = 맨 앞 복습 칸의 [복습정보] 안 (2026-11-23) */
@@ -15474,7 +15478,7 @@ window.ccAllStOpen=function(id){
 </script>
 <script>/* (2026-12-04) 간편 실력점검 「재학습」 단추 → 그 분야 · 그 강의 목차의 학습 화면 (기본이론은 강 대응표가 없어 그 분야의 첫 강) */
 window.ccRelearn=function(subj,si,lec){ try{ var t=(typeof TRACK!=="undefined"&&TRACK)||"변시", st=(CC_STAGES[t]||[])[si];
-  if(si>0&&!ccStageOpen(st,subj,lec,t)){ toast("「"+(st||"")+"」은 준비중입니다"); return; }
+  if(si>0&&!ccStageOpen(st,subj,lec,t)){ var oa=window.ccOpenAt?ccOpenAt(st,t):""; toast("「"+(st||"")+"」은 준비중입니다"+(oa?" — "+oa:"")); return; }
   try{ closeEngine(); }catch(e){}
   setTimeout(function(){ try{ nxDeepLec(t,subj,si,si===0?0:Math.max(0,lec-1)); }catch(e){ toast("나의 학습에서 골라 주세요"); } },150);
 }catch(e){} };
@@ -16157,6 +16161,43 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
           if(n>=60){ try{ toast("⏱ 강의 시간 "+Math.round(n/60)+"분이 오늘 공부시간에 더해졌습니다"); }catch(e){} } },function(){}); });
     }catch(e){} }
     return r; };
+})();
+</script>
+<script>
+/* ═══ 📢 오늘업로드강의목록 (2026-12-08) — 오늘할당된학습하기 「학습설명 ▼」 옆
+   · 📌 고정글: 강의 업로드 일정 (그 수강생 시험) · 아래: 최근 7일 유튜브가 처음 연결된 강의 (날짜별 · 오늘 NEW)
+   · 서버 cc_gyoan.yt_at = 유튜브 주소가 처음 들어온 때 (lecture_upload_log.sql) · 준비중 단계의 강의는 보이지 않음 ═══ */
+(function(){
+  const E=function(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  let D=null, busy=false, err=false;
+  const trk=function(){ return (typeof TRACK!=="undefined"&&TRACK)||"변시"; };
+  const load=async function(){ if(busy||typeof sb==="undefined"||!sb) return; busy=true;
+    try{ const since=new Date(Date.now()-7*864e5).toISOString();
+      const r=await sb.from("cc_gyoan").select("id,origin_id,subject,stage,lec,title,yt_at").eq("track",(window.ccDataTrack?ccDataTrack(trk()):trk())).not("yt","is",null).gte("yt_at",since).order("yt_at",{ascending:false}).limit(200);
+      if(r.error) throw r.error; D=r.data||[]; err=false; }catch(e){ D=[]; err=true; console.warn("[오늘업로드강의목록]",e); }
+    busy=false; try{ nxRender(); }catch(e){} };
+  window.nxNewToggle=function(){ window.__nxNew=!window.__nxNew; if(window.__nxNew){ D=null; load(); } try{ nxRender(); }catch(e){} };
+  const iso=function(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const nm=function(x){ let n=""; try{ if(x.stage==="기본이론강의"){ const g=(window.CC_GNO||{})[x.subject+"|"+x.lec]; if(g) n=g; } }catch(e){}
+    if(!n){ try{ n=window.ccLecTxt?ccLecTxt(x.subject,x.stage,x.lec):(x.lec+"강"); }catch(e){ n=x.lec+"강"; } }
+    return x.stage+" · "+n+(x.title?" — "+String(x.title).replace(/^\s*제\s*\d+[^\s]*\s*/,""):""); };
+  window.nxNewOpen=function(i){ const x=(window.__nxNewL||[])[i]; if(!x) return; try{ nmGyoOpen({t:trk(),l:x.subject,qsubj:x.subject,subj:x.subject,lecNo:x.lec},{stage:x.stage,tpl:"촬영교안",ytOnly:true}); }catch(e){ console.warn(e); } };
+  window.nxNewPanel=function(){
+    const t=trk(), OA=window.ccOpenAt||function(){ return ""; };
+    let h='<div class="ordr nxnew"><div class="oi ocard"><div class="oth"><span class="otg">📌 고정</span>강의 업로드 일정</div>'+
+      ["답안작성원리강의","답안작성강의","최신판례특강"].map(function(st){ const open=window.ccStageOpen&&ccStageOpen(st,null,null,t)===true; return '<div class="orw"><span class="olb s">'+E(st)+'</span><div class="ofl"><span class="opl s">'+(open?'✅ 열림':E(OA(st,t)||"준비중"))+'</span></div></div>'; }).join("")+'</div>';
+    if(D==null){ h+='<div class="oi ocard"><div class="mu" style="font-size:13px">불러오는 중…</div></div></div>'; return h; }
+    const seen={}, L=D.filter(function(x){ const k=x.origin_id||x.id; if(seen[k]) return false; seen[k]=1;
+      try{ if(x.stage!=="기본이론강의"&&window.ccStageOpen&&!window.adminAuthed&&!ccStageOpen(x.stage,x.subject,x.lec,t)) return false; }catch(e){} return true; });
+    window.__nxNewL=L;
+    const td=iso(new Date()), G={}, order=[];
+    L.forEach(function(x,i){ const d=iso(new Date(x.yt_at)); if(!G[d]){ G[d]=[]; order.push(d); } G[d].push(i); });
+    h+='<div class="oi ocard"><div class="oth"><span class="otg">최근 7일</span>새로 올라온 강의</div>';
+    if(!L.length) h+='<div class="mu" style="font-size:13px;padding:4px 2px">'+(err?'목록을 불러오지 못했습니다':'최근 7일 동안 새로 올라온 강의가 없습니다')+'</div>';
+    order.forEach(function(d){ const dd=new Date(d+"T00:00:00");
+      h+='<div style="margin:8px 0 4px;font-size:12.5px;font-weight:800;color:#0D1F3C">'+(dd.getMonth()+1)+'월 '+dd.getDate()+'일'+(d===td?' <span style="background:#e0685a;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:4px">NEW · 오늘</span>':'')+'</div>'+
+        G[d].map(function(i){ const x=L[i]; return '<button type="button" onclick="nxNewOpen('+i+')" style="display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;font-weight:700;color:#1d2433;background:#fff;border:1px solid #e6e0cf;border-radius:10px;padding:9px 12px;margin:0 0 6px;cursor:pointer">🎬 '+E(nm(x))+'</button>'; }).join(""); });
+    h+='</div></div>'; return h; };
 })();
 </script>
 </body>
