@@ -13406,7 +13406,7 @@ var qrcode = function() {
   function tabs(){ return '<h3>💬 수강체험기</h3><div class="sttab"><button class="'+(TAB==="bio"?"on":"")+'" onclick="ccStoryTab(\'bio\')">👨‍🏫 선생님 약력</button><button class="'+(TAB==="story"?"on":"")+'" onclick="ccStoryTab(\'story\')">💬 수강기</button></div>'; }
   window.ccStoryTab=function(t){ TAB=t; if(t==="story"&&!L.length) load(); else draw(); };
   function sb(){ return window.ccSb||null; }
-  function adm(){ try{ return !!(window.ccIsAdminUser&&ccIsAdminUser()); }catch(e){ return false; } }
+  function adm(){ try{ var f=window.ccIsAdminUser; return (f===true)||(typeof f==="function"&&!!f())||!!window.adminAuthed; }catch(e){ return !!window.adminAuthed; } }   /* (2026-12-08) ccIsAdminUser는 true/false 값 — 함수로 부르면 늘 false였음 */
   function tst(m){ try{ toast(m); }catch(e){} }
   function modal(){ var m=document.getElementById("stModal"); if(m) return m;
     m=document.createElement("div"); m.id="stModal"; m.innerHTML='<div class="stbox"><button class="stx" onclick="ccCloseStory()" aria-label="닫기">×</button><div id="stBody"></div></div>';
@@ -13483,7 +13483,7 @@ var qrcode = function() {
   var E=function(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   var BUCKET="dt-files", CUR=null, PICK=null;
   function sb(){ return window.ccSb||null; }
-  function adm(){ try{ return !!(window.ccIsAdminUser&&ccIsAdminUser()); }catch(e){ return false; } }
+  function adm(){ try{ var f=window.ccIsAdminUser; return (f===true)||(typeof f==="function"&&!!f())||!!window.adminAuthed; }catch(e){ return !!window.adminAuthed; } }   /* (2026-12-08) ccIsAdminUser는 true/false 값 — 함수로 부르면 늘 false였음 */
   function tst(m){ try{ toast(m); }catch(e){} }
   function url(p){ return CC.url+"/storage/v1/object/public/"+BUCKET+"/"+String(p).split("/").map(encodeURIComponent).join("/"); }
   function rnd(){ var a=new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); }
