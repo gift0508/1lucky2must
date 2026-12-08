@@ -13412,7 +13412,7 @@ var qrcode = function() {
     m=document.createElement("div"); m.id="stModal"; m.innerHTML='<div class="stbox"><button class="stx" onclick="ccCloseStory()" aria-label="닫기">×</button><div id="stBody"></div></div>';
     m.addEventListener("click",function(e){ if(e.target===m) ccCloseStory(); }); document.body.appendChild(m); return m; }
   window.ccCloseStory=function(){ var m=document.getElementById("stModal"); if(m) m.classList.remove("open"); };
-  window.ccOpenStory=async function(){ var m=modal(); m.classList.add("open"); TAB="bio"; draw(); load(); };
+  window.ccOpenStory=async function(){ var m=modal(); m.classList.add("open"); TAB="bio"; WOPEN=false; draw(); load(); };
   async function load(){
     var s=sb(), b=document.getElementById("stBody"); if(!b) return;
     try{ if(!s) throw new Error("서버에 연결하지 못했습니다");
@@ -13426,7 +13426,11 @@ var qrcode = function() {
     if(TAB==="bio"){ b.innerHTML=tabs()+'<div class="stbio"><img src="'+BIO+'" alt="1행2필 행정법구조연구소 조홍주 선생 — 20년의 수험지도 성과"></div>'; return; }
     var def=""; try{ var t=(typeof user!=="undefined"&&user&&user.track)||""; def=({"변시":"변호사시험","5급공채":"5급공채","노무사":"공인노무사","감정평가사":"감정평가사"})[t]||""; }catch(e){}
     var h=tabs()+'<div class="sub">합격기 · 수강기를 남기는 곳입니다. 이름은 직접 적은 대로만 나옵니다 (익명 가능).</div>';
-    if(ME) h+='<div class="stf"><select id="stExam" aria-label="시험의 종류">'+EXAMS.map(function(x){ return '<option'+(x===def?' selected':'')+'>'+x+'</option>'; }).join("")+'</select>'+
+    /* (2026-12-08) 수강체험기 목록을 위로 · 쓰기는 맨 아래 [✍️ 수강체험기 쓰기]를 누르면 열림 */
+    var KEEP={}; ["stExam","stName","stTitle","stText"].forEach(function(id){ var el=document.getElementById(id); if(el) KEEP[id]=el.value; });
+    var W='';
+    if(ME) W+='<div style="text-align:center;margin:14px 0 6px"><button class="stgo" onclick="ccStoryWrite()">'+(WOPEN?'✕ 쓰기 닫기':'✍️ 수강체험기 쓰기')+'</button></div>';
+    if(ME&&WOPEN) W+='<div class="stf" id="stForm"><select id="stExam" aria-label="시험의 종류">'+EXAMS.map(function(x){ return '<option'+(x===def?' selected':'')+'>'+x+'</option>'; }).join("")+'</select>'+
       '<input id="stName" maxlength="60" placeholder="이름 — 익명으로 적어도 됩니다 (예: 기○○ (변시합격, 현직변호사 3년차))"><input id="stTitle" maxlength="100" placeholder="제목"><textarea id="stText" maxlength="8000" placeholder="내용 — 어떻게 공부했고 무엇이 도움이 되었는지 적어 주세요"></textarea>'+
       '<div><button class="stgo" onclick="ccStorySend()">올리기</button> <span class="sub" style="margin-left:6px">'+(A?'전달받은 글을 대신 올립니다 · 바로 게시됩니다':'선생님 확인 후 게시됩니다')+'</span></div></div>';
     if(!L.length) h+='<div class="sub">아직 올라온 글이 없습니다.</div>';
@@ -13434,14 +13438,17 @@ var qrcode = function() {
       h+='<div class="sti'+(x.approved?'':' wait')+'"><div class="sh"><span class="ex">'+E(x.exam)+'</span><b>'+E(x.title)+'</b><span class="nm">'+E(x.name||"익명")+'</span>'+(x.approved?'':'<span class="wt">확인 대기'+(mine&&!A?' · 내 글':'')+'</span>')+
         '<span class="dt">'+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'</span></div><div class="bd">'+E(x.body)+'</div>'+
         ((A||mine)?'<div style="margin-top:8px;text-align:right">'+(A?'<button class="stmini" onclick="ccStoryPub('+x.id+','+(!x.approved)+')">'+(x.approved?'게시 내리기':'게시하기')+'</button>':'')+'<button class="stmini" onclick="ccStoryDel('+x.id+')">지우기</button></div>':'')+'</div>'; });
-    b.innerHTML=h;
+    b.innerHTML=h+W;
+    Object.keys(KEEP).forEach(function(id){ var el=document.getElementById(id); if(el&&KEEP[id]!=null) el.value=KEEP[id]; });
   }
+  var WOPEN=false;
+  window.ccStoryWrite=function(){ WOPEN=!WOPEN; draw(); if(WOPEN){ var f=document.getElementById("stForm"); if(f){ try{ f.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} var n=document.getElementById("stName"); if(n) setTimeout(function(){ try{ n.focus({preventScroll:true}); }catch(e){} },300); } } };
   window.ccStorySend=async function(){
     var ex=(document.getElementById("stExam")||{}).value||"", ti=((document.getElementById("stTitle")||{}).value||"").trim(), bo=((document.getElementById("stText")||{}).value||"").trim();
     var nm=((document.getElementById("stName")||{}).value||"").trim()||"익명", A=adm();
     if(!ti){ tst("제목을 적어 주세요"); return; } if(bo.length<10){ tst("내용을 조금 더 적어 주세요"); return; }
     var r=await sb().from("cc_stories").insert(A?{name:nm,exam:ex,title:ti,body:bo,approved:true,approved_at:new Date().toISOString()}:{name:nm,exam:ex,title:ti,body:bo}); if(r.error){ alert("올리지 못했습니다 — "+r.error.message); return; }
-    tst(A?"올리고 게시했습니다":"올렸습니다 — 선생님 확인 후 게시됩니다"); load();
+    tst(A?"올리고 게시했습니다":"올렸습니다 — 선생님 확인 후 게시됩니다"); WOPEN=false; ["stTitle","stText"].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; }); draw(); load();
   };
   window.ccStoryPub=async function(id,on){ var r=await sb().from("cc_stories").update({approved:!!on,approved_at:on?new Date().toISOString():null}).eq("id",id); if(r.error){ alert(r.error.message); return; } tst(on?"게시했습니다":"게시를 내렸습니다"); load(); };
   window.ccStoryDel=async function(id){ if(!confirm("이 글을 지웁니다. 되돌릴 수 없습니다. 지울까요?")) return; var r=await sb().from("cc_stories").delete().eq("id",id); if(r.error){ alert(r.error.message); return; } tst("지웠습니다"); load(); };
