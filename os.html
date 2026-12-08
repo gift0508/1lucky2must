@@ -15838,13 +15838,14 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     d=document.createElement("div"); d.id="ccNickModal"; d.style.cssText="position:fixed;inset:0;background:rgba(10,16,30,.55);display:none;align-items:center;justify-content:center;z-index:99999;padding:16px";
     d.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#1b1f24);border:1px solid var(--gold,#E8B93C);border-radius:16px;max-width:380px;width:100%;padding:22px 22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25)">'+
       '<h3 style="margin:0 0 6px;font-size:1.1rem">👤 닉네임</h3><div id="ccNickInfo" style="font-size:.8rem;line-height:1.6;opacity:.85;margin-bottom:10px"></div>'+
-      '<input id="ccNickIn" type="text" maxlength="10" placeholder="한글·영문·숫자 2~10자" spellcheck="false" style="width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line,#ccd);border-radius:10px">'+
+      '<div style="display:flex;gap:8px;align-items:stretch"><input id="ccNickIn" type="text" maxlength="10" placeholder="한글·영문·숫자 2~10자" spellcheck="false" style="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line,#ccd);border-radius:10px"><button type="button" id="ccNickChk" style="flex:none;margin:0;font:inherit;font-weight:800;padding:0 14px;border:1.5px solid var(--gold,#E8B93C);border-radius:10px;background:transparent;color:inherit;cursor:pointer;white-space:nowrap">중복 확인</button></div>'+
       '<div id="ccNickErr" style="font-size:.78rem;color:#e0685a;min-height:1.2em;margin:6px 0"></div>'+
       '<div style="display:flex;gap:8px;align-items:stretch"><button type="button" id="ccNickSave" style="flex:1;margin:0;font:inherit;font-weight:800;padding:11px 0;border:0;border-radius:10px;background:var(--gold,#E8B93C);color:#1b1f24;text-align:center;cursor:pointer">저장</button><button type="button" id="ccNickClose" style="flex:none;margin:0;font:inherit;padding:11px 18px;border:1px solid var(--line,#ccd);border-radius:10px;background:transparent;color:inherit;cursor:pointer">닫기</button></div></div>';
     document.body.appendChild(d);
     d.querySelector("#ccNickClose").onclick=function(){ d.style.display="none"; };
     d.querySelector("#ccNickIn").onkeydown=function(e){ if(e.key==="Enter") save(); };
-    d.querySelector("#ccNickIn").oninput=function(){ window.ccNickHint(this,"ccNickErr"); };
+    d.querySelector("#ccNickIn").oninput=function(){ CHK=null; window.ccNickHint(this,"ccNickErr"); };
+    d.querySelector("#ccNickChk").onclick=check;
     d.querySelector("#ccNickSave").onclick=save;
     return d; }
   var USE='<div style="background:rgba(232,185,60,.12);border-radius:8px;padding:7px 10px;margin-bottom:8px">📍 닉네임은 <b>1행2필 사이트를 이용하는 나의 이름</b>입니다. <b>30일이 지나면 변경이 가능</b>합니다. 단 <b>1년에 최대 3회까지</b> 변경이 가능합니다.</div>';
@@ -15852,10 +15853,24 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     if(!i) return USE;
     if(i.first) return USE+"닉네임을 처음 정합니다. 한글·영문·숫자 2~10자, 띄어쓰기·기호는 받지 않습니다.<br> <b>처음 정하기는 횟수에 들어가지 않습니다.</b><br>같은 닉네임은 쓸 수 없습니다.";
     return USE+"지금 닉네임: <b>"+E(i.nickname||"—")+"</b><br>"+(i.can_now?"지금 바꿀 수 있습니다 · 올해 남은 횟수 <b>"+i.left+"번</b>":(i.left<=0?"올해는 3번 모두 바꾸셨습니다 — 내년 1월 1일부터 바꿀 수 있습니다":"<b>"+E(String(i.next_at||"").replace(/-/g,"."))+"</b> 이후에 바꿀 수 있습니다 · 올해 남은 횟수 "+i.left+"번")); }
+  /* (2026-12-08) [중복 확인] — 확인을 통과한 닉네임만 저장 (글자를 바꾸면 다시 확인) */
+  var CHK=null, CUR="";
+  async function check(){
+    var d=box(), v=(d.querySelector("#ccNickIn").value||"").trim(), er=d.querySelector("#ccNickErr"), s=sbx(); CHK=null;
+    if(!window.ccNickOk(v)){ er.style.color="#e0685a"; er.textContent="닉네임은 한글·영문·숫자 2~10자로 정해 주세요 (띄어쓰기·기호 불가)."; return false; }
+    if(CUR&&CUR.toLowerCase()===v.toLowerCase()){ er.style.color="#e0685a"; er.textContent="지금 쓰는 닉네임과 같습니다."; return false; }
+    if(!s){ er.style.color="#e0685a"; er.textContent="서버에 연결하지 못했습니다"; return false; }
+    er.style.color="var(--mute,#889)"; er.textContent="확인 중…";
+    try{ var r=await s.rpc("cc_nick_free",{p_nick:v}); if(r.error) throw r.error;
+      if(r.data===false){ er.style.color="#e0685a"; er.textContent="이미 쓰이는 닉네임입니다 — 다른 닉네임으로 정해 주세요."; return false; }
+      if((d.querySelector("#ccNickIn").value||"").trim()!==v) return false;
+      CHK=v; er.style.color="#1f8a4c"; er.textContent="✅ 쓸 수 있는 닉네임입니다 — [저장]을 누르세요."; return true; }
+    catch(e){ er.style.color="#e0685a"; er.textContent="확인하지 못했습니다 — 잠시 후 다시 눌러 주세요."; return false; } }
   async function save(){
     var d=box(), v=(d.querySelector("#ccNickIn").value||"").trim(), er=d.querySelector("#ccNickErr"), s=sbx();
     if(!window.ccNickOk(v)){ er.style.color="#e0685a"; er.textContent="닉네임은 한글·영문·숫자 2~10자로 정해 주세요 (띄어쓰기·기호 불가)."; return; }
     if(!s){ er.textContent="서버에 연결하지 못했습니다"; return; }
+    if(CHK!==v){ er.style.color="#e0685a"; er.textContent="먼저 [중복 확인]을 눌러 주세요."; return; }
     er.style.color="var(--mute,#889)"; er.textContent="저장 중…";
     try{ var r=await s.rpc("cc_set_nickname",{p_nick:v}); if(r.error) throw r.error;
       er.textContent=""; d.style.display="none"; window.__ccNick=r.data&&r.data.nickname;
@@ -15872,8 +15887,8 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     try{ var r=await s.rpc("cc_nick_info"); if(r.error){ if(first) return; throw r.error; } info=r.data; }catch(e){ if(first) return; try{ toast("닉네임 기능을 준비 중입니다"); }catch(x){} return; }
     if(first&&info&&!info.first) return;
     d.querySelector("#ccNickInfo").innerHTML=infoText(info);
-    var inp=d.querySelector("#ccNickIn"); inp.value=(info&&info.nickname)||""; d.querySelector("#ccNickErr").textContent="";
-    var can=!info||info.first||info.can_now; inp.disabled=!can; d.querySelector("#ccNickSave").disabled=!can;
+    var inp=d.querySelector("#ccNickIn"); inp.value=(info&&info.nickname)||""; d.querySelector("#ccNickErr").textContent=""; CUR=(info&&info.nickname)||""; CHK=null;
+    var can=!info||info.first||info.can_now; inp.disabled=!can; d.querySelector("#ccNickSave").disabled=!can; d.querySelector("#ccNickChk").disabled=!can;
     d.style.display="flex"; if(can) setTimeout(function(){ try{ inp.focus(); }catch(e){} },50);
   };
   /* 로그인 뒤 닉네임이 없으면 한 번 정하게 함 (관리자 미리보기 제외) */
