@@ -13523,8 +13523,10 @@ var qrcode = function() {
     var r=await sb().from("cc_stories").insert(A?{name:nm,exam:ex,title:ti,body:bo,approved:true,approved_at:new Date().toISOString()}:{name:nm,exam:ex,title:ti,body:bo}); if(r.error){ alert("올리지 못했습니다 — "+r.error.message); return; }
     tst(A?"올리고 게시했습니다":"올렸습니다 — 선생님 확인 후 게시됩니다"); WOPEN=false; ["stTitle","stText"].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; }); draw(); load();
   };
-  window.ccStoryPub=async function(id,on){ var r=await sb().from("cc_stories").update({approved:!!on,approved_at:on?new Date().toISOString():null}).eq("id",id); if(r.error){ alert(r.error.message); return; } tst(on?"게시했습니다":"게시를 내렸습니다"); load(); };
-  window.ccStoryDel=async function(id){ if(!confirm("이 글을 지웁니다. 되돌릴 수 없습니다. 지울까요?")) return; var r=await sb().from("cc_stories").delete().eq("id",id); if(r.error){ alert(r.error.message); return; } tst("지웠습니다"); load(); };
+  /* (2026-12-08) 서버가 바꾸지 않았으면(관리자 OTP 인증 전 등) 「게시했습니다」라고 하지 않고 알려 줌 */
+  var NOADM="서버에서 관리자 권한이 확인되지 않아 처리되지 않았습니다.\n관리자 계정으로 OTP(인증 코드)까지 입력해 다시 로그인한 뒤 눌러 주세요.";
+  window.ccStoryPub=async function(id,on){ var r=await sb().from("cc_stories").update({approved:!!on,approved_at:on?new Date().toISOString():null}).eq("id",id).select("id"); if(r.error){ alert(r.error.message); return; } if(!r.data||!r.data.length){ alert(NOADM); load(); return; } tst(on?"게시했습니다":"게시를 내렸습니다"); load(); };
+  window.ccStoryDel=async function(id){ if(!confirm("이 글을 지웁니다. 되돌릴 수 없습니다. 지울까요?")) return; var r=await sb().from("cc_stories").delete().eq("id",id).select("id"); if(r.error){ alert(r.error.message); return; } if(!r.data||!r.data.length){ alert(NOADM.replace("처리되지","지워지지")); load(); return; } tst("지웠습니다"); load(); };
   /* 메뉴의 「📚 교재」 옆에 「💬 이용의 이유」 단추 */
   var add=function(){ var em=document.getElementById("engmenu"); if(!em||em.querySelector("[data-story]")) return; var bk=em.querySelector("[data-book]"); if(!bk) return;
     bk.insertAdjacentHTML("afterend",'<span class="fa" style="opacity:.45">|</span><button class="mini" data-story="1" onclick="ccOpenStory()">💬 수강체험기</button>'); };
