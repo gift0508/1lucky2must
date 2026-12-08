@@ -9540,7 +9540,20 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   const T=function(x){ try{ const d=new Date(x); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }catch(e){ return ""; } };
   const live=function(){ return typeof sb!=="undefined"&&sb&&typeof ccUid!=="undefined"&&ccUid&&!window.ccPreview; };
-  const INTRO='학습과 관련하여 궁금한 것을 질문하면<br><b>상담강사선생님</b>이 답변을 합니다.<small>기타 강의관련질문이나 강사관련질문은 고객센터로 하시기 바랍니다.</small>';
+  const INTRO='<span class="qhl">교재의 궁금한 부분</span>이나 <span class="qhl">문제가 이해가 안되는 부분</span>을 질문하는 곳입니다.<small>궁금한 부분을 사진으로 올리면 더욱 정확한 응답을 받습니다.</small>';   /* (2026-12-08) */
+  /* (2026-12-08) ❓ FAQ — 사이트에 이미 있는 안내·규칙에서 가져옴 */
+  const FAQ=[
+    ["강의수강시간은 공부시간에 어떻게 반영되나요?",
+     "강의를 체크하면 인정된 강의 시간이 그날 공부시간에 바로 더해집니다.<br>명예의 전당 순위와 시상 기준은 이 공부시간 합계로 계산하므로, 강의 시간도 순위와 시상 기준에 함께 들어갑니다.<br>공부시간은 사이트 화면이 앞에 떠 있고 최근 15분 안에 클릭·스크롤·타자가 있는 동안 세며, 사이트 시간과 강의 시간을 합쳐 하루 최대 14시간까지 인정합니다."],
+    ["이용권의 사용처와 이용권 획득 방법은 무엇일까요?",
+     "<b>사용처</b> — 사례형 문제풀이(정밀 실력진단)를 받으실 때 사용합니다. 그 밖에 간편 실력점검 답안 PDF 내려받기, 오답집 받기, 전체문제수록집 받기에도 쓸 수 있습니다.<br>"+
+     "<b>획득 방법</b><br>① 구매 — 1만원 5장 · 2만원 10장 · 3만원 15장 · 4만원 20장 (「🎫 응시권」에서 신청)<br>② 명예의 전당 시상 — 매월 1~3위 (1위 3장 · 2위 2장 · 3위 1장)<br>③ 사례형 문제풀이(정밀 실력진단) 3회마다 시상응시권 1장<br>"+
+     "쓸 때는 시상응시권 → 구매응시권 순서이며, 환불은 구매응시권만 장당 2,000원입니다 (남은 시상응시권은 환불 때 폐기)."],
+    ["질문함에는 무엇을 질문할까요?",
+     "교재의 궁금한 부분이나 문제가 이해가 안되는 부분을 질문하는 곳입니다. 궁금한 부분을 사진으로 올리면(최대 3장) 더욱 정확한 응답을 받습니다.<br>답변을 받은 질문과 사진은 2주 뒤 지워지니 필요한 답변은 따로 옮겨 적어 두세요."],
+    ["비밀번호를 잊어버렸어요.",
+     "로그인 화면의 <b>[비밀번호를 잊으셨나요?]</b>를 눌러 요청을 보내 주세요. 등록된 정보를 확인한 뒤 새 임시 비밀번호를 등록된 전화번호로 문자 보내 드립니다.<br>임시 비밀번호로 로그인한 뒤 비밀번호를 직접 바꿔 주세요."]];
+  window.ccQnaFaq=function(on){ const f=document.getElementById("qnaFaq"); if(!f) return; if(on==null) on=!f.classList.contains("on"); f.classList.toggle("on",!!on); const b=document.getElementById("qnaFaqB"); if(b) b.innerHTML="❓ FAQ "+(on?"▴":"▾"); };
   let MY=[], ERR=null;
   /* 입력칸: 여러 줄 · 버튼은 아래로 */
   /* 질문함 크기 (2026-11-21): 기본을 넓게 · [⤢ 크게]를 누르면 화면 가득 */
@@ -9550,6 +9563,10 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     h.insertBefore(b,h.lastElementChild);
     /* 안내는 질문 목록 위에 늘 보이게 */
     if(!document.getElementById("qnaIntro")){ const it=document.createElement("div"); it.id="qnaIntro"; it.className="qnai"; it.innerHTML=INTRO; h.parentNode.insertBefore(it,h.nextSibling); }
+    if(!document.getElementById("qnaFaqB")){ const fb=document.createElement("button"); fb.type="button"; fb.id="qnaFaqB"; fb.className="mini qnafaqb"; fb.innerHTML="❓ FAQ ▾"; fb.onclick=function(e){ e.stopPropagation(); ccQnaFaq(); };
+      fb.addEventListener("pointerdown",function(e){ e.stopPropagation(); }); const t0=h.firstElementChild; if(t0&&t0.nextSibling) h.insertBefore(fb,t0.nextSibling); else h.appendChild(fb);
+      const fp=document.createElement("div"); fp.id="qnaFaq"; fp.innerHTML=FAQ.map(function(q){ return '<details class="qfq"><summary><b>Q.</b> '+q[0]+'</summary><div class="qfa">'+q[1]+'</div></details>'; }).join("")+'<button type="button" class="mini qfcl" onclick="ccQnaFaq(false)">닫기</button>';
+      h.parentNode.insertBefore(fp,h.nextSibling); }
     let on=false; try{ on=localStorage.getItem("cc_chat_big")==="1"; }catch(e){} if(on) ccChatBig(true); };
   const setupInput=function(){ setupBig(); const ci=document.querySelector("#chat .cinput"); if(!ci||ci.__qna) return; ci.__qna=1;
     ci.innerHTML='<textarea id="cq" rows="3" placeholder="[예시] [민법] 착오 취소와 사기 취소가 경합하면 어느 쪽을 먼저 검토하나요?"></textarea>'+
@@ -9630,7 +9647,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
       (L.length?L.map(function(x){ const n=A.names[x.user_id]||{}; const tr=x.track==="변시+5급공채"?"동차":(x.track||n.track||"");
         return '<div class="qnaa"><div class="qm"><b>'+E(n.name||"수강생")+'</b> · '+E(n.login_id||"")+(tr?' · '+E(tr):'')+' · '+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+'</div><div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+
           '<textarea id="qnaA'+x.id+'" placeholder="답변을 적어 주세요">'+E(x.a||"")+'</textarea>'+(x.a?'<div class="sub" style="margin:4px 0 0">'+T(x.a_at)+' 답변 · '+(x.seen?'수강생 읽음':'아직 안 읽음')+'</div>':'')+
-          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+(x.a?'':'<button class="mini" onclick="ccQnaCS('+x.id+')">📞 고객센터 안내 보내기</button>')+'</div></div>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
+          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+'</div></div>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
   window.ccQnaTab=function(t){ A.tab=t; admDraw(); };
   /* 답변을 마친 지 2주가 지난 질문은 사진과 함께 지움 (2026-11-21) — 관리자 대시보드를 열 때 */
   const purge=async function(){ try{ const cut=new Date(Date.now()-14*864e5).toISOString();
@@ -9655,7 +9672,11 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
   /* 스타일 */
   const st=document.createElement("style"); st.type="text/nx-css"; st.textContent=
    'html #chat .qnai{margin:10px 12px 2px;flex:none;background:#fff6d6;border:2px solid #C9A227;border-radius:14px;padding:8px 12px;font-size:12.5px!important;font-weight:700;line-height:1.5;color:#0D1F3C;box-shadow:0 2px 8px rgba(201,162,39,.2)}'+
-   'html #chat .qnai b{color:#1e6b3f}'+
+   'html #chat .qnai b{color:#1e6b3f}html #chat .qnai .qhl{color:#1a56c9}'+
+   'html #chat .qnafaqb{font-weight:800;color:#0D1F3C;background:#fff;border:1.5px solid #d9d4c6;border-radius:10px;padding:6px 12px}'+
+   'html #chat #qnaFaq{display:none;flex:none;max-height:60%;overflow:auto;margin:10px 12px 2px;padding:0}html #chat #qnaFaq.on{display:block}'+
+   'html #chat .qfq{background:#fff;border:1.5px solid #e6e0cf;border-radius:12px;margin:0 0 8px;padding:0}html #chat .qfq summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:14px;font-weight:800;color:#1d2433}html #chat .qfq summary::-webkit-details-marker{display:none}html #chat .qfq summary b{color:#1a56c9;margin-right:4px}'+
+   'html #chat .qfa{padding:0 14px 12px 34px;font-size:13px;font-weight:600;line-height:1.7;color:#1d2433}html #chat .qfa b{color:#1a56c9}html #chat .qfcl{display:block;margin:2px 0 6px auto}'+
    'html #chat#chat .qnafb{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;font-weight:700;border:1.5px dashed #C9A227;border-radius:10px;background:#fffcf3;color:#0D1F3C;padding:9px 12px;cursor:pointer}html #chat .qnafb small{color:#6b7488;font-weight:600;margin-left:6px}'+
    'html #chat .qnainfo{font-size:12px;color:#6b7488;line-height:1.5}html #chat .qnainfo b{color:#a5281a}'+
    'html #chat .qnafl .qnaf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;background:#f4f1e8;border-radius:8px;padding:5px 8px;margin-top:4px;color:#0D1F3C}html #chat .qnaf small{color:#6b7488}html #chat#chat .qnaf button{border:none;background:none;cursor:pointer;color:#a5281a;font-weight:800}'+
