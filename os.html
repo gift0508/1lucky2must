@@ -8542,7 +8542,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     /* (2026-12-01) ② 답안작성원리강의 = 노트기록 → 머리쏙쏙(강의요약) → 목차카드 정렬 → 판례빈칸 채우기 → 종합 캐치 / 복습: 목차카드 정렬 → 판례빈칸 채우기(앞뒤 어구) → 종합 캐치 · 200문 목차 도전은 답안작성강의로 · 📌 = 복습필요로 표시한 도구 */
     if(two&&st==="답안작성원리강의"){ const pin=function(a){ return (window.nmWonRC&&nmWonRC(day,o.key,a.slice(1)))?" 📌":""; };
       const W3=[["🗂️","목차카드 정렬"+pin("wtoc"),"wtoc"],["✍️","판례빈칸 채우기"+(day>0?" (핵심어 + 앞뒤 어구)":"")+pin("wbl"),"wbl"],["🧺","종합 캐치"+pin("wcat"),"wcat"]];
-      return day>0?W3:[["🧠","머리쏙쏙 (강의요약)","sumt"]].concat(W3); }   /* (2026-12-07) 📝 노트기록 단계 삭제 */
+      /* (2026-12-08) 강의 날 = 🎬 강의듣기 → 머리쏙쏙 → 목차카드 → 판례빈칸 → 종합 캐치 → 📖 동적교안 / 복습 날 = 목차카드 → 판례빈칸 → 종합 캐치 → 📝 답안작성원리 써보기훈련 */
+      return day>0?W3.concat([["📝","답안작성원리 써보기훈련"+pin("wwr"),"wwr"]])
+        :((window.nmGyoHasW&&nmGyoHasW(o,true))?[["🎬","강의듣기","wgy"]]:[]).concat([["🧠","머리쏙쏙 (강의요약)","sumt"]],W3,(window.nmGyoHasW&&nmGyoHasW(o))?[["📖","동적교안","wdt"]]:[]); }   /* (2026-12-07) 📝 노트기록 단계 삭제 */
     /* (2026-11-26) ③ 답안작성강의 = 문장과 목차를 섞어 답안을 씀 — 강의 날: 📖 강의 → ✍️ 답안작성(목차 제시 → 간편 실력점검 → [클리어 | 재작성]) / 복습 날: ✍️ ○일 전 작성답안(재작성 문제만 · 목차 비제시) · 강의는 복습하지 않음
        ④ 최신판례특강 = 판례 문장을 더하고 답안을 반복 — 강의 날: 🧠 판례강의 머리쏙쏙 → ✍️ 200문 답안작성 / 복습 날: 🧠 머리쏙쏙 다시 → 📝 판례 필수문장 떠올리기 → ✍️ ○일 전 작성답안 */
     if(two&&(window.NM_CYC_STAGES||[]).indexOf(st)>=0){ const lag=(window.CC_RV_LAG||{})[day]!=null?CC_RV_LAG[day]:day, lb=(window.nmCycLabel?nmCycLabel(o,day):"");
@@ -8560,6 +8562,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(act==="memor") return ccOpenSum(q,s,n,o.t,day,"memo");
     if(act==="sumt") return ccOpenSum(q,s,n,o.t,day,"sum");   /* (2026-11-27) 답안작성원리강의 강의요약 = 머리쏙쏙의 「답안 틀」 탭 */   /* (2026-11-26) 필수문장 덮고 떠올리기 = 머리쏙쏙 필수암기문구 탭(모두 덮인 채로) */
     if(act==="toc200") return nmToc200(o,day);
+    if(act==="wwr") return nmWonOpen(o,day,"wr");   /* (2026-12-08) 답안작성원리 써보기훈련 */
+    if(act==="wgy") return nmGyoOpen(o,{stage:"답안작성원리강의",tpl:"촬영교안",ytOnly:true});   /* (2026-12-08) 🎬 원리 강의듣기 */
+    if(act==="wdt") return nmGyoOpen(o,{stage:"답안작성원리강의",tpl:"촬영교안",gyOnly:true});   /* (2026-12-08) 📖 원리 동적교안 */
     if(act==="wtoc"||act==="wbl"||act==="wcat") return nmWonOpen(o,day,act.slice(1)==="toc"?"toc":(act==="wbl"?"bl":"cat"));   /* (2026-12-01) 원리 학습도구 */
     if(act==="cyc") return nmCycOpen(o,day);   /* (2026-11-26) 답안작성 순환 */   /* (2026-11-26) 200문 목차 도전 */
     if(act==="ox"||act==="oxw"||act==="lec"||act==="mcw") return ccOpenQB(q,s,n,act,o.t);
@@ -15072,6 +15077,13 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
         Object.keys(N).forEach(function(n){ const a=N[n].sort(function(x,y){ return ord(x)-ord(y); }); a.forEach(function(x,k){ G[x.subject+"|"+x.lec]=n+"강"+(a.length>1?"-"+(k+1):""); }); });
         window.CC_GNO=CC_GNO=G; try{ if(window.nxRender) nxRender(); }catch(e){} } }); }catch(e){} }
   window.nmGyoHas=function(o){ return !!(K&&o&&K[(o.qsubj||o.l)+"|"+o.lecNo]); };
+  /* (2026-12-08) 답안작성원리강의 촬영교안(동적교안) 있는 원리 · 영상(yt) 있는 원리 */
+  var KW=null, KWY=null;
+  function loadW(){ try{ if(typeof sb==="undefined"||!sb) return;
+    sb.from("cc_gyoan").select("subject,lec,yt").eq("track",ccDataTrack(TRACK)).eq("stage","답안작성원리강의").eq("tpl","촬영교안").then(function(r){
+      if(r&&r.data){ KW={}; KWY={}; r.data.forEach(function(x){ KW[x.subject+"|"+x.lec]=1; if(x.yt) KWY[x.subject+"|"+x.lec]=1; }); try{ if(window.nxRender) nxRender(); }catch(e){} } }); }catch(e){} }
+  function LW(){ load(); loadW(); }
+  window.nmGyoHasW=function(o,yt){ if(!KW) return false; var k=(o.qsubj||o.l)+"|"+o.lecNo; return !!(yt?KWY[k]:KW[k]); };
   window.nmGyoOpen=async function(o,opt){ var STG=(opt&&opt.stage)||"기본이론강의", TPL=(opt&&opt.tpl)||"촬영교안";
     var w=window.open("","_blank"); if(!w){ try{ toast("새 창을 열 수 없습니다 — 팝업 차단을 풀어 주세요"); }catch(e){} return; }
     w.document.write('<p style="font:16px sans-serif;padding:24px">교안을 불러오는 중…</p>');
@@ -15079,15 +15091,15 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
       if(!r||!r.data){ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">이 강의의 교안이 아직 없습니다.</p>'; return; }
       window.__GYCTX={id:r.data.origin_id||r.data.id,sb:sb,admin:false}; try{ w.__GY=window.__GYCTX; }catch(e){}
       var HS='<style>#bPen,#bErase,#bAll,#bar .dot,.tools .ed{display:none!important}</style><script>(function(){var P=CanvasRenderingContext2D.prototype,ds=Object.getOwnPropertyDescriptor(P,\'strokeStyle\'),dw=Object.getOwnPropertyDescriptor(P,\'lineWidth\'),da=Object.getOwnPropertyDescriptor(P,\'globalAlpha\');Object.defineProperty(P,\'strokeStyle\',{configurable:true,get:function(){return ds.get.call(this);},set:function(v){if(v===\'erase\'){this.__er=1;this.globalCompositeOperation=\'destination-out\';ds.set.call(this,\'#000\');}else{this.__er=0;this.globalCompositeOperation=\'source-over\';ds.set.call(this,v);}}});Object.defineProperty(P,\'lineWidth\',{configurable:true,get:function(){return dw.get.call(this);},set:function(v){dw.set.call(this,this.__er?40:v);}});Object.defineProperty(P,\'globalAlpha\',{configurable:true,get:function(){return da.get.call(this);},set:function(v){da.set.call(this,this.__er?1:v);}});})();<\/script>', HH=String(r.data.html||"");   /* (2026-11-27) 수강생에게는 판서 · 지우기 · 전체 펼침 같은 강의자 도구를 숨김 */
-      HH=ccGyCtxIn(HH,window.__GYCTX); var HF=/<head[^>]*>/i.test(HH)?HH.replace(/<head[^>]*>/i,function(x){ return x+HS; }):HS+HH; if(opt&&opt.ytOnly){ HF=ccYtPage(r.data.yt||'',(o.qsubj||o.l)+' · '+ccLecTxt(o.qsubj||o.l,STG,o.lecNo)+(r.data.title?' — '+r.data.title:''),null); } else if(r.data.yt) HF=ccYtPage(r.data.yt,(o.qsubj||o.l)+' · '+ccLecTxt(o.qsubj||o.l,STG,o.lecNo)+(r.data.title?' — '+r.data.title:''),HF); w.document.open(); w.document.write(HF); w.document.close();
+      HH=ccGyCtxIn(HH,window.__GYCTX); var HF=/<head[^>]*>/i.test(HH)?HH.replace(/<head[^>]*>/i,function(x){ return x+HS; }):HS+HH; if(opt&&opt.ytOnly){ HF=ccYtPage(r.data.yt||'',(o.qsubj||o.l)+' · '+ccLecTxt(o.qsubj||o.l,STG,o.lecNo)+(r.data.title?' — '+r.data.title:''),null); } else if(r.data.yt&&!(opt&&opt.gyOnly)) HF=ccYtPage(r.data.yt,(o.qsubj||o.l)+' · '+ccLecTxt(o.qsubj||o.l,STG,o.lecNo)+(r.data.title?' — '+r.data.title:''),HF); w.document.open(); w.document.write(HF); w.document.close();
       try{ var L=window.__nxLast; if(window.__nxPending&&L){ nxStepDone(L.k,L.idx); window.__nxPending=false; } }catch(e){}
     }catch(e){ w.document.body.innerHTML='<p style="font:16px sans-serif;padding:24px">교안을 불러오지 못했습니다.</p>'; }
   };
-  if(document.readyState==="complete") setTimeout(load,800); else addEventListener("load",function(){ setTimeout(load,800); });
+  if(document.readyState==="complete") setTimeout(LW,800); else addEventListener("load",function(){ setTimeout(LW,800); });
   /* (2026-12-02) 로그인 전에 한 번만 불러 오면 목록이 비어(로그인한 수강생만 읽을 수 있음) 「🎬 유튜브강의듣기」가 사라짐
      → 로그인 · 시험 바꾸기 뒤에 다시 불러 옴 */
-  try{ var oA=window.applyUser; if(typeof oA==="function"){ window.applyUser=applyUser=function(){ var r=oA.apply(this,arguments); setTimeout(load,600); setTimeout(load,2500); return r; }; } }catch(e){}
-  try{ var oI=initTrack; initTrack=function(){ var r=oI.apply(this,arguments); setTimeout(load,300); return r; }; window.initTrack=initTrack; }catch(e){}
+  try{ var oA=window.applyUser; if(typeof oA==="function"){ window.applyUser=applyUser=function(){ var r=oA.apply(this,arguments); setTimeout(LW,600); setTimeout(LW,2500); return r; }; } }catch(e){}
+  try{ var oI=initTrack; initTrack=function(){ var r=oI.apply(this,arguments); setTimeout(LW,300); return r; }; window.initTrack=initTrack; }catch(e){}
 })();
 </script>
 
@@ -15585,7 +15597,7 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
     try{ if(window.__nxPending&&L){ nxStepDone(L.k,L.idx,true); window.__nxPending=false; nx={k:L.k,i:L.idx+1}; } }catch(e){}
     close(); try{ nxRender(); }catch(e){}
     if(nx) setTimeout(function(){ try{ nxGo(nx.k,nx.i); }catch(e){} },120); };
-  const TOOL={toc:"🗂️ 목차카드 정렬",bl:"✍️ 판례빈칸 채우기",cat:"🧺 종합 캐치"};
+  const TOOL={toc:"🗂️ 목차카드 정렬",bl:"✍️ 판례빈칸 채우기",cat:"🧺 종합 캐치",wr:"📝 답안작성원리 써보기훈련"};
   window.nmWonRC=function(day,key,tool){ return !!RD("cc_won_rc_v1")[day+"|"+key+"|"+tool]; };
   window.nmWonOpen=function(o,day,tool){
     close();
@@ -15714,7 +15726,26 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
           if(++tk%10===0) upd(); RAF=requestAnimationFrame(loop); };
         RAF=requestAnimationFrame(loop); };
 
-      if(tool==="toc") toc(); else if(tool==="bl") blanks(); else catchG();
+      /* ── 📝 답안작성원리 써보기훈련 (2026-12-08 · 복습 날) — 빈 종이에 목차부터 전부 → [비교하기] → 교재 답안 틀과 나란히 → 복습필요/불필요 ── */
+      const writeT=function(){ stopAll();
+        const KEYW="cc_won_wr_v1", saved=(RD(KEYW)[RCK]||"");
+        const ansHTML=function(){ return frames.map(function(f){ return (frames.length>1?'<div class="ftt">'+E(f.ttl)+'</div>':'')+f.H.map(function(h){
+            return '<div style="font-weight:800;margin:'+(h.lv>=3?'6px 0 2px 18px':(h.lv===2?'8px 0 2px 8px':'10px 0 2px'))+'">'+E(h.t)+'</div>'+(String(h.body||"").trim()?'<div style="white-space:pre-wrap;line-height:1.7;margin-left:'+(h.lv>=3?'18px':(h.lv===2?'8px':'0'))+'">'+E(String(h.body).replace(/\[\[|\]\]/g,""))+'</div>':''); }).join(""); }).join('<hr style="border:0;border-top:1px dashed #d9d0bd;margin:12px 0">'); };
+        const page1=function(){ shell('<div class="pane"><div class="ptit">빈 종이에 쓰듯 — 목차부터 끝까지 내 답안을 써 보세요</div>'+
+            '<textarea id="wwrT" style="width:100%;box-sizing:border-box;min-height:340px;font:inherit;font-size:14.5px;line-height:1.8;padding:12px;border:1.5px solid #d9d0bd;border-radius:10px;resize:vertical" placeholder="Ⅰ. 문제의 소재\n…"></textarea>'+
+            '<div style="text-align:right"><button class="btn" id="wwrC">비교하기 →</button></div></div>');
+          const ta=document.getElementById("wwrT"); ta.value=saved; ta.oninput=function(){ const D=RD(KEYW); D[RCK]=ta.value; WRT(KEYW,D); };
+          document.getElementById("wwrC").onclick=function(){ const v=ta.value.trim(); if(!v){ alert("먼저 답안을 써 보세요."); ta.focus(); return; } page2(v); }; };
+        const page2=function(v){
+          window.__wonRC=function(){ const D=RD("cc_won_rc_v1"); D[RCK]={why:"써보기훈련 — 스스로 복습필요",at:(typeof ccISO==="function"?ccISO(ccToday()):"")}; WRT("cc_won_rc_v1",D); finish(); };
+          window.__wonPass=function(){ const D=RD("cc_won_rc_v1"); if(D[RCK]){ delete D[RCK]; WRT("cc_won_rc_v1",D); } finish(); };
+          shell('<div class="wrap" style="align-items:stretch"><div class="pane" style="flex:1;min-width:0"><div class="ptit">✍️ 내가 쓴 답안</div><div style="white-space:pre-wrap;line-height:1.8;font-size:14.5px">'+E(v)+'</div></div>'+
+            '<div class="pane" style="flex:1;min-width:0"><div class="ptit">📘 교재 답안 틀</div>'+ansHTML()+'</div></div>'+
+            '<div class="done-box"><div>목차 순서와 판례 문구를 비교해 보고 스스로 정하세요.</div><button class="btn g" id="wwrB">← 다시 쓰기</button> <button class="btn r" onclick="__wonRC()">📌 복습필요</button> <button class="btn" onclick="__wonPass()">✅ 복습불필요</button></div>');
+          document.getElementById("wwrB").onclick=page1; };
+        page1(); };
+
+      if(tool==="toc") toc(); else if(tool==="bl") blanks(); else if(tool==="wr") writeT(); else catchG();
     }).catch(function(e){ console.warn("[원리 학습도구]",e); W.innerHTML='<div class="wh"><h3>'+TOOL[tool]+'</h3><button class="wx" aria-label="닫기">✕</button></div><div class="empty">자료를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div>'; W.querySelector(".wx").onclick=close; });
   };
 })();
