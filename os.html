@@ -12788,7 +12788,7 @@ var qrcode = function() {
       var path=PICK.sid+"/"+rnd()+"."+ext;
       try{
         var up=await S().storage.from(BUCKET).upload(path,f,{contentType:f.type||"application/octet-stream",upsert:false}); if(up.error) throw up.error;
-        var row={session_id:PICK.sid,kind:PICK.kind,label:nm,path:path}; if(PICK.kind==="personal") row.student=nm.slice(0,40);
+        var row={session_id:PICK.sid,kind:PICK.kind,label:nm,path:path}; if(PICK.kind==="personal"){ var sn=nm.indexOf("_")>=0?nm.slice(nm.lastIndexOf("_")+1).trim():nm; row.student=(sn||nm).slice(0,40); }   /* (2026-12-08) 「…_문수연」 → 학생 이름 = 마지막 「_」 뒤 */
         var r=await S().from("cc_dt_files").insert(row); if(r.error){ try{ await S().storage.from(BUCKET).remove([path]); }catch(e){} throw r.error; }
         ok++;
       }catch(e){ bad.push(f.name+" ("+(e.message||e)+")"); }
