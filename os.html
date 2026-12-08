@@ -8665,7 +8665,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const k=dk(day,o.key); REG[k]={o:o,day:day};
     const D=RD("cc_nxdone"), P=RD("cc_nxstep"), done=!!D[k], S=steps(o,day), s=done?S.length:Math.min(P[k]||0,S.length), op=!!OPEN[k];
     let h='<div class="it'+(done?' done':'')+((day>0&&RD("cc_nxrvskip")[k])?' skip':'')+(cls?' '+cls:'')+(op?' open':'')+'" onclick="'+(op?'':'nxAdpTap('+day+');')+'nxTog(\''+J(k)+'\')"><input type="checkbox"'+(done?' checked':'')+' onclick="event.stopPropagation()" onchange="'+((day>0&&day<8)?'nxRvChk':'nxChk')+'(\''+J(k)+'\',this.checked)">'+
-      '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+'><b>'+(num?(function(){ try{ if(o.stage==="기본이론강의"){ const g=String(ccGLabel(o.t,o.l,o.si,o.i)||"").match(/^(\d+)강(-\d+)?$/); if(g) return g[1]+(g[2]||""); } }catch(e){} return num; })()+'. ':'')+E(o.name)+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">복습생략</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+(o.ttl?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
+      '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+'><b>'+(num?(function(){ try{ if(o.stage==="기본이론강의"){ const g=String(ccGLabel(o.t,o.l,o.si,o.i)||"").match(/^(\d+)강(-\d+)?$/); if(g) return g[1]+(g[2]||""); } }catch(e){} return num; })()+'. ':'')+E(o.name)+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">복습생략</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+(o.ttl?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'\u0000RVTOP\u0000'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
     /* 다 들은 강의: [복습필요 | 수강완료] (2026-11-23) — 기본 복습필요 · 수강완료를 누르면 이 강의는 복습에 올라오지 않음 */
     let wkRv='', rvRow='', rvLtn='';   /* (2026-11-24) 복습 강의도 [복습필요 | 복습불필요]를 펼친 칸의 마지막 줄로 */   /* (2026-11-24) 이번 주 강의: [복습필요 | 복습불필요]는 펼친 학습 단계의 「완료」 아래로 */
     /* (2026-12-03) 오늘 강의 목록: [복습필요 | 복습불필요]를 강의명 바로 아래에 늘 보이게 — 펼치지 않아도 고를 수 있음 (복습필요 → +2일 복습) */
@@ -8673,7 +8673,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(day===0&&!window.ccViewUid){ let rvn0=0; try{ rvn0=ccRvNFor(o.t,o.si); }catch(e){}
       if(rvn0>0){ const nr0=!!RD("cc_nxnorv")[o.key], fin0=done||s>=S.length;
         wkRvTop='<div class="rvrw rvtop" onclick="event.stopPropagation()"><div class="rvsel"><button type="button" class="'+(done&&!nr0?'on':'')+'" onclick="event.stopPropagation();nxNoRvTop(\''+J(o.key)+'\',false,'+(fin0?1:0)+')">복습필요</button><button type="button" class="'+(done&&nr0?'on':'')+'" onclick="event.stopPropagation();nxNoRvTop(\''+J(o.key)+'\',true,'+(fin0?1:0)+')">복습불필요</button></div>'+(done?'':'<span class="rvmust">※ 학습을 마치면 둘 중 하나를 선택</span>')+'</div>'; } }
-    h+=wkRvTop;
+    if(window.__nxDesk&&window.__nxDesk()){ h=h.replace('\u0000RVTOP\u0000',wkRvTop); } else { h=h.replace('\u0000RVTOP\u0000',''); h+=wkRvTop; }   /* (2026-12-08) 넓은 화면: [복습필요|복습불필요]를 강의명과 한 줄로 */
     if(day===0&&(done||s>=S.length)&&!window.ccViewUid&&!wkRvTop){ let rvn=0; try{ rvn=ccRvNFor(o.t,o.si); }catch(e){}
       if(rvn>0){ const nr=!!RD("cc_nxnorv")[o.key];   /* (2026-11-24) 둘 중 하나를 누르면 체크 */
         wkRv='<div class="rvsel wkin"><button type="button" class="'+(done&&!nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',false)">복습필요</button><button type="button" class="'+(done&&nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',true)">복습불필요</button></div>'+(done?'':'<span class="rvmust">※ 둘 중 반드시 선택</span>'); } }
@@ -16356,6 +16356,27 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
       let need=goal-done;
       for(let j=0;j<L.length&&need>0;j++){ const o=L[j]; if(A[o.key]) continue; if(!ccAvail(t,o)){ if(pl.fill==="wait") break; continue; } A[o.key]=iso; need--; added++; } });
     return added; };
+})();
+</script>
+<script>
+/* (2026-12-08) 데스크탑(1280px 이상) 「나의 학습」 — 본문 폭·글씨 확대 + 강의 한 줄 (휴대폰 화면은 그대로) */
+(function(){
+  var MQ=window.matchMedia?window.matchMedia("(min-width:1280px)"):null;
+  window.__nxDesk=function(){ return !!(MQ&&MQ.matches); };
+  try{ if(MQ&&MQ.addEventListener) MQ.addEventListener("change",function(){ try{ if(window.nxRender) nxRender(); }catch(e){} }); }catch(e){}
+  var P="html body #nxMine#nxMine";
+  var css="@media (min-width:1280px){"+
+    "html body .wrap:has(#nxMine:not([style*='none'])){max-width:1240px}"+
+    P+"{zoom:1.3}"+
+    P+" .it{align-items:center;padding:9px 12px}"+
+    P+" .it>span.chev{padding-top:0}"+
+    P+" .it small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+    P+" .it .rvrw.rvtop{flex:none;margin:0 2px 0 auto;align-self:center}"+
+    P+" .it .rvrw.rvtop>.rvsel{margin:0;flex:0 0 200px;width:200px}"+
+    P+" .it .rvrw .rvmust{white-space:normal;width:96px;line-height:1.25;margin-left:8px}"+
+    "}"+
+    "@media (min-width:1800px){html body .wrap:has(#nxMine:not([style*='none'])){max-width:1560px}"+P+"{zoom:1.5}}";
+  var st=document.createElement("style"); st.id="nxDeskCss"; st.textContent=css; document.head.appendChild(st);
 })();
 </script>
 </body>
