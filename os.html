@@ -14276,7 +14276,8 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
 })();
 </script>
 <style>#nxMine .pgw .pg{margin-top:18px}#nxMine .pgw .pk{position:relative}#nxMine .pgw .pk .prg{position:absolute;top:-17px;font-style:normal;font-size:11.5px;font-weight:800;color:#0D1F3C;white-space:nowrap}</style>
-<style>#nxWiz .intro .il2{color:#1f5fbf!important;font-size:clamp(40px,8.6vw,112px)!important;letter-spacing:.03em!important;white-space:nowrap}</style>
+<style>html body #nxWiz#nxWiz .intro .il2{font-weight:400!important;font-synthesis:none!important;-webkit-text-stroke:0!important;text-shadow:none!important}   /* (2026-12-08) Black Han Sans는 굵기가 하나뿐 — 가짜 굵게(700)로 획이 뭉개지던 것 막음 */
+#nxWiz .intro .il2{color:#1f5fbf!important;font-size:clamp(40px,8.6vw,112px)!important;letter-spacing:.03em!important;white-space:nowrap}</style>
 <script>
 /* ── 🎯 목표점수달성진단 (2026-11-23) — 첫 화면에서 정한 행정법 목표점수(100점 만점)와
       사례형 문제풀이(간편 실력점검) 채점 기록으로 낸 시험일 예상 점수를 비교 ── */
@@ -16051,7 +16052,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
   function bgDark(el){ for(var e=el;e&&e.nodeType===1;e=e.parentElement){ var c=getComputedStyle(e).backgroundColor, m=c.match(/[\d.]+/g);
       if(m&&(m.length<4||+m[3]>0.5)){ var x=hsl(+m[0],+m[1],+m[2]); return x[2]<0.45; } } return false; }
   function fix(el,cs){
-    if((parseInt(cs.fontWeight,10)||400)<700) el.style.setProperty("font-weight","700","important");
+    if((parseInt(cs.fontWeight,10)||400)<700&&!/Black Han Sans|Nanum Brush Script|Nanum Pen Script|Do Hyeon|Jua/.test(cs.fontFamily)) el.style.setProperty("font-weight","700","important");   /* (2026-12-08) 굵기가 하나뿐인 글꼴은 가짜 굵게로 획이 뭉개지므로 제외 */
     var m=cs.color.match(/[\d.]+/g); if(!m) return; var x=hsl(+m[0],+m[1],+m[2]), h=x[0], s=x[1], l=x[2];
     if(l>0.8||(m.length>3&&+m[3]<0.3)) return;          /* 흰 글씨(어두운 단추 위)·투명은 그대로 */
     if(bgDark(el)) return;
