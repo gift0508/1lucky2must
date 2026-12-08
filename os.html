@@ -1600,7 +1600,7 @@ function upgDoneView(){
       ② <b>신청한 전화번호</b>와 임시 비밀번호로 이 화면에서 로그인한 뒤 <b>자신이 사용할 비밀번호로 변경</b>합니다<br>
       ③ 그다음부터는 전화번호와 바꾼 비밀번호로 로그인하여 학습합니다
     </div>
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="openUpgrade()">👥 다른 분 신청하기</button><button class="btn gbtn" style="flex:1" onclick="closeUpgrade()">확인</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn gbtn" style="flex:1" onclick="closeUpgrade()">확인</button></div>`;
 }
 async function submitUpgrade(){
   const nm=document.getElementById("upName").value.trim();
