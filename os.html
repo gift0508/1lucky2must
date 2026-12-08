@@ -12699,7 +12699,7 @@ var qrcode = function() {
   var D={sessions:[],files:{},qr:null};
   function modal(){ var m=document.getElementById("dtModal"); if(m) return m;
     m=document.createElement("div"); m.id="dtModal"; m.innerHTML='<div class="dtbox"><button class="dtx" onclick="ccCloseDt()" aria-label="닫기">×</button><div id="dtBody"></div></div>';
-    m.addEventListener("click",function(e){ if(e.target===m) ccCloseDt(); }); document.body.appendChild(m);
+    document.body.appendChild(m);   /* (2026-12-08) 바깥 여백을 눌러도 닫히지 않음 — × 또는 [닫기]로만 닫힘 */
     var p=document.createElement("div"); p.id="dtPrint"; document.body.appendChild(p); return m; }
   window.ccCloseDt=function(){ var m=document.getElementById("dtModal"); if(m) m.classList.remove("open"); };
   /* (2026-12-08) 답안특강 소개칸 — 변시 = 변시답안작성클리닉(일) · 5급공채·노무사·감평사 = 5급공채및자격증답안특강(토) */
@@ -12748,8 +12748,8 @@ var qrcode = function() {
         (ps.length?'<button class="mini" onclick="ccDtPrintAll('+s.id+')">🖨 개인 QR 모두 인쇄</button>':'')+
         '<button class="mini" onclick="ccDtToggle('+s.id+')">'+(s.open?'배부 끝내기':'다시 배부하기')+'</button>'+
         '<button class="mini" onclick="ccDtDelS('+s.id+')">회차 지우기</button></div>';
-      h+='<div class="sub">공통 자료 '+cm.length+'개</div>'+cm.map(function(x){ return '<div class="dtf"><span class="dtk">공통</span><b>'+E(x.label)+'</b><a href="'+E(fileUrl(x.path))+'" target="_blank" rel="noopener" class="mini" style="text-decoration:none">열기</a><button class="mini" onclick="ccDtDelF('+x.id+')">지우기</button></div>'; }).join("");
-      h+='<div class="sub" style="margin-top:8px">개인 첨삭 '+(function(){ var o={}; ps.forEach(function(x){ o[x.student||("#"+x.id)]=1; }); return Object.keys(o).length; })()+'명 · 자료 '+ps.length+'개</div>'+ps.map(function(x){ return '<div class="dtf"><span class="dtk">개인</span><b>'+E(x.student||"-")+'</b><span class="sub" style="margin:0">'+E(x.label)+'</span><button class="mini" onclick="ccDtQr(\'f\','+x.id+')">📱 QR</button><button class="mini" onclick="ccDtSms(\'f\','+x.id+')">✉️ 문자</button><button class="mini" onclick="ccDtPhone('+x.id+')" title="이 학생 전화번호 (문자 받는 사람)">☎ '+((D.ph&&D.ph[x.student])?E(String(D.ph[x.student]).replace(/(\d{3})(\d{3,4})(\d{4})/,"$1-$2-$3")):'번호 적기')+'</button><a href="'+E(fileUrl(x.path))+'" target="_blank" rel="noopener" class="mini" style="text-decoration:none">열기</a><button class="mini" onclick="ccDtDelF('+x.id+')">지우기</button></div>'; }).join("");
+      h+='<div class="sub">공통 자료 '+cm.length+'개</div>'+cm.map(function(x){ return '<div class="dtf"><span class="dtk">공통</span><b>'+E(x.label)+'</b><a href="'+E(fileUrl(x.path))+'" target="_blank" rel="noopener" class="mini" style="text-decoration:none">열기</a><button class="mini" onclick="ccDtRep('+x.id+')" title="고친 파일로 바꾸기 — 주소(QR)는 그대로">🔁 바꾸기</button><button class="mini" onclick="ccDtDelF('+x.id+')">지우기</button></div>'; }).join("");
+      h+='<div class="sub" style="margin-top:8px">개인 첨삭 '+(function(){ var o={}; ps.forEach(function(x){ o[x.student||("#"+x.id)]=1; }); return Object.keys(o).length; })()+'명 · 자료 '+ps.length+'개</div>'+ps.map(function(x){ return '<div class="dtf"><span class="dtk">개인</span><b>'+E(x.student||"-")+'</b><span class="sub" style="margin:0">'+E(x.label)+'</span><button class="mini" onclick="ccDtQr(\'f\','+x.id+')">📱 QR</button><button class="mini" onclick="ccDtSms(\'f\','+x.id+')">✉️ 문자</button><button class="mini" onclick="ccDtPhone('+x.id+')" title="이 학생 전화번호 (문자 받는 사람)">☎ '+((D.ph&&D.ph[x.student])?E(String(D.ph[x.student]).replace(/(\d{3})(\d{3,4})(\d{4})/,"$1-$2-$3")):'번호 적기')+'</button><a href="'+E(fileUrl(x.path))+'" target="_blank" rel="noopener" class="mini" style="text-decoration:none">열기</a><button class="mini" onclick="ccDtRep('+x.id+')" title="고친 파일로 바꾸기 — 주소(QR)는 그대로">🔁 바꾸기</button><button class="mini" onclick="ccDtDelF('+x.id+')">지우기</button></div>'; }).join("");
       h+='</div>';
     });
     h+='<input type="file" id="dtFile" multiple style="display:none" onchange="ccDtUpload(this)">';
@@ -12814,6 +12814,20 @@ var qrcode = function() {
     if(!ph){ var v=prompt("「"+nm+"」 학생의 휴대폰 번호를 적어 주세요\n(한 번 적으면 저장되어 다음부터는 묻지 않습니다 · 비우고 확인하면 받는 사람 없이 문자 앱만 엽니다)",""); if(v===null) return;
       if(String(v).trim()){ ph=phNorm(v); if(!ph){ alert("휴대폰 번호를 알아보지 못했습니다. 예: 010-1234-5678"); return; } var sv=ph; setTimeout(function(){ savePh(nm,sv).then(function(ok){ if(ok) draw(); }); },0); } }
     openSms(ph,"[1행2필 베리답안특강] "+nm+"님, "+(s2.title||"")+" 개인 첨삭이 올라왔습니다.\n아래 주소를 누르면 바로 열립니다.\n"+linkOf(f.token)); };
+  /* (2026-12-08) 🔁 바꾸기 — 같은 줄(같은 주소 · QR)에 고친 파일을 넣고 옛 파일은 저장소에서 지움 · 학생 이름은 그대로 */
+  window.ccDtRep=function(fid){ var f=findF(fid); if(!f) return;
+    var inp=document.createElement("input"); inp.type="file"; inp.style.display="none"; document.body.appendChild(inp);
+    inp.onchange=async function(){ var nf=inp.files&&inp.files[0]; inp.remove(); if(!nf) return;
+      if(nf.size>20*1024*1024){ alert("20MB가 넘는 파일은 올릴 수 없습니다."); return; }
+      if(!confirm("「"+(f.student?f.student+" · ":"")+f.label+"」을(를)\n「"+nf.name+"」(으)로 바꿉니다.\n이미 보낸 문자 주소 · QR은 그대로이고, 학생은 고친 파일을 보게 됩니다. 바꿀까요?")) return;
+      var ext=(/\.([A-Za-z0-9]{1,8})$/.exec(nf.name)||["","bin"])[1].toLowerCase(), path=f.session_id+"/"+rnd()+"."+ext, nm=nf.name.replace(/\.[^.]+$/,"").trim().slice(0,120)||f.label;
+      try{ var up=await S().storage.from(BUCKET).upload(path,nf,{contentType:nf.type||"application/octet-stream",upsert:false}); if(up.error) throw up.error;
+        var r=await S().from("cc_dt_files").update({path:path,label:nm}).eq("id",f.id); if(r.error){ try{ await S().storage.from(BUCKET).remove([path]); }catch(_){} throw r.error; }
+        try{ await S().storage.from(BUCKET).remove([f.path]); }catch(_){}
+        tst("바꿨습니다 — 주소(QR)는 그대로입니다"); }
+      catch(e){ alert("바꾸지 못했습니다 — "+(e.message||e)); }
+      reload(); };
+    inp.click(); };
   window.ccDtQr=function(kind,id){
     if(kind==="s"){ var s=findS(id); if(!s) return; D.qr={title:s.title+" — 회차 QR (공통 자료)",url:linkOf(s.token)}; }
     else { var f=findF(id); if(!f) return; var s2=findS(f.session_id)||{}; D.qr={title:(s2.title||"")+" — "+(f.student||"")+" 님 개인 QR",url:linkOf(f.token)}; }
