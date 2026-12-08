@@ -9083,13 +9083,18 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const T1=function(){ return ccISO(ccAddDays(ccToday(),1)); };
   const RS3=[["12","복습중심형","복습 3회"],["11","균형형","복습 2회"],["21","강의수강중심형","복습 1회"]];
   /* 한 단계를 학습스타일 r로 들으면 며칠 걸리는지 (노무사판 계산: ccPerDayS) */
-  const stDur=function(t,si,nm,N,r,v,st){ const rs=JSON.parse(JSON.stringify(v.rs||{})); rs[t]=Object.assign({},rs[t]||{}); rs[t][nm]=r;
+  let __sdC={};
+  const stDur=function(t,si,nm,N,r,v,st){ const ck=[t,si,N,r,st,v.wd,v.we,A.sh].join('|'); if(__sdC[ck]!=null) return __sdC[ck]; return (__sdC[ck]=stDur0(t,si,nm,N,r,v,st)); };
+  const stDur0=function(t,si,nm,N,r,v,st){ const rs=JSON.parse(JSON.stringify(v.rs||{})); rs[t]=Object.assign({},rs[t]||{}); rs[t][nm]=r;
     const vr=Object.assign({},v,{rm:"own",rs:rs}); let w=0; window.__ccSimV=vr;
     try{ for(let k=0;k<28;k++) w+=ccPerDayS(t,ccISO(ccAddDays(ccParse(st),k)),si,vr)||0; }catch(e){ console.warn(e); }
     window.__ccSimV=null; return w>0?Math.ceil(N/(w/28)):9999; };
   const tgtInit=function(t,v){ A.tgt=A.tgt||{}; if(A.tgt[t]&&Object.keys(A.tgt[t]).length) return; const o={}; let st=T1();
     rngStages(t).forEach(function(x){ const n=Math.min(900,stDur(t,x[0],x[1],x[2],ccStyleR(t,x[0],v),v,st)); const e=ccISO(ccAddDays(ccParse(st),n-1)); o[x[0]]=e; st=ccISO(ccAddDays(ccParse(e),1)); }); A.tgt[t]=o; };
-  const rngHTML=function(){ const v=profA();
+  /* (2026-12-08) 지금 고른 학습스타일 그대로 들으면 언제 끝나는지 — 단계 순서대로 이어서 */
+  const projEnd=function(t,v){ let st=T1(), e=null; rngStages(t).forEach(function(x){ const n=Math.min(900,stDur(t,x[0],x[1],x[2],ccStyleR(t,x[0],v),v,st)); e=ccISO(ccAddDays(ccParse(st),n-1)); st=ccISO(ccAddDays(ccParse(e),1)); }); return e; };
+  window.__nxProj=function(){ try{ const v=profA(); return ccTracks().map(function(t){ const ex=ccExamDate(t,ccToday()), dl=ccISO(ccAddDays(ex,-14)), e=projEnd(t,v); return {t:t,e:e,dl:dl,late:e?Math.round((ccParse(e)-ccParse(dl))/864e5):null}; }); }catch(e){ return []; } };
+  const rngHTML=function(){ const v=profA(); __sdC={};
     return ccTracks().map(function(t){ tgtInit(t,v); const ex=ccExamDate(t,ccToday()), dl=ccISO(ccAddDays(ex,-14)), L=rngStages(t), G=A.tgt[t];
       let h=(ccIsDual()?'<div style="font-weight:800;color:#0D1F3C;margin:6px 0">'+t+'</div>':''), st=T1(), last=null, bad=[];
       h+=L.map(function(x,i){ const si=x[0], nm=x[1], N=x[2], end=G[si]||st, okD=end>=st, D=okD?rngDays(st,end):0, cur=ccStyleR(t,si,v);
@@ -9109,12 +9114,18 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         if(okD){ last=end; st=ccISO(ccAddDays(ccParse(end),1)); }
         return row; }).join("");
       const late=last?Math.round((ccParse(last)-ccParse(dl))/864e5):null;
-      if(last&&late<=0&&!bad.length) h+='<div class="calc" style="background:#eef7f0;color:#2f7d4f">✅ 필수강의 완료 '+ccYMD(ccParse(last))+' — 시험 2주 전('+md(dl)+')'+(late===0?'에 맞춰 끝남':'보다 '+(-late)+'일 빠름')+'</div>';
-      else { if(last&&late>0) h+='<div class="calc" style="background:#fbeeee;color:#b0391f">⚠️ 필수강의 완료 '+ccYMD(ccParse(last))+' — 시험 2주 전('+md(dl)+')보다 '+late+'일 늦음</div>';
-        if(bad.length) h+='<div class="calc" style="background:#fbeeee;color:#b0391f">⚠️ 지금 학습스타일로는 '+bad.map(E).join(' · ')+'이 정한 기간을 넘습니다 — ✓ 표시된 학습스타일을 고르세요</div>'; }
+      { const pe=projEnd(t,v), pl=pe?Math.round((ccParse(pe)-ccParse(dl))/864e5):null, ok=pe&&pl<=0;   /* (2026-12-08) 학습스타일을 바꾸면 바로 바뀌는 예상 완료 */
+        if(!(pe===last&&!bad.length)) h+='<div class="calc nxProjBox" style="background:'+(ok?'#eef7f0':'#fbeeee')+';color:'+(ok?'#2f7d4f':'#b0391f')+';font-weight:800">📅 지금 고른 학습스타일 그대로 들으면 예상 완료 '+(pe?ccYMD(ccParse(pe)):'–')+' — 시험 2주 전('+md(dl)+')'+(pe?(pl===0?'에 맞춰 끝남':(pl<0?'보다 '+(-pl)+'일 빠름':'보다 '+pl+'일 늦음')):'')+'</div>'; }
+      if(last&&late<=0&&!bad.length) h+='<div class="calc nxProjBox" style="background:#eef7f0;color:#2f7d4f">✅ 필수강의 완료 '+ccYMD(ccParse(last))+' — 시험 2주 전('+md(dl)+')'+(late===0?'에 맞춰 끝남':'보다 '+(-late)+'일 빠름')+'</div>';
+      else { if(last&&late>0) h+='<div class="calc nxProjBox" style="background:#fbeeee;color:#b0391f">⚠️ 필수강의 완료 '+ccYMD(ccParse(last))+' — 시험 2주 전('+md(dl)+')보다 '+late+'일 늦음</div>';
+        if(bad.length) h+='<div class="calc nxProjBox" style="background:#fbeeee;color:#b0391f">⚠️ 지금 학습스타일로는 '+bad.map(E).join(' · ')+'이 정한 기간을 넘습니다 — ✓ 표시된 학습스타일을 고르세요</div>'; }
       return h; }).join(""); };
   window.nxWizTgt=function(t,si,val){ if(!val) return; A.tgt=A.tgt||{}; A.tgt[t]=A.tgt[t]||{}; A.tgt[t][si]=val; draw(); };
-  window.nxWizStyle=function(t,nm,r){ A.rm="own"; A.rs=A.rs?JSON.parse(JSON.stringify(A.rs)):{}; A.rs[t]=A.rs[t]||{}; try{ recInit(); }catch(e){} A.rs[t][nm]=r; A.rsOpen=false; draw(); };
+  window.nxWizStyle=function(t,nm,r){ A.rm="own"; A.rs=A.rs?JSON.parse(JSON.stringify(A.rs)):{}; A.rs[t]=A.rs[t]||{}; try{ recInit(); }catch(e){} A.rs[t][nm]=r; A.rsOpen=false; draw();
+    /* (2026-12-08) 바꾼 즉시 아래 「예상 완료」 칸이 반짝이고, 화면 아래쪽에 결과를 바로 알림 */
+    try{ document.querySelectorAll("#nxWiz .nxProjBox").forEach(function(el){ el.animate([{boxShadow:"0 0 0 4px #E8B93C"},{boxShadow:"0 0 0 0 transparent"}],{duration:1400}); });
+      const P=(window.__nxProj?__nxProj():[]).filter(function(x){ return x.t===t; })[0];
+      if(P&&P.e) toast("📅 "+nm+" 학습스타일 변경 → 예상 완료 "+ccYMD(ccParse(P.e))+" · 시험 2주 전보다 "+(P.late===0?"딱 맞음":(P.late<0?(-P.late)+"일 빠름":P.late+"일 늦음"))); }catch(e){} };
   /* 늦을 때 대안 */
   const rngAlt=function(t,v0,dl){ const ok=function(S){ const e=S.__done?endOf(S):null; return e&&e<=dl?e:null; };
     let h='<div style="border:1.5px solid #e6c9c9;border-radius:10px;padding:10px 12px;margin-top:8px;text-align:left;font-size:13px;color:#0D1F3C"><b>시험 2주 전('+md(dl)+')까지 끝내려면</b>';
