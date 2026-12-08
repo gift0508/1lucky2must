@@ -12727,6 +12727,7 @@ var qrcode = function() {
       var s=await sb.from("cc_dt_sessions").select("id,title,token,open,created_at").order("id",{ascending:false}); if(s.error) throw s.error;
       var f=await sb.from("cc_dt_files").select("id,session_id,kind,label,student,path,token,created_at").order("id",{ascending:true}); if(f.error) throw f.error;
       D.sessions=s.data||[]; D.files={}; (f.data||[]).forEach(function(x){ (D.files[x.session_id]=D.files[x.session_id]||[]).push(x); });
+      D.ph={}; try{ var pq=await sb.from("cc_dt_students").select("name,phone"); if(pq&&!pq.error) (pq.data||[]).forEach(function(x){ D.ph[x.name]=x.phone; }); else D.phErr=1; }catch(_){ D.phErr=1; }   /* (2026-12-08) 학생 전화번호 (문자 보내기) */
       draw();
     }catch(e){ b.innerHTML='<h3>🎓 베리답안특강</h3><div class="sub">불러오지 못했습니다 — '+E(window.ccErr?ccErr(e):(e.message||e))+'</div>'; }
   }
@@ -12741,14 +12742,14 @@ var qrcode = function() {
     D.sessions.forEach(function(s){
       var fs=D.files[s.id]||[], cm=fs.filter(function(x){ return x.kind==="common"; }), ps=fs.filter(function(x){ return x.kind==="personal"; });
       h+='<div class="dts'+(s.open?'':' closed')+'"><h4>'+E(s.title)+' <span class="dtk">'+(s.open?'배부 중':'배부 종료')+'</span></h4>'+
-        '<div class="dtrow"><button class="mini" onclick="ccDtQr(\'s\','+s.id+')">📱 회차 QR 보기</button>'+
+        '<div class="dtrow"><button class="mini" onclick="ccDtQr(\'s\','+s.id+')">📱 회차 QR 보기</button><button class="mini" onclick="ccDtSms(\'s\','+s.id+')">✉️ 회차 문자</button>'+
         '<button class="mini" onclick="ccDtPick('+s.id+',\'common\')">＋ 공통 자료 올리기</button>'+
         '<button class="mini" onclick="ccDtPick('+s.id+',\'personal\')">＋ 개인 첨삭 올리기 <small>· 파일 이름 = 학생 이름</small></button>'+
         (ps.length?'<button class="mini" onclick="ccDtPrintAll('+s.id+')">🖨 개인 QR 모두 인쇄</button>':'')+
         '<button class="mini" onclick="ccDtToggle('+s.id+')">'+(s.open?'배부 끝내기':'다시 배부하기')+'</button>'+
         '<button class="mini" onclick="ccDtDelS('+s.id+')">회차 지우기</button></div>';
       h+='<div class="sub">공통 자료 '+cm.length+'개</div>'+cm.map(function(x){ return '<div class="dtf"><span class="dtk">공통</span><b>'+E(x.label)+'</b><a href="'+E(fileUrl(x.path))+'" target="_blank" rel="noopener" class="mini" style="text-decoration:none">열기</a><button class="mini" onclick="ccDtDelF('+x.id+')">지우기</button></div>'; }).join("");
-      h+='<div class="sub" style="margin-top:8px">개인 첨삭 '+(function(){ var o={}; ps.forEach(function(x){ o[x.student||("#"+x.id)]=1; }); return Object.keys(o).length; })()+'명 · 자료 '+ps.length+'개</div>'+ps.map(function(x){ return '<div class="dtf"><span class="dtk">개인</span><b>'+E(x.student||"-")+'</b><span class="sub" style="margin:0">'+E(x.label)+'</span><button class="mini" onclick="ccDtQr(\'f\','+x.id+')">📱 QR</button><a href="'+E(fileUrl(x.path))+'" target="_blank" rel="noopener" class="mini" style="text-decoration:none">열기</a><button class="mini" onclick="ccDtDelF('+x.id+')">지우기</button></div>'; }).join("");
+      h+='<div class="sub" style="margin-top:8px">개인 첨삭 '+(function(){ var o={}; ps.forEach(function(x){ o[x.student||("#"+x.id)]=1; }); return Object.keys(o).length; })()+'명 · 자료 '+ps.length+'개</div>'+ps.map(function(x){ return '<div class="dtf"><span class="dtk">개인</span><b>'+E(x.student||"-")+'</b><span class="sub" style="margin:0">'+E(x.label)+'</span><button class="mini" onclick="ccDtQr(\'f\','+x.id+')">📱 QR</button><button class="mini" onclick="ccDtSms(\'f\','+x.id+')">✉️ 문자</button><button class="mini" onclick="ccDtPhone('+x.id+')" title="이 학생 전화번호 (문자 받는 사람)">☎ '+((D.ph&&D.ph[x.student])?E(String(D.ph[x.student]).replace(/(\d{3})(\d{3,4})(\d{4})/,"$1-$2-$3")):'번호 적기')+'</button><a href="'+E(fileUrl(x.path))+'" target="_blank" rel="noopener" class="mini" style="text-decoration:none">열기</a><button class="mini" onclick="ccDtDelF('+x.id+')">지우기</button></div>'; }).join("");
       h+='</div>';
     });
     h+='<input type="file" id="dtFile" multiple style="display:none" onchange="ccDtUpload(this)">';
@@ -12795,6 +12796,24 @@ var qrcode = function() {
     tst(ok+"개 올렸습니다"+(bad.length?" · 실패 "+bad.length+"개":"")); if(bad.length) alert("올리지 못한 파일:\n"+bad.join("\n"));
     reload();
   };
+  /* (2026-12-08) ✉️ 문자 보내기 — 갤탭 문자 앱을 열고 안내문 + QR 주소를 미리 채움 (QR 그림 대신 주소: 누르면 QR을 찍은 것과 같음)
+     · 개인: 저장한 전화번호가 있으면 받는 사람까지 채움 · 없으면 번호를 한 번 묻고 저장 · 회차: 받는 사람 없이 (단체방에 붙여 넣기) */
+  var phNorm=function(v){ v=String(v||"").replace(/\D/g,""); return /^01\d{8,9}$/.test(v)?v:""; };
+  var openSms=function(to,body){ var a=document.createElement("a"); a.href="sms:"+(to||"")+"?body="+encodeURIComponent(body); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500); };
+  var savePh=async function(name,ph){ try{ var r=await S().from("cc_dt_students").upsert({name:name,phone:ph,updated_at:new Date().toISOString()},{onConflict:"name"}); if(r.error) throw r.error; (D.ph=D.ph||{})[name]=ph; return true; }
+    catch(e){ alert("전화번호를 저장하지 못했습니다 — "+(e.message||e)+"\n(서버에 아직 없으면 dt_students_phone.sql 을 먼저 실행해 주세요)"); return false; } };
+  window.ccDtPhone=async function(fid){ var f=findF(fid); if(!f||!f.student) return; var cur=(D.ph||{})[f.student]||"";
+    var v=prompt("「"+f.student+"」 학생의 휴대폰 번호 (문자 받는 사람)\n지우려면 비우고 확인",cur); if(v===null) return; v=String(v).trim();
+    if(!v){ try{ var r=await S().from("cc_dt_students").delete().eq("name",f.student); if(r.error) throw r.error; delete D.ph[f.student]; tst("번호를 지웠습니다"); }catch(e){ alert(e.message||e); } draw(); return; }
+    var ph=phNorm(v); if(!ph){ alert("휴대폰 번호를 알아보지 못했습니다. 예: 010-1234-5678"); return; }
+    if(await savePh(f.student,ph)){ tst("「"+f.student+"」 번호를 저장했습니다"); draw(); } };
+  window.ccDtSms=async function(kind,id){
+    if(kind==="s"){ var s=findS(id); if(!s) return;
+      openSms("","[1행2필 베리답안특강] "+s.title+" 공통 자료입니다.\n아래 주소를 누르면 바로 열립니다.\n"+linkOf(s.token)); return; }
+    var f=findF(id); if(!f) return; var s2=findS(f.session_id)||{}, nm=f.student||"", ph=(D.ph||{})[nm]||"";
+    if(!ph){ var v=prompt("「"+nm+"」 학생의 휴대폰 번호를 적어 주세요\n(한 번 적으면 저장되어 다음부터는 묻지 않습니다 · 비우고 확인하면 받는 사람 없이 문자 앱만 엽니다)",""); if(v===null) return;
+      if(String(v).trim()){ ph=phNorm(v); if(!ph){ alert("휴대폰 번호를 알아보지 못했습니다. 예: 010-1234-5678"); return; } var sv=ph; setTimeout(function(){ savePh(nm,sv).then(function(ok){ if(ok) draw(); }); },0); } }
+    openSms(ph,"[1행2필 베리답안특강] "+nm+"님, "+(s2.title||"")+" 개인 첨삭이 올라왔습니다.\n아래 주소를 누르면 바로 열립니다.\n"+linkOf(f.token)); };
   window.ccDtQr=function(kind,id){
     if(kind==="s"){ var s=findS(id); if(!s) return; D.qr={title:s.title+" — 회차 QR (공통 자료)",url:linkOf(s.token)}; }
     else { var f=findF(id); if(!f) return; var s2=findS(f.session_id)||{}; D.qr={title:(s2.title||"")+" — "+(f.student||"")+" 님 개인 QR",url:linkOf(f.token)}; }
