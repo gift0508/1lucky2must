@@ -9160,7 +9160,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const prog=function(S){ return '<div class="prog">'+S.map(function(s,i){ return '<i class="'+(i<step?'on':'')+'"></i>'; }).join("")+'</div>'; };
   const draw=function(){
     const app=WZ&&WZ.querySelector(".stage"); if(!app) return; const S=stepsOf();
-    if(step===0){ app.innerHTML='<div class="intro" onclick="nxWizGo(1)"><div class="il il1">1행2필의 약속</div><div class="il il2">행정법목표점수돌파</div><h1 class="il il3">이제 <b>당신차례</b>입니다.</h1><div class="tap il4">화면을 눌러 시작하세요</div></div>';
+    if(step===0){ app.innerHTML='<div class="intro" onclick="nxWizGo(1)"><div class="il il1">1행2필의 약속</div><div class="il il2 nobold">행정법목표점수돌파</div><h1 class="il il3">이제 <b>당신차례</b>입니다.</h1><div class="tap il4">화면을 눌러 시작하세요</div></div>';
       /* 글씨마다 화면 한가운데(정면)에서 나타났다가 제자리로 — 약속은 위로 · 합격은 조금 위로 · 차례는 조금 아래로 */
       requestAnimationFrame(function(){ const it=app.querySelector(".intro"); if(!it) return; const vc=window.innerHeight/2;
         let prevBottom=-1e9;   /* 앞 글씨(이미 제자리)와 겹치지 않게: 시작 위치가 앞 글씨 아래쪽보다 위로 올라가지 않도록 */
@@ -14276,7 +14276,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
 })();
 </script>
 <style>#nxMine .pgw .pg{margin-top:18px}#nxMine .pgw .pk{position:relative}#nxMine .pgw .pk .prg{position:absolute;top:-17px;font-style:normal;font-size:11.5px;font-weight:800;color:#0D1F3C;white-space:nowrap}</style>
-<style>html body #nxWiz#nxWiz .intro .il2{font-weight:400!important;font-synthesis:none!important;-webkit-text-stroke:0!important;text-shadow:none!important}   /* (2026-12-08) Black Han Sans는 굵기가 하나뿐 — 가짜 굵게(700)로 획이 뭉개지던 것 막음 */
+<style>html body #nxWiz#nxWiz .intro .il2{font-family:"Nanum Brush Script",cursive!important;font-weight:400!important;letter-spacing:.04em!important;word-spacing:.15em;font-synthesis:none!important;-webkit-text-stroke:0!important;text-shadow:none!important}   /* (2026-12-08) Black Han Sans는 굵기가 하나뿐 — 가짜 굵게(700)로 획이 뭉개지던 것 막음 */
 #nxWiz .intro .il2{color:#1f5fbf!important;font-size:clamp(40px,8.6vw,112px)!important;letter-spacing:.03em!important;white-space:nowrap}</style>
 <script>
 /* ── 🎯 목표점수달성진단 (2026-11-23) — 첫 화면에서 정한 행정법 목표점수(100점 만점)와
@@ -16052,7 +16052,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
   function bgDark(el){ for(var e=el;e&&e.nodeType===1;e=e.parentElement){ var c=getComputedStyle(e).backgroundColor, m=c.match(/[\d.]+/g);
       if(m&&(m.length<4||+m[3]>0.5)){ var x=hsl(+m[0],+m[1],+m[2]); return x[2]<0.45; } } return false; }
   function fix(el,cs){
-    if((parseInt(cs.fontWeight,10)||400)<700&&!/Black Han Sans|Nanum Brush Script|Nanum Pen Script|Do Hyeon|Jua/.test(cs.fontFamily)) el.style.setProperty("font-weight","700","important");   /* (2026-12-08) 굵기가 하나뿐인 글꼴은 가짜 굵게로 획이 뭉개지므로 제외 */
+    if((parseInt(cs.fontWeight,10)||400)<700&&!(el.closest&&el.closest(".nobold"))&&!/Black Han Sans|Nanum Brush Script|Nanum Pen Script|Do Hyeon|Jua/.test(cs.fontFamily)) el.style.setProperty("font-weight","700","important");   /* (2026-12-08) 굵기가 하나뿐인 글꼴은 가짜 굵게로 획이 뭉개지므로 제외 */
     var m=cs.color.match(/[\d.]+/g); if(!m) return; var x=hsl(+m[0],+m[1],+m[2]), h=x[0], s=x[1], l=x[2];
     if(l>0.8||(m.length>3&&+m[3]<0.3)) return;          /* 흰 글씨(어두운 단추 위)·투명은 그대로 */
     if(bgDark(el)) return;
