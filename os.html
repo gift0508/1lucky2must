@@ -9353,7 +9353,7 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     '<li style="color:#1f6b3a;font-weight:700"><b>응시권</b> — 응시권은 선생님의 탁월한 사례형 문제풀이(정밀 실력진단)을 받으실 때 사용합니다. 그 밖에 간편 실력점검 답안 PDF 내려받기, 오답집 받기, 전체문제수록집 받기에도 쓸 수 있습니다.</li>'+
     '<li><b>시상 기준</b> — 그 달 공부시간이 <b>매월 4주 '+HOFMIN()+'시간 이상</b>인 수강생끼리 1~3위를 정합니다 (기준을 넘은 사람이 없으면 그 순위는 시상하지 않습니다)</li>'+
     '<li><b>운영</b> — 수강생이 소정의 인원 이상이 되면 명예의 전당을 운영합니다. 다만, 인원미달이라도 매월 4주 120시간 이상을 채우면 2장의 응시권을 시상합니다.</li>'+
-    '<li><b>이름</b> — 가운데 글자를 가리고, 순위와 시간만 보입니다</li></ul></details>'; };
+    '<li><b>이름</b> — 닉네임이 그대로 보입니다 (닉네임을 정하지 않은 수강생은 이름 가운데 글자를 가림) · 순위와 시간이 함께 보입니다</li></ul></details>'; };
   let D={last:null,cur:null,err:null,at:0,min:120,hs:null}, open=false;
   function HOFON(){ return !D.hs||D.hs.open!==false; }   /* (2026-11-28) 수강생 기준 인원 이상일 때만 운영 — 서버 cc_hof_status */
   function HOFMIN(){ return (D&&D.min)||120; }   /* (2026-11-28) 시상 최소 공부시간(시간) — 서버 cc_hof_min */
