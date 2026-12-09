@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
 <meta name="cc-build" content="2026-11-25h 수정노트_누적">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -8672,7 +8672,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     let wkRvTop='';
     if(day===0&&!window.ccViewUid){ let rvn0=0; try{ rvn0=ccRvNFor(o.t,o.si); }catch(e){}
       if(rvn0>0){ const nr0=!!RD("cc_nxnorv")[o.key], fin0=done||s>=S.length;
-        wkRvTop='<div class="rvrw rvtop" onclick="event.stopPropagation()"><div class="rvsel"><button type="button" class="'+(done&&!nr0?'on':'')+'" onclick="event.stopPropagation();nxNoRvTop(\''+J(o.key)+'\',false,'+(fin0?1:0)+')">복습필요</button><button type="button" class="'+(done&&nr0?'on':'')+'" onclick="event.stopPropagation();nxNoRvTop(\''+J(o.key)+'\',true,'+(fin0?1:0)+')">복습불필요</button></div>'+(done?'':'<span class="rvmust">※ 학습을 마치면 둘 중 하나를 선택</span>')+'</div>'; } }
+        wkRvTop='<div class="rvrw rvtop" onclick="event.stopPropagation()"><div class="rvsel"><button type="button" class="'+(done&&!nr0?'on':'')+'" onclick="event.stopPropagation();nxNoRvTop(\''+J(o.key)+'\',false,'+(fin0?1:0)+')">복습필요</button><button type="button" class="'+(done&&nr0?'on':'')+'" onclick="event.stopPropagation();nxNoRvTop(\''+J(o.key)+'\',true,'+(fin0?1:0)+')">복습불필요</button></div>'+(done?'':(cls==='tdy'?'<span class="rvmust">※ 학습을 마치면 둘 중 하나를 선택</span>':'<span class="rvmust rvph" aria-hidden="true">※ 학습을 마치면 둘 중 하나를 선택</span>'))+'</div>'; } }
     if(window.__nxDesk&&window.__nxDesk()){ h=h.replace('\u0000RVTOP\u0000',wkRvTop); } else { h=h.replace('\u0000RVTOP\u0000',''); h+=wkRvTop; }   /* (2026-12-08) 넓은 화면: [복습필요|복습불필요]를 강의명과 한 줄로 */
     if(day===0&&(done||s>=S.length)&&!window.ccViewUid&&!wkRvTop){ let rvn=0; try{ rvn=ccRvNFor(o.t,o.si); }catch(e){}
       if(rvn>0){ const nr=!!RD("cc_nxnorv")[o.key];   /* (2026-11-24) 둘 중 하나를 누르면 체크 */
@@ -8926,7 +8926,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   const NX_LOCK=["sel","oj","qb2","qb3"];
   const nxMenuOpen=function(k){ if(window.adminAuthed) return true; const v=(window.CC_STAGE_OPEN||{})["실전메뉴"]; return v===true||(v&&typeof v==="object"&&v[k]===true); };
   const nxLockMark=function(){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ const k=b.getAttribute("data-nx"); if(NX_LOCK.indexOf(k)>=0) b.classList.toggle("nxlock",!nxMenuOpen(k)); }); };
-  try{ const st=document.createElement("style"); st.textContent="#engmenu{display:flex!important;flex-wrap:wrap!important;align-items:center}#engmenu .nxbr{flex-basis:100%;height:0;margin:0;padding:0}#engmenu .nxtab.nxlock{opacity:.55}#engmenu .nxtab.nxlock::after{content:' · 준비중';color:#E8C66A;font-weight:800;font-size:.85em}"; document.head.appendChild(st); }catch(e){}
+  try{ const st=document.createElement("style"); st.textContent="#engmenu{display:flex!important;flex-wrap:wrap!important;align-items:center}#engmenu .nxbr{flex-basis:100%;height:0;margin:0;padding:0}#engmenu .nxtab.nxlock{display:none!important}"; document.head.appendChild(st); }catch(e){}
   document.addEventListener("click",function(e){ const b=e.target&&e.target.closest&&e.target.closest("#engmenu .nxtab"); if(!b) return; const k=b.getAttribute("data-nx"); if(NX_LOCK.indexOf(k)<0||nxMenuOpen(k)) return; e.stopPropagation(); e.preventDefault(); try{ toast("🔒 준비중입니다 — 열리면 바로 이용할 수 있습니다"); }catch(_){} },true);
   setInterval(nxLockMark,1500);
   const setNav=function(){ const em=document.getElementById("engmenu"); if(!em) return; if(em.getAttribute("data-nxnav")==="1"&&em.querySelector(".nxtab")) return;
@@ -16080,28 +16080,33 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
   function hsl(r,g,b){ r/=255; g/=255; b/=255; var mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, s=0, h=0;
     if(mx!==mn){ var d=mx-mn; s=l>0.5?d/(2-mx-mn):d/(mx+mn);
       h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4); h*=60; } return [h,s,l]; }
+  function bgHsl(el){ for(var e=el;e&&e.nodeType===1;e=e.parentElement){ var c=getComputedStyle(e).backgroundColor, m=c.match(/[\d.]+/g);
+      if(m&&(m.length<4||+m[3]>0.5)) return hsl(+m[0],+m[1],+m[2]); } return document.documentElement.getAttribute("data-theme")==="dark"?[220,0.6,0.14]:[0,0,1]; }
   function bgDark(el){ for(var e=el;e&&e.nodeType===1;e=e.parentElement){ var c=getComputedStyle(e).backgroundColor, m=c.match(/[\d.]+/g);
-      if(m&&(m.length<4||+m[3]>0.5)){ var x=hsl(+m[0],+m[1],+m[2]); return x[2]<0.45; } } return false; }
+      if(m&&(m.length<4||+m[3]>0.5)){ var x=hsl(+m[0],+m[1],+m[2]); return x[2]<0.45; } } return document.documentElement.getAttribute("data-theme")==="dark"; }   /* (2026-12-09) 칠한 바탕이 없으면 화면 바탕(어두운 화면=남색) 기준 */
   function fix(el,cs){
     if((parseInt(cs.fontWeight,10)||400)<700&&!(el.closest&&el.closest(".nobold"))&&!/Black Han Sans|Nanum Brush Script|Nanum Pen Script|Do Hyeon|Jua/.test(cs.fontFamily)) el.style.setProperty("font-weight","700","important");   /* (2026-12-08) 굵기가 하나뿐인 글꼴은 가짜 굵게로 획이 뭉개지므로 제외 */
     var m=cs.color.match(/[\d.]+/g); if(!m) return; var x=hsl(+m[0],+m[1],+m[2]), h=x[0], s=x[1], l=x[2];
-    if(l>0.8||(m.length>3&&+m[3]<0.3)) return;          /* 흰 글씨(어두운 단추 위)·투명은 그대로 */
+    if(m.length>3&&+m[3]<0.3) return;                    /* 투명은 그대로 */
+    if(l>0.8){ var bh=bgHsl(el); if(bh&&bh[2]>0.85&&bh[1]<0.5){ if(cs.color!=="rgb(0, 0, 0)"){ el.style.setProperty("color","rgb(0,0,0)","important"); el.__rgbC=1; } } return; }   /* 흰 글씨는 그대로 — 단, 흰 바탕 위 흰 글씨(어두운 화면용 글씨가 흰 칸에 들어간 경우)는 검정 (2026-12-09) */
     if(bgDark(el)) return;
     var nc;
-    if(el.closest&&el.closest(".brand,.gbrand")&&!(s<0.25&&l>0.3)){ if(cs.color!==G) el.style.setProperty("color",G,"important"); return; }   /* (2026-12-03) 사이트 제목줄은 초록 */
+    if(el.closest&&el.closest(".brand,.gbrand")&&!(s<0.25&&l>0.3)){ if(cs.color!==G){ el.style.setProperty("color",G,"important"); el.__rgbC=1; } return; }   /* (2026-12-03) 사이트 제목줄은 초록 */
     if(s<0.25||l<0.22) nc="rgb(0,0,0)";                    /* 회색·남색처럼 어두운 기본색 → 검정 */
     else if(h<25||h>=300) nc=R;                            /* 빨강 계열 → 빨강 */
     else if(h<75) nc=B;                                    /* 금색·갈색·주황 계열 → 파랑 (2026-12-03) */
     else if(h<170) nc=G;                                   /* 초록 계열 → 초록 */
     else nc=B;                                             /* 하늘·파랑·보라 → 파랑 */
-    if(cs.color!==nc) el.style.setProperty("color",nc,"important");
+    if(cs.color!==nc){ el.style.setProperty("color",nc,"important"); el.__rgbC=1; }
   }
   function run(root){ var L=(root||document).querySelectorAll("body, body *"); for(var i=0;i<L.length;i++){ var el=L[i];
       if(el.__rgbOK) continue; var t=el.tagName; if(t==="SCRIPT"||t==="STYLE"||t==="SVG"||t==="svg"||t==="PATH"||t==="path"||t==="IMG"||t==="CANVAS") continue;
-      el.__rgbOK=1; try{ fix(el,getComputedStyle(el)); }catch(e){} } }
+      el.__rgbOK=1; try{ if(el.__rgbC){ el.style.removeProperty("color"); el.__rgbC=0; } fix(el,getComputedStyle(el)); }catch(e){} } }   /* (2026-12-09) 다시 판단할 때는 이 규칙이 넣었던 색을 먼저 지움 (단추가 켜짐→꺼짐으로 바탕이 바뀐 경우 등) */
   var q=0; function sch(){ if(q) return; q=setTimeout(function(){ q=0; run(document); },120); }
-  function boot(){ run(document); try{ new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==="attributes"&&m.target&&m.target.nodeType===1){ m.target.__rgbOK=0; var k=m.target.querySelectorAll("*"); for(var i=0;i<k.length;i++) k[i].__rgbOK=0; } }); sch(); })
-      .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]}); }catch(e){} }
+  function boot(){ run(document); try{ new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==="attributes"&&m.attributeName==="data-theme"){ var A=document.querySelectorAll("body, body *"); for(var j=0;j<A.length;j++){ if(A[j].__rgbC){ try{ A[j].style.removeProperty("color"); }catch(e){} A[j].__rgbC=0; } A[j].__rgbOK=0; } }   /* (2026-12-09) 밝은/어두운 화면이 바뀌면 이 규칙이 넣은 글씨색을 지우고 새 바탕 기준으로 다시 판단 */
+        if(m.type==="attributes"&&m.target&&m.target.nodeType===1){ (function(T){ setTimeout(function(){ T.__rgbOK=0; var z=T.querySelectorAll("*"); for(var i=0;i<z.length;i++) z[i].__rgbOK=0; sch(); },700); })(m.target);   /* (2026-12-09) 바탕색 전환 효과(transition)가 끝난 뒤 한 번 더 판단 */
+          m.target.__rgbOK=0; var k=m.target.querySelectorAll("*"); for(var i=0;i<k.length;i++) k[i].__rgbOK=0; } }); sch(); })
+      .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","data-theme"]}); }catch(e){} }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot(); }
   window.ccRgbApply=rgbApply; rgbApply(window);
   /* 학습 엔진·요약 창(iframe)에도 같은 규칙 */
@@ -16374,9 +16379,33 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     P+" .it .rvrw.rvtop>.rvsel{margin:0;flex:0 0 200px;width:200px}"+
     P+" .it .rvrw .rvmust{white-space:normal;width:96px;line-height:1.25;margin-left:8px}"+
     "}"+
-    "@media (min-width:1800px){html body .wrap{max-width:1240px;zoom:1.45}}";
+    "@media (min-width:1800px){html body .wrap{max-width:1240px;zoom:1.45}}"+
+    "html body #nxMine#nxMine .rvrw .rvmust.rvph{display:none!important}"+
+    "@media (min-width:1280px){html body #nxMine#nxMine .it .rvrw .rvmust.rvph{display:inline-block!important;visibility:hidden!important}}";   /* (2026-12-09) 오늘 아닌 줄: 안내 문구 자리만 비워 단추 줄맞춤 */
   var st=document.createElement("style"); st.id="nxDeskCss"; st.textContent=css; document.head.appendChild(st);
 })();
 </script>
+<script>
+/* (2026-12-09) 새 판을 올리면 이 브라우저에 남은 옛 사이트 자료를 스스로 정리
+   · 진도(서버 동기화 키)는 로그인 때 서버에서 다시 받으므로 그대로 둠
+   · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
+   · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
+(function(){
+  var OS_BUILD="2026-12-09a", BK="os_build";
+  try{
+    var old=localStorage.getItem(BK);
+    if(old===OS_BUILD) return;
+    var keep=function(k){ return /^sb-/.test(k)||k==="nm_theme"||/unsent|_bak|draft/i.test(k)||k===BK||(window.CC&&CC.isSync&&CC.isSync(k)); };
+    var del=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&!keep(k)) del.push(k); }
+    del.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    try{ sessionStorage.clear(); }catch(e){}
+    try{ if(window.caches&&caches.keys) caches.keys().then(function(ks){ ks.forEach(function(n){ caches.delete(n); }); }); }catch(e){}
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }); }catch(e){}
+    localStorage.setItem(BK,OS_BUILD);
+    console.info("[행정법 학습OS] 새 판("+OS_BUILD+") — 옛 자료 "+del.length+"개 정리");
+  }catch(e){}
+})();
+</script>
+<style>/* (2026-12-09) 어두운 화면: 홈 인사 두 줄이 남색 바탕에 묻히지 않게 */html[data-theme="dark"] #nxWelcome>div{color:#EEF2FA!important}html[data-theme="dark"] #nxWelcome>div+div{color:#E8C66A!important}</style>
 </body>
 </html>
