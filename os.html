@@ -16374,8 +16374,8 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
   try{ if(MQ&&MQ.addEventListener) MQ.addEventListener("change",function(){ try{ if(window.nxRender) nxRender(); }catch(e){} }); }catch(e){}
   var P="html body #nxMine#nxMine";
   var css="@media (min-width:1280px){"+
-    "html body .wrap{max-width:1240px;zoom:1.3}"+
-    "html body .wrap #chat,html body .wrap #upmodal,html body .wrap #fab{zoom:0.7692}"+   /* (2026-12-09) 화면에 붙박이(fixed)로 뜨는 질문함·창은 확대를 되돌려 화면 밖으로 넘치지 않게 */   /* (2026-12-08) 홈 등 모든 화면: 넓은 화면은 1.3배 · 「나의 학습」도 이 배율을 그대로 씀 */
+    "html body .wrap{max-width:1240px;zoom:var(--osz,1)}"+
+    "html body .wrap #chat,html body .wrap #upmodal,html body .wrap #fab,html body .wrap iframe{zoom:var(--osi,1)}"+   /* (2026-12-09) 화면에 붙박이(fixed)로 뜨는 질문함·창은 확대를 되돌려 화면 밖으로 넘치지 않게 */   /* (2026-12-08) 홈 등 모든 화면: 넓은 화면은 1.3배 · 「나의 학습」도 이 배율을 그대로 씀 */
     P+" .it{align-items:center;padding:9px 12px}"+
     P+" .it>span.chev{padding-top:0}"+
     P+" .it small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
@@ -16383,10 +16383,16 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     P+" .it .rvrw.rvtop>.rvsel{margin:0;flex:0 0 200px;width:200px}"+
     P+" .it .rvrw .rvmust{white-space:normal;width:96px;line-height:1.25;margin-left:8px}"+
     "}"+
-    "@media (min-width:1800px){html body .wrap{max-width:1240px;zoom:1.45}html body .wrap #chat,html body .wrap #upmodal,html body .wrap #fab{zoom:0.6897}}"+
+
     "html body #nxMine#nxMine .rvrw .rvmust.rvph{display:none!important}"+
     "@media (min-width:1280px){html body #nxMine#nxMine .it .rvrw .rvmust.rvph{display:inline-block!important;visibility:hidden!important}}";   /* (2026-12-09) 오늘 아닌 줄: 안내 문구 자리만 비워 단추 줄맞춤 */
   var st=document.createElement("style"); st.id="nxDeskCss"; st.textContent=css; document.head.appendChild(st);
+  /* (2026-12-09) 확대 배율은 화면 가로와 세로를 함께 봄 — 세로가 낮은 화면(노트북 등)은 덜 키워서 위아래 스크롤을 줄임
+     배율 = 가로/1100 과 세로/800 중 작은 값 (1 ~ 1.45 사이) · 붙박이 창·학습도구 화면(iframe)은 확대를 되돌림 */
+  function osZoom(){ var W=window.innerWidth||1, H=window.innerHeight||1, z=1;
+    if(W>=1280){ z=Math.min(W/1100,H/800); z=Math.max(1,Math.min(1.45,z)); z=Math.round(z*100)/100; }
+    var R=document.documentElement.style; R.setProperty("--osz",String(z)); R.setProperty("--osi",String(Math.round(10000/z)/10000)); }
+  osZoom(); var _zt=0; window.addEventListener("resize",function(){ clearTimeout(_zt); _zt=setTimeout(osZoom,150); });
 })();
 </script>
 <script>
@@ -16395,7 +16401,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09c", BK="os_build";
+  var OS_BUILD="2026-12-09d", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
