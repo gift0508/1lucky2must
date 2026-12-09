@@ -15180,6 +15180,7 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
   css.replaceSync('html body #qxStu{position:fixed;inset:0;z-index:2147482000;background:rgba(10,18,32,.55);overflow:auto;padding:28px 12px}'+
    'html body #qxStu .w{max-width:620px;margin:0 auto;background:#fff;color:#1d2433;border-radius:14px;padding:18px 20px}'+
    'html body #qxStu .h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}'+
+   'html body #qxStu .xf{position:fixed;top:12px;right:14px;z-index:2147482001;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:10px;padding:10px 16px;background:#0b5cad;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}'+
    'html body #qxStu .h b{font-size:18px}html body #qxStu .x{font:inherit;border:0;background:#f1f2f4;border-radius:8px;padding:6px 10px;cursor:pointer}'+
    'html body #qxStu .sb{color:#6b7280;font-size:13.5px;line-height:1.6;margin-top:2px}'+
    'html body #qxStu .dy{display:flex;gap:6px;margin:14px 0 8px;flex-wrap:wrap}'+
@@ -15220,11 +15221,11 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     var STS=((window.CC_STAGES&&CC_STAGES[o.t])||[]).filter(function(st){ return X[o.l]&&X[o.l][st]; }), MX=(X[o.l]&&X[o.l][o.stage])||o.lecNo, LS=[]; for(var k=1;k<=MX;k++) LS.push(k);
     var sw=SUBS.length?'<div class="sw"><select id="qxSs">'+SUBS.map(function(x){ return '<option'+(x===o.l?' selected':'')+'>'+E(x)+'</option>'; }).join("")+'</select><select id="qxSt">'+STS.map(function(x){ return '<option'+(x===o.stage?' selected':'')+'>'+E(x)+'</option>'; }).join("")+'</select><select id="qxSl">'+LS.map(function(x){ return '<option value="'+x+'"'+(x===o.lecNo?' selected':'')+'>'+x+'강</option>'; }).join("")+'</select></div>':'';
     var exs='<div class="dy" style="margin:10px 0 0">'+EXL.map(function(x){ return '<button data-ex="'+x+'" class="'+(x===o.ex?"on":"")+'">'+E(exLabel(x))+' 수험생</button>'; }).join("")+'</div>';
-    bx.innerHTML='<div class="w"><div class="h"><div><div class="sb">👀 수강생 화면 · '+E(exLabel(o.ex))+' 수험생의 나의 학습</div><b>'+E(o.l)+' · '+E(o.stage)+' '+ccLecTxt(o.l,o.stage,o.lecNo)+'</b></div><button class="x" id="qxSx">✕</button></div>'+exs+sw+
+    bx.innerHTML='<div class="w"><div class="h"><div><div class="sb">👀 수강생 화면 · '+E(exLabel(o.ex))+' 수험생의 나의 학습</div><b>'+E(o.l)+' · '+E(o.stage)+' '+ccLecTxt(o.l,o.stage,o.lecNo)+'</b></div><button class="x" id="qxSx">✕</button></div><button class="xf" id="qxSx2">✕ 콘텐츠 현황으로</button>'+exs+sw+
       '<div class="dy">'+[[0,"오늘 (강의 날)"],[2,"+2일 복습"],[6,"+6일 복습"],[14,"+14일 복습"]].map(function(d){ return '<button data-d="'+d[0]+'" class="'+(d[0]===day?"on":"")+'">'+d[1]+'</button>'; }).join("")+'</div>'+
       (S.length?S.map(function(x,i){ return '<div class="st'+(CUR.done[day+"|"+i]?" dn":"")+'" data-i="'+i+'"><i>'+(CUR.done[day+"|"+i]?"✓":(i+1))+'</i>'+E(x[0])+' '+E(x[1])+'</div>'; }).join(""):'<div class="tp">이 날에는 칸이 없습니다.</div>')+
       '<div class="tp">수강생 「나의 학습」의 이 강의 칸과 같은 순서 · 같은 도구입니다. 칸을 누르면 그 도구가 열리고, 왼쪽 아래 「← 수강생 화면 목록으로」를 누르면 이 목록으로 돌아오고, 위의 분야 · 단계 · 강을 바꾸면 다른 과목도 볼 수 있습니다. 진도는 저장하지 않습니다.</div></div>';
-    document.getElementById("qxSx").onclick=function(){ bx.style.display="none"; back().style.display="none"; CUR=null; EX=null; PV=null; };
+    document.getElementById("qxSx").onclick=function(){ bx.style.display="none"; back().style.display="none"; CUR=null; EX=null; PV=null; }; document.getElementById("qxSx2").onclick=document.getElementById("qxSx").onclick; bx.onclick=function(e){ if(e.target===bx) document.getElementById("qxSx").onclick(); };
     var ss=document.getElementById("qxSs"), st=document.getElementById("qxSt"), sl=document.getElementById("qxSl");
     [].forEach.call(bx.querySelectorAll("[data-ex]"),function(b){ b.onclick=function(){ var ex=b.getAttribute("data-ex"); if(ex===o.ex) return; EX=ex; qxStu(dataT(ex),o.l,o.stage,o.lecNo); }; });
     if(ss) ss.onchange=function(){ var l=ss.value, a=X[l]||{}, s2=a[o.stage]?o.stage:(((window.CC_STAGES&&CC_STAGES[o.t])||[]).filter(function(z){ return a[z]; })[0]||o.stage); qxStu(o.t,l,s2,1); };
@@ -15232,10 +15233,14 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     if(sl) sl.onchange=function(){ qxStu(o.t,o.l,o.stage,+sl.value); };
     [].forEach.call(bx.querySelectorAll(".dy button[data-d]"),function(b){ b.onclick=function(){ CUR.day=+b.getAttribute("data-d"); draw(); }; });
     [].forEach.call(bx.querySelectorAll(".st"),function(el){ el.onclick=function(){ var i=+el.getAttribute("data-i"), x=S[i]; CUR.done[day+"|"+i]=1;
-      bx.style.display="none"; back().style.display="block";
+      bx.style.display="none"; back().style.display="block"; CUR.seen=false; CUR.t0=Date.now();
       window.__nxPending=false; window.__nxLast=null;
       try{ window.__nxR(o,day,x[2]); }catch(e){ alert("이 칸을 열지 못했습니다 — "+(e&&e.message||e)); draw(); } }; });
   }
+  /* (2026-12-09) 칸(도구)을 보고 닫으면 저절로 이 강의 칸 목록으로 돌아옴 — 처음부터 다시 찾아 들어가지 않게 */
+  setInterval(function(){ try{ if(!CUR) return; var bx=document.getElementById("qxStu"); if(!bx||bx.style.display!=="none") return;
+      var ev=document.getElementById("engview"), on=(ev&&ev.classList.contains("open"))||!!document.getElementById("nmMemo");
+      if(on){ CUR.seen=true; return; } if(CUR.seen||(Date.now()-(CUR.t0||0))>4000){ if(CUR.seen) draw(); } }catch(e){} },400);
   window.qxStu=function(t,l,st,lec){
     if(!window.adminAuthed){ alert("관리자로 로그인해야 합니다."); return; }
     if(t==="노무사"||t==="감정평가사"){ EX=t; t="5급공채"; }   /* 탐색기의 노무사 · 감정평가사 줄 = 화면 차수는 5급공채, 시험은 그 시험 */
@@ -16401,7 +16406,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09k", BK="os_build";
+  var OS_BUILD="2026-12-09m", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
