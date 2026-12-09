@@ -3252,7 +3252,7 @@ window.ccMissionRefresh=function(){ try{ openEngine('mission',true); }catch(e){}
 window.CC_STAGE_OPEN=window.CC_STAGE_OPEN||{};
 /* (2026-12-01) 시험영역별 공개: {"답안작성원리강의@5급공채":{…}} 가 있으면 그 강좌(변시 · 5급공채 — 노무사 · 감평은 5급공채와 같은 강의)는 그것을 먼저 따름 */
 /* (2026-12-08) 단계별 오픈 예정 시기 — 「🔒 준비중」 칸과 안내에 보임 */
-window.CC_OPEN_AT={"답안작성원리강의":{"변시":"5월 오픈 예정","*":"12월 말 오픈 예정"},"답안작성강의":{"변시":"6월 오픈 예정","*":"1월 말 오픈 예정"},"최신판례특강":{"*":"4월 중순 오픈 예정"}};
+window.CC_OPEN_AT={"답안작성원리강의":{"변시":"5월 오픈 예정","*":"부분오픈 중(교재는 12월말 출간예정)"},"답안작성강의":{"변시":"6월 오픈 예정","*":"1월 말 오픈 예정"},"최신판례특강":{"*":"4월 중순 오픈 예정"}};
 window.ccOpenAt=function(stage,t){ try{ var m=(window.CC_OPEN_AT||{})[stage]; if(!m) return ""; t=t||((typeof TRACK!=="undefined"&&TRACK)||"변시"); return m[t]||m["*"]||""; }catch(e){ return ""; } };
 window.ccStageOpen=function(stage,subj,lec,t){ if(stage==="기본이론강의") return true; var SO=window.CC_STAGE_OPEN||{}, v=(t&&SO[stage+"@"+t]!=null)?SO[stage+"@"+t]:SO[stage]; if(v===true) return true;
   if(typeof v==="number") return (+lec||0)<=v; if(v&&typeof v==="object"){ var n=v[subj]; return n===true||(typeof n==="number"&&(+lec||0)<=n); } return false; };
@@ -16401,7 +16401,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09j", BK="os_build";
+  var OS_BUILD="2026-12-09k", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
