@@ -13971,6 +13971,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
       m.addEventListener("click",function(e){ if(e.target===m) ccBookPdfClose(); }); document.body.appendChild(m); }
     m.innerHTML='<div class="sh"><div class="hd"><b>📄 '+E(b.n)+' · PDF</b><button onclick="ccBookPdfClose()" aria-label="닫기">×</button></div>'+
       '<p class="sub">PDF는 목차별 낱권으로 판매합니다 · 네이버 스마트스토어 · '+(n?('지금 '+n+'권 판매 중 / 전체 '+P.length+'권'):'아직 판매 중인 낱권이 없습니다')+'</p>'+
+      '<div class="howto" style="margin:4px 0 14px;padding:12px 14px;border:1.5px solid #E8B93C;border-radius:12px;background:#FFF9E6!important;color:#0D1F3C!important;font-size:14px;line-height:1.75"><b style="display:block;margin-bottom:4px;font-size:15px">📌 이용방법</b>1. 가장 먼저 자신이 pdf를 받을 이메일 주소를 기입한다.<br>2. 바로 밑에서 자신이 필요로 하는 pdf자료를 선택한다.<br>3. 밑으로 가서 결제하기를 누른다.<br>4. 영업일기준 2일 이내에 pdf를 이메일주소로 받는다.</div>'+   /* (2026-12-09) PDF 창 상단 이용방법 */
       (function(){ var h='', last=null; P.forEach(function(x){ if(x.grp&&x.grp!==last){ last=x.grp; h+='<div class="gp">'+E(x.grp)+'</div>'; } h+='<div class="it"><span>'+E(x.t)+'</span>'+(x.u?'<a href="'+E(x.u)+'" target="_blank" rel="noopener">PDF 구매</a>':'<i>준비 중</i>')+'</div>'; }); return h; })()+'</div>';
     requestAnimationFrame(function(){ m.classList.add("on"); }); };
   window.ccBookPdfClose=function(){ var m=document.getElementById("bkSheet"); if(m) m.classList.remove("on"); };
@@ -16084,26 +16085,28 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
       if(m&&(m.length<4||+m[3]>0.5)) return hsl(+m[0],+m[1],+m[2]); } return document.documentElement.getAttribute("data-theme")==="dark"?[220,0.6,0.14]:[0,0,1]; }
   function bgDark(el){ for(var e=el;e&&e.nodeType===1;e=e.parentElement){ var c=getComputedStyle(e).backgroundColor, m=c.match(/[\d.]+/g);
       if(m&&(m.length<4||+m[3]>0.5)){ var x=hsl(+m[0],+m[1],+m[2]); return x[2]<0.45; } } return document.documentElement.getAttribute("data-theme")==="dark"; }   /* (2026-12-09) 칠한 바탕이 없으면 화면 바탕(어두운 화면=남색) 기준 */
+  function setC(el,c){ if(!el.__rgbC){ el.__rgbO=[el.style.getPropertyValue("color"),el.style.getPropertyPriority("color")]; } el.style.setProperty("color",c,"important"); el.__rgbC=1; }   /* (2026-12-09) 원래 글씨색을 기억해 두고 칠함 */
+  function undoC(el){ if(!el.__rgbC) return; var o=el.__rgbO||["",""]; try{ if(o[0]) el.style.setProperty("color",o[0],o[1]); else el.style.removeProperty("color"); }catch(e){} el.__rgbC=0; }   /* 원래 글씨색으로 되돌림 */
   function fix(el,cs){
     if((parseInt(cs.fontWeight,10)||400)<700&&!(el.closest&&el.closest(".nobold"))&&!/Black Han Sans|Nanum Brush Script|Nanum Pen Script|Do Hyeon|Jua/.test(cs.fontFamily)) el.style.setProperty("font-weight","700","important");   /* (2026-12-08) 굵기가 하나뿐인 글꼴은 가짜 굵게로 획이 뭉개지므로 제외 */
     var m=cs.color.match(/[\d.]+/g); if(!m) return; var x=hsl(+m[0],+m[1],+m[2]), h=x[0], s=x[1], l=x[2];
     if(m.length>3&&+m[3]<0.3) return;                    /* 투명은 그대로 */
-    if(l>0.8){ var bh=bgHsl(el); if(bh&&bh[2]>0.85&&bh[1]<0.5){ if(cs.color!=="rgb(0, 0, 0)"){ el.style.setProperty("color","rgb(0,0,0)","important"); el.__rgbC=1; } } return; }   /* 흰 글씨는 그대로 — 단, 흰 바탕 위 흰 글씨(어두운 화면용 글씨가 흰 칸에 들어간 경우)는 검정 (2026-12-09) */
+    if(l>0.8){ var bh=bgHsl(el); if(bh&&bh[2]>0.85&&bh[1]<0.5){ if(cs.color!=="rgb(0, 0, 0)") setC(el,"rgb(0,0,0)"); } return; }   /* 흰 글씨는 그대로 — 단, 흰 바탕 위 흰 글씨(어두운 화면용 글씨가 흰 칸에 들어간 경우)는 검정 (2026-12-09) */
     if(bgDark(el)) return;
     var nc;
-    if(el.closest&&el.closest(".brand,.gbrand")&&!(s<0.25&&l>0.3)){ if(cs.color!==G){ el.style.setProperty("color",G,"important"); el.__rgbC=1; } return; }   /* (2026-12-03) 사이트 제목줄은 초록 */
+    if(el.closest&&el.closest(".brand,.gbrand")&&!(s<0.25&&l>0.3)){ if(cs.color!==G) setC(el,G); return; }   /* (2026-12-03) 사이트 제목줄은 초록 */
     if(s<0.25||l<0.22) nc="rgb(0,0,0)";                    /* 회색·남색처럼 어두운 기본색 → 검정 */
     else if(h<25||h>=300) nc=R;                            /* 빨강 계열 → 빨강 */
     else if(h<75) nc=B;                                    /* 금색·갈색·주황 계열 → 파랑 (2026-12-03) */
     else if(h<170) nc=G;                                   /* 초록 계열 → 초록 */
     else nc=B;                                             /* 하늘·파랑·보라 → 파랑 */
-    if(cs.color!==nc){ el.style.setProperty("color",nc,"important"); el.__rgbC=1; }
+    if(cs.color!==nc) setC(el,nc);
   }
   function run(root){ var L=(root||document).querySelectorAll("body, body *"); for(var i=0;i<L.length;i++){ var el=L[i];
       if(el.__rgbOK) continue; var t=el.tagName; if(t==="SCRIPT"||t==="STYLE"||t==="SVG"||t==="svg"||t==="PATH"||t==="path"||t==="IMG"||t==="CANVAS") continue;
-      el.__rgbOK=1; try{ if(el.__rgbC){ el.style.removeProperty("color"); el.__rgbC=0; } fix(el,getComputedStyle(el)); }catch(e){} } }   /* (2026-12-09) 다시 판단할 때는 이 규칙이 넣었던 색을 먼저 지움 (단추가 켜짐→꺼짐으로 바탕이 바뀐 경우 등) */
+      el.__rgbOK=1; try{ undoC(el); fix(el,getComputedStyle(el)); }catch(e){} } }   /* (2026-12-09) 다시 판단할 때는 이 규칙이 넣었던 색을 먼저 지움 (단추가 켜짐→꺼짐으로 바탕이 바뀐 경우 등) */
   var q=0; function sch(){ if(q) return; q=setTimeout(function(){ q=0; run(document); },120); }
-  function boot(){ run(document); try{ new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==="attributes"&&m.attributeName==="data-theme"){ var A=document.querySelectorAll("body, body *"); for(var j=0;j<A.length;j++){ if(A[j].__rgbC){ try{ A[j].style.removeProperty("color"); }catch(e){} A[j].__rgbC=0; } A[j].__rgbOK=0; } }   /* (2026-12-09) 밝은/어두운 화면이 바뀌면 이 규칙이 넣은 글씨색을 지우고 새 바탕 기준으로 다시 판단 */
+  function boot(){ run(document); try{ new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==="attributes"&&m.attributeName==="data-theme"){ var A=document.querySelectorAll("body, body *"); for(var j=0;j<A.length;j++){ undoC(A[j]); A[j].__rgbOK=0; } }   /* (2026-12-09) 밝은/어두운 화면이 바뀌면 이 규칙이 넣은 글씨색을 지우고 새 바탕 기준으로 다시 판단 */
         if(m.type==="attributes"&&m.target&&m.target.nodeType===1){ (function(T){ setTimeout(function(){ T.__rgbOK=0; var z=T.querySelectorAll("*"); for(var i=0;i<z.length;i++) z[i].__rgbOK=0; sch(); },700); })(m.target);   /* (2026-12-09) 바탕색 전환 효과(transition)가 끝난 뒤 한 번 더 판단 */
           m.target.__rgbOK=0; var k=m.target.querySelectorAll("*"); for(var i=0;i<k.length;i++) k[i].__rgbOK=0; } }); sch(); })
       .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","data-theme"]}); }catch(e){} }
@@ -16371,7 +16374,8 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
   try{ if(MQ&&MQ.addEventListener) MQ.addEventListener("change",function(){ try{ if(window.nxRender) nxRender(); }catch(e){} }); }catch(e){}
   var P="html body #nxMine#nxMine";
   var css="@media (min-width:1280px){"+
-    "html body .wrap{max-width:1240px;zoom:1.3}"+   /* (2026-12-08) 홈 등 모든 화면: 넓은 화면은 1.3배 · 「나의 학습」도 이 배율을 그대로 씀 */
+    "html body .wrap{max-width:1240px;zoom:1.3}"+
+    "html body .wrap #chat,html body .wrap #upmodal,html body .wrap #fab{zoom:0.7692}"+   /* (2026-12-09) 화면에 붙박이(fixed)로 뜨는 질문함·창은 확대를 되돌려 화면 밖으로 넘치지 않게 */   /* (2026-12-08) 홈 등 모든 화면: 넓은 화면은 1.3배 · 「나의 학습」도 이 배율을 그대로 씀 */
     P+" .it{align-items:center;padding:9px 12px}"+
     P+" .it>span.chev{padding-top:0}"+
     P+" .it small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
@@ -16379,7 +16383,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     P+" .it .rvrw.rvtop>.rvsel{margin:0;flex:0 0 200px;width:200px}"+
     P+" .it .rvrw .rvmust{white-space:normal;width:96px;line-height:1.25;margin-left:8px}"+
     "}"+
-    "@media (min-width:1800px){html body .wrap{max-width:1240px;zoom:1.45}}"+
+    "@media (min-width:1800px){html body .wrap{max-width:1240px;zoom:1.45}html body .wrap #chat,html body .wrap #upmodal,html body .wrap #fab{zoom:0.6897}}"+
     "html body #nxMine#nxMine .rvrw .rvmust.rvph{display:none!important}"+
     "@media (min-width:1280px){html body #nxMine#nxMine .it .rvrw .rvmust.rvph{display:inline-block!important;visibility:hidden!important}}";   /* (2026-12-09) 오늘 아닌 줄: 안내 문구 자리만 비워 단추 줄맞춤 */
   var st=document.createElement("style"); st.id="nxDeskCss"; st.textContent=css; document.head.appendChild(st);
@@ -16391,7 +16395,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09a", BK="os_build";
+  var OS_BUILD="2026-12-09c", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
