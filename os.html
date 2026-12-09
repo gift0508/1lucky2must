@@ -1515,9 +1515,17 @@ async function ccLogin(){
     const r=await sb.auth.signInWithPassword({email:ccEmail(id),password:pw});
     if(r.error) throw r.error;
     document.getElementById("fPw").value=""; err.textContent="";
-    await ccAfterAuth(r.data.user);
+    ccBusyOn("학습 화면을 불러오는 중입니다…","처음 접속하거나 학습일정을 바꾼 직후에는 1~2분 정도 걸릴 수 있습니다. 화면이 멈춘 것처럼 보여도 잠시만 기다려 주세요."); try{ await ccAfterAuth(r.data.user); }finally{ if(!window.__ccBusyHold) ccBusyOff(); }
   }catch(e){ if(e&&e.ccHtml) err.innerHTML=e.ccHtml; else { err.textContent=ccErr(e); } }
 }
+/* (2026-12-09) 오래 걸리는 동안 「잠시 기다려 주세요」 안내 — 멈춘 것으로 오해하지 않게 */
+window.ccBusyOn=function(h,sub){ try{ var b=document.getElementById("ccBusy"); if(!b){ b=document.createElement("div"); b.id="ccBusy";
+    b.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(10,18,35,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    b.innerHTML='<div style="background:#fff;color:#1d2433;border-radius:16px;padding:22px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)"><div class="ccbs" style="width:38px;height:38px;margin:0 auto 12px;border:4px solid #e3e7ee;border-top-color:#0b5cad;border-radius:50%;animation:ccbsr 1s linear infinite"></div><div class="ccbh" style="font-weight:800;font-size:17px;margin-bottom:8px"></div><div class="ccbt" style="font-size:14px;line-height:1.7;color:#4b5565;font-weight:700"></div></div><style>@keyframes ccbsr{to{transform:rotate(360deg)}}</style>';
+    document.body.appendChild(b); }
+  b.querySelector(".ccbh").textContent=h||"불러오는 중입니다…"; b.querySelector(".ccbt").textContent=sub||""; b.style.display="flex";
+  clearTimeout(window.__ccBusyT); window.__ccBusyT=setTimeout(window.ccBusyOff,180000); }catch(e){} };
+window.ccBusyOff=function(){ try{ clearTimeout(window.__ccBusyT); var b=document.getElementById("ccBusy"); if(b) b.style.display="none"; }catch(e){} };
 async function ccAfterAuth(au){
   const r=await sb.from("cc_profiles").select("*").eq("id",au.id).maybeSingle();
   if(r.error) throw r.error;
@@ -1550,7 +1558,7 @@ async function ccEnter(pf){
   toast((pf.nickname||pf.name||pf.login_id)+"님, 로그인을 환영합니다. 열공하세요!");   /* (2026-12-03) 닉네임 사용처: 로그인 환영 인사 · 홈 화면 */
   try{ ccTkStart(); }catch(e){ console.warn(e); }
   try{ ccLtLoad(); }catch(e){ console.warn(e); }
-  try{ ccPlanStart(); }catch(e){ console.warn(e); }
+  window.__ccBusyHold=true; try{ Promise.resolve(ccPlanStart()).catch(function(e){ console.warn(e); }).then(function(){ window.__ccBusyHold=false; setTimeout(ccBusyOff,300); }); }catch(e){ console.warn(e); window.__ccBusyHold=false; ccBusyOff(); }
 }
 async function ccChangePw(){
   const a=document.getElementById("fNew1").value||"", b=document.getElementById("fNew2").value||"", err=document.getElementById("gerr2");
@@ -1776,7 +1784,7 @@ function toast(msg){
   try{
     const r=await sb.auth.getSession();
     const au=r&&r.data&&r.data.session?r.data.session.user:null;
-    if(au) await ccAfterAuth(au);
+    if(au){ ccBusyOn("학습 화면을 불러오는 중입니다…","처음 접속하거나 학습일정을 바꾼 직후에는 1~2분 정도 걸릴 수 있습니다. 화면이 멈춘 것처럼 보여도 잠시만 기다려 주세요."); try{ await ccAfterAuth(au); }finally{ if(!window.__ccBusyHold) ccBusyOff(); } }
   }catch(e){ const el=document.getElementById("gerr"); if(el){ if(e&&e.ccHtml) el.innerHTML=e.ccHtml; else el.textContent=ccErr(e); } }
 })();
 // ---------- 관리자 (트랙 무관 · 행정법 7분야 고정 열) ----------
@@ -9274,7 +9282,10 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   /* (2026-12-01) ✕ 취소 — 아무것도 바꾸지 않고 나의 학습으로 */
   window.nxWizCancel=function(){ window.__nxRedo=false; window.__nxRedoMode=false; try{ window.__ccWizExam=null; }catch(e){} if(WZ) WZ.style.display="none"; try{ nxShowMine(); nxRender(); }catch(e){} try{ toast("학습설계를 바꾸지 않았습니다"); }catch(e){} };
   window.nxWizLogout=function(){ if(WZ) WZ.style.display="none"; try{ const m=document.getElementById("nxMine"); if(m) m.style.display="none"; }catch(e){} try{ logout(); }catch(e){ console.warn(e); } };
-  window.nxWizClose=function(){ if(step>stepsOf().length) finish(); if(WZ) WZ.style.display="none"; nxShowMine(); };
+  window.nxWizClose=function(){ if(step>stepsOf().length){ if(WZ) WZ.style.display="none";
+      ccBusyOn("학습일정을 다시 짜는 중입니다…","새 학습설계에 맞춰 모든 강의의 일정을 다시 계산합니다. 1~2분 정도 걸릴 수 있으니 화면이 멈춘 것처럼 보여도 잠시만 기다려 주세요.");
+      setTimeout(function(){ try{ finish(); }catch(e){ console.warn(e); } try{ nxShowMine(); }catch(e){} setTimeout(ccBusyOff,300); },80); return; }
+    if(WZ) WZ.style.display="none"; nxShowMine(); };
 
   /* ── 예전 화면으로 가던 길은 모두 지금 화면으로 (2026-11-20)
      · 오늘할당된학습하기(예전 미션) · 수강신청 · 강의선택 → 📘 나의 학습
@@ -15605,6 +15616,8 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
     'html body #nmWon .tag{background:#1f3a5f;color:#fff;font-size:12px;padding:3px 9px;border-radius:10px;white-space:nowrap}'+
     'html body #nmWon .sub{color:#666;font-size:13.5px;margin:2px 0 10px;line-height:1.6}'+
     'html body #nmWon .wrap{display:flex;gap:16px;align-items:flex-start}@media (max-width:760px){html body #nmWon .wrap{flex-direction:column}html body #nmWon .wrap>*{width:100%!important}}'+
+    'html body #nmWon .blw{display:flex;gap:14px;align-items:flex-start}html body #nmWon .blL{flex:1 1 0;min-width:0;max-height:calc(100vh - 210px);overflow:auto}html body #nmWon .blR{flex:0 0 32%;max-height:calc(100vh - 210px);overflow:auto;position:sticky;top:0}'+
+    '@media (max-width:760px){html body #nmWon .blw{flex-direction:column}html body #nmWon .blL,html body #nmWon .blR{max-height:none;flex:auto;width:100%;position:static}}'+   /* (2026-12-09) 판례빈칸: 왼쪽 문장 · 오른쪽 단어칩 (좌우 두 칸) */
     'html body #nmWon .pane{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}'+
     'html body #nmWon .ptit{font-size:13px;font-weight:700;color:#1f3a5f;margin-bottom:10px;line-height:1.5}'+
     'html body #nmWon .card{display:inline-block;margin:5px;padding:9px 13px;border:2px solid #1f3a5f;border-radius:8px;background:#fdfbf6;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 #1f3a5f22;user-select:none;color:#222}'+
@@ -15744,7 +15757,7 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
         const B={st:BL.map(function(){ return {ok:0,rv:0,tries:0}; }),cur:0,wrong:0,end:0,chips:shuf([...new Set(BL.map(function(b){ return b.w; }))])}; CUR=B;
         const LIM=Math.max(60,Math.round(BL.length*(REV?15:12)));
         const draw=function(){ const fin=B.cur>=BL.length||B.end; if(fin&&!B.mark){ B.mark=1; clearInterval(TMh); saveW(); }
-          let h='<div class="stat"><span>⏱ 남은 시간 <b id="wt">'+(fin?(B.timeout?"00:00":"완료"):mmss(B.left==null?LIM:B.left))+'</b></span><span style="color:#888">'+(REV?'빈칸: 핵심어 + 앞뒤 어구 (복습)':'빈칸: 핵심어')+'</span></div><div class="pane">';
+          let h='<div class="stat"><span>⏱ 남은 시간 <b id="wt">'+(fin?(B.timeout?"00:00":"완료"):mmss(B.left==null?LIM:B.left))+'</b></span><span style="color:#888">'+(REV?'빈칸: 핵심어 + 앞뒤 어구 (복습)':'빈칸: 핵심어')+'</span></div>'+(fin?'<div class="pane">':'<div class="blw"><div class="pane blL" id="blL">');
           H.forEach(function(x,hi){ h+=ftt(hi)+(x.pre?'':'<div class="'+(x.lv>=3?'h3':(x.lv===2?'h2':'h1'))+'">'+E(x.t)+'</div>');
             x.s.forEach(function(s,si){ h+='<div class="sent">'+sentHTML(hi,si,function(k,w){ const S=B.st[k];
               if(S.ok) return '<span class="b '+(S.rv?'rv':'ok')+'">'+E(w)+'</span>';
@@ -15754,10 +15767,10 @@ window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full
             if(!x.s.length&&/사안의\s*경우|포섭/.test(x.t)) h+='<div class="pc">(포섭 — 이 도구에서는 비워 둠)</div>'; });
           const wrongN=B.st.filter(function(s){ return s.tries>0; }).length;
           h+=fin?result(BL.length,B.cur,wrongN,B.timeout,blanks,WS.word.size?'<div class="wl">틀린 것: '+E([...WS.word].join(' · '))+'</div>':'')
-            :'<div class="wcps">'+B.chips.map(function(w,ci){ return '<span class="wcp'+(BL.every(function(b,k){ return b.w!==w||B.st[k].ok; })?' used':'')+'" data-c="'+ci+'">'+E(w)+'</span>'; }).join('')+'</div>'+
-             '<div class="meta" id="wm">'+B.cur+' / '+BL.length+'칸 · 틀린 횟수 '+B.wrong+' · 노란 칸에 직접 쓰고 Enter, 또는 단어칩 누르기 (2번 틀리면 정답 공개)</div>';
+            :'</div><div class="pane blR"><div class="ptit">🔑 단어칩 — 노란 칸에 들어갈 말을 누르세요</div><div class="wcps">'+B.chips.map(function(w,ci){ return '<span class="wcp'+(BL.every(function(b,k){ return b.w!==w||B.st[k].ok; })?' used':'')+'" data-c="'+ci+'">'+E(w)+'</span>'; }).join('')+'</div>'+
+             '<div class="meta" id="wm">'+B.cur+' / '+BL.length+'칸 · 틀린 횟수 '+B.wrong+' · 노란 칸에 직접 쓰고 Enter, 또는 단어칩 누르기 (2번 틀리면 정답 공개)</div></div>';
           shell(h+'</div>');
-          const inp=document.getElementById("winp"); if(inp){ inp.focus(); inp.onkeydown=function(e){ if(e.key==="Enter") tryW(inp.value); }; }
+          const inp=document.getElementById("winp"); if(inp){ try{ const L=document.getElementById("blL"); if(L){ const r=inp.getBoundingClientRect(), q=L.getBoundingClientRect(); if(r.top<q.top+20||r.bottom>q.bottom-20) L.scrollTop+=r.top-q.top-q.height/3; } }catch(e){} inp.focus({preventScroll:true}); inp.onkeydown=function(e){ if(e.key==="Enter") tryW(inp.value); }; }
           W.querySelectorAll(".wcp").forEach(function(el){ el.onclick=function(){ tryW(B.chips[+el.dataset.c]); }; }); };
         const tryW=function(v){ v=String(v||"").trim(); if(!v||B.cur>=BL.length||B.end) return; const b=BL[B.cur], S=B.st[B.cur];
           if(v.replace(/\s/g,"")===b.w.replace(/\s/g,"")){ S.ok=1; B.cur++; draw(); }
@@ -16411,7 +16424,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09n", BK="os_build";
+  var OS_BUILD="2026-12-09p", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
