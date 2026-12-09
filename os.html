@@ -16276,10 +16276,37 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     if(!n){ try{ n=window.ccLecTxt?ccLecTxt(x.subject,x.stage,x.lec):(x.lec+"강"); }catch(e){ n=x.lec+"강"; } }
     return x.stage+" · "+n+(x.title?" — "+String(x.title).replace(/^\s*제\s*\d+[^\s]*\s*/,""):""); };
   window.nxNewOpen=function(i){ const x=(window.__nxNewL||[])[i]; if(!x) return; try{ nmGyoOpen({t:trk(),l:x.subject,qsubj:x.subject,subj:x.subject,lecNo:x.lec},{stage:x.stage,tpl:"촬영교안",ytOnly:true}); }catch(e){ console.warn(e); } };
+  /* (2026-12-09) 공지 「▶ 열린 강의 보기」 — 지금 열린 강의 목록을 새 창으로 · 줄을 누르면 그 강의의 목차 키워드 캐치 맛보기 (관심 · 교재 구매 유도) */
+  const exOf=function(t){ return (window.ccExam&&ccExam())||t; };
+  const isOpen=function(st,l,n,t){ try{ return ccStageOpen(st,l,n,exOf(t))||ccStageOpen(st,l,n,t); }catch(e){ return false; } };
+  window.nxAnyOpen=function(st,t){ try{ const SO=window.CC_STAGE_OPEN||{}, v=SO[st+"@"+exOf(t)]!=null?SO[st+"@"+exOf(t)]:(SO[st+"@"+t]!=null?SO[st+"@"+t]:SO[st]); if(!v) return false; if(v===true||typeof v==="number") return true; return Object.keys(v).some(function(k){ return v[k]; }); }catch(e){ return false; } };
+  window.nxOpenList=function(st){ const t=trk(), W=window.open("","_blank"); if(!W){ try{ toast("새 창을 열 수 없습니다 — 팝업 차단을 풀어 주세요"); }catch(e){} return; }
+    const NM=(window.ccNm||function(x){ return x; })(st);
+    W.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(NM)+' · 지금 열린 강의</title><style>*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f4f3ee;color:#1d2433;font-weight:700}.hd{background:#0D1F3C;color:#fff;padding:16px 20px}.hd b{font-size:19px}.hd div{font-size:13px;color:#C8D0DE;margin-top:4px}.bd{max-width:820px;margin:0 auto;padding:12px 16px 40px}.sj{font-weight:800;color:#0D1F3C;margin:18px 0 6px;font-size:16px}.sj small{color:#2f7d4f;margin-left:6px;font-size:12.5px}.li{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;font-size:14px;background:#fff;border:1px solid #e6e0cf;border-radius:10px;padding:10px 12px;margin:5px 0;color:#1d2433;cursor:pointer}.li:hover{border-color:#E8B93C}.li i{font-style:normal;color:#0b5cad;min-width:48px}.li em{font-style:normal;margin-left:auto;font-size:12px;color:#8a5a00;white-space:nowrap}.li.no{cursor:default;color:#9aa1aa}.li.no em{color:#9aa1aa}.tip{font-size:13px;color:#5b6475;margin:10px 2px}#kc{position:fixed;inset:0;background:#0D1F3C;display:none;flex-direction:column}#kc iframe{flex:1;border:0;width:100%}#kcx{position:fixed;right:12px;bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:3;font:inherit;font-weight:800;border:0;border-radius:9px;padding:8px 14px;background:#E8B93C;color:#0D1F3C;cursor:pointer}</style></head><body><div class="hd"><b>📖 '+E(NM)+' · 지금 열린 강의</b><div id="sub">불러오는 중…</div></div><div class="bd" id="bd"></div><div id="kc"><button id="kcx">← 열린 강의 목록으로</button></div></body></html>');
+    W.document.close();
+    Promise.resolve(window.ccQBLoad?ccQBLoad(t):[]).then(function(rows){
+      const D=W.document, bd=D.getElementById("bd"); if(!bd) return;
+      const S=(rows||[]).filter(function(q){ return q.qtype==="요약"&&q.stage===st&&(!q.track||q.track===t)&&isOpen(st,q.subject,q.lec,t); });
+      const K={}; (rows||[]).forEach(function(q){ if(q.qtype==="키워드캐치"&&q.stage===st&&(!q.track||q.track===t)) K[q.subject+"|"+q.lec]=1; });
+      const LW=((window.CC_LAWS||{})[t]||[]).slice(), G={}; S.forEach(function(q){ (G[q.subject]=G[q.subject]||{})[+q.lec]=q; });
+      const subs=Object.keys(G).sort(function(a,b){ const x=LW.indexOf(a), y=LW.indexOf(b); return (x<0?999:x)-(y<0?999:y); });
+      let h='<div class="tip">강의를 누르면 그 강의의 <b>🎯 목차 키워드 캐치</b>를 미리 해 볼 수 있습니다 (기록은 남지 않습니다).</div>', N=0, L=[];
+      subs.forEach(function(sj){ const ks=Object.keys(G[sj]).map(Number).sort(function(a,b){ return a-b; }); N+=ks.length;
+        h+='<div class="sj">'+E(sj)+'<small>'+ks.length+'강 열림</small></div>';
+        ks.forEach(function(n){ const q=G[sj][n], ok=!!K[sj+"|"+n], ttl=String(q.question||"").replace(/^\s*\[답안 틀\]\s*/,"").trim(); let lt=n+"강"; try{ lt=ccLecTxt(sj,st,n); }catch(e){}
+          L.push({sj:sj,n:n,ttl:ttl,lt:lt}); h+='<button type="button" class="li'+(ok?'':' no')+'" data-i="'+(L.length-1)+'"'+(ok?'':' disabled')+'><i>'+E(lt)+'</i>'+E(ttl)+'<em>'+(ok?'🎯 키워드 캐치':'준비중')+'</em></button>'; }); });
+      if(!N) h='<div class="tip">지금 열린 강의가 없습니다.</div>';
+      bd.innerHTML=h; D.getElementById("sub").textContent=(exOf(t))+" · "+N+"강 열림 · "+(ccISO?ccISO(ccToday()):"")+" 기준"+((window.ccOpenAt&&ccOpenAt(st,exOf(t)))?" · "+ccOpenAt(st,exOf(t)):"");
+      const kc=D.getElementById("kc"), back=function(){ kc.style.display="none"; const f=kc.querySelector("iframe"); if(f) f.remove(); };
+      D.getElementById("kcx").onclick=back; W.addEventListener("message",function(e){ const d=e&&e.data; if(d&&d.kc) back(); });
+      [].forEach.call(bd.querySelectorAll(".li[data-i]"),function(b){ b.onclick=function(){ const x=L[+b.getAttribute("data-i")]; const html=window.nmKcBuild&&nmKcBuild(rows,t,st,x.sj,x.n,x.sj+" · "+x.lt+" — "+x.ttl); if(!html) return;
+        const f=D.createElement("iframe"); f.setAttribute("title","목차 키워드 캐치"); f.srcdoc=html; kc.appendChild(f); kc.style.display="flex"; }; });
+    }).catch(function(){ try{ W.document.getElementById("sub").textContent="목록을 불러오지 못했습니다 — 창을 닫고 다시 열어 주세요"; }catch(e){} });
+  };
   window.nxNewPanel=function(){
     const t=trk(), OA=window.ccOpenAt||function(){ return ""; };
     let h='<div class="ordr nxnew"><div class="oi ocard"><div class="oth"><span class="otg">📌 공지</span>강의 업로드 일정</div>'+
-      ["기본이론강의","답안작성원리강의","답안작성강의","최신판례특강"].map(function(st){ const open=window.ccStageOpen&&ccStageOpen(st,null,null,t)===true; return '<div class="orw" style="grid-template-columns:96px 1fr;gap:8px"><span class="olb s" style="white-space:nowrap;padding-left:4px;padding-right:4px">'+E(st)+'</span><div class="ofl"><span class="opl s" style="white-space:nowrap;display:inline-block;min-width:min(128px,100%);text-align:center;box-sizing:border-box;padding-left:8px;padding-right:8px">'+(open?'✅ 열림':E(OA(st,t)||"준비중"))+'</span></div></div>'; }).join("")+'</div>';
+      ["기본이론강의","답안작성원리강의","답안작성강의","최신판례특강"].map(function(st){ const open=window.ccStageOpen&&ccStageOpen(st,null,null,t)===true; return '<div class="orw" style="grid-template-columns:96px 1fr;gap:8px"><span class="olb s" style="white-space:nowrap;padding-left:4px;padding-right:4px">'+E(st)+'</span><div class="ofl"><span class="opl s" style="white-space:nowrap;display:inline-block;min-width:min(128px,100%);text-align:center;box-sizing:border-box;padding-left:8px;padding-right:8px">'+(open?'✅ 열림':E(OA(st,t)||"준비중"))+'</span>'+((!open&&st!=="기본이론강의"&&nxAnyOpen(st,t))?'<button type="button" onclick="nxOpenList(\''+st+'\')" style="font:inherit;font-size:12.5px;font-weight:800;margin-left:6px;border:2px solid #E8B93C;background:#fff3d6;color:#8a5a00;border-radius:9px;padding:4px 10px;cursor:pointer;white-space:nowrap">▶ 열린 강의 보기</button>':'')+'</div></div>'; }).join("")+'</div>';
     if(D==null){ h+='<div class="oi ocard"><div class="mu" style="font-size:13px">불러오는 중…</div></div></div>'; return h; }
     const seen={}, L=D.filter(function(x){ const k=x.origin_id||x.id; if(seen[k]) return false; seen[k]=1;
       try{ if(x.stage!=="기본이론강의"&&window.ccStageOpen&&!window.adminAuthed&&!ccStageOpen(x.stage,x.subject,x.lec,t)) return false; }catch(e){} return true; });
@@ -16348,6 +16375,14 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
     if(d.kc==="close"){ close(); return; }
     if(d.kc==="rc"){ if(RCK){ D[RCK]={why:"목차 키워드 캐치 — 시간 안에 다 채우지 못함",at:(typeof ccISO==="function"?ccISO(ccToday()):"")}; WRk("cc_won_rc_v1",D); } finish(); }
     else if(d.kc==="next"){ if(RCK&&D[RCK]){ delete D[RCK]; WRk("cc_won_rc_v1",D); } finish(); } };
+  /* (2026-12-09) 열린 강의 목록 새 창에서 맛보기로 쓰는 키워드 캐치 화면 만들기 (기록은 남기지 않음) */
+  window.nmKcBuild=function(rows,t,st,subj,n,ttl){ const kc=(rows||[]).filter(function(q){ return q.qtype==="키워드캐치"&&(!q.track||q.track===t)&&q.stage===st; });
+    const mine=kc.filter(function(q){ return q.subject===subj&&(+q.lec)===(+n); })[0]; if(!mine||!KWS(mine.model_answer).length) return null;
+    const own=KWS(mine.model_answer).map(N), pool={}; kc.forEach(function(q){ if(q===mine||q.subject!==mine.subject) return; KWS(q.model_answer).forEach(function(w){ pool[w]=1; }); });
+    let dist=Object.keys(pool).filter(function(w){ const x=N(w); return !own.some(function(y){ return x.indexOf(y)>=0||y.indexOf(x)>=0; }); });
+    if(dist.length<8){ const p2={}; kc.forEach(function(q){ if(q===mine||q.subject===mine.subject) return; KWS(q.model_answer).forEach(function(w){ p2[w]=1; }); }); Object.keys(p2).forEach(function(w){ const x=N(w); if(dist.indexOf(w)<0&&!own.some(function(y){ return x.indexOf(y)>=0||y.indexOf(x)>=0; })) dist.push(w); }); }
+    const LJ=JSON.stringify([[String(ttl||(subj+" "+n+"강")),mine.model_answer]]).replace(/<\//g,"<\\/"), DJ=JSON.stringify([dist]).replace(/<\//g,"<\\/");
+    return TPL.replace("__LECS__",function(){ return LJ; }).replace("__DISTS__",function(){ return DJ; }).replace("__EMBED__",function(){ return "true"; }); };
   window.nmKcOpen=function(o,day){
     close();
     const t=o.t||(typeof TRACK!=="undefined"?TRACK:"변시"), subs=[o.qsubj,o.subj].filter(Boolean), st=o.stage, n=+o.lecNo;
@@ -16424,7 +16459,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09p", BK="os_build";
+  var OS_BUILD="2026-12-09q", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
