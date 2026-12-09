@@ -8565,7 +8565,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     /* (2026-11-27) ② 답안작성원리강의 = 노트기록 → 강의요약 → 필수암기문장(대전제·판례) → 필수암기단어 캐치 / 복습: 200문 목차 도전 → 틀린 단어만 다시 캐치 */
     /* (2026-12-01) ② 답안작성원리강의 = 노트기록 → 머리쏙쏙(강의요약) → 목차카드 정렬 → 판례빈칸 채우기 → 종합 캐치 / 복습: 목차카드 정렬 → 판례빈칸 채우기(앞뒤 어구) → 종합 캐치 · 200문 목차 도전은 답안작성강의로 · 📌 = 복습필요로 표시한 도구 */
     if(two&&st==="답안작성원리강의"){ const pin=function(a){ return (window.nmWonRC&&nmWonRC(day,o.key,a.slice(1)))?" 📌":""; };
-      const W3=[["🗂️","목차카드 정렬"+pin("wtoc"),"wtoc"],["✍️","판례빈칸 채우기"+(day>0?" (핵심어 + 앞뒤 어구)":"")+pin("wbl"),"wbl"],["🧺","종합 캐치"+pin("wcat"),"wcat"],["🎯","목차 키워드 캐치"+pin("wkc"),"wkc"]];   /* (2026-12-08) 🎯 목차 키워드 캐치 */
+      const W3=[["🗂️","목차카드 정렬"+pin("wtoc"),"wtoc"],["🎯","목차 키워드 캐치"+pin("wkc"),"wkc"],["✍️","판례빈칸 채우기"+(day>0?" (핵심어 + 앞뒤 어구)":"")+pin("wbl"),"wbl"],["🧺","종합 캐치"+pin("wcat"),"wcat"]];   /* (2026-12-09) 순서 = 목차카드 → 🎯 목차 키워드 캐치(알아보기) → ✍️ 판례빈칸(떠올려 쓰기) → 🧺 종합 캐치(흐름째 떠올리기) — 쉬운 것에서 어려운 것으로 */   /* (2026-12-08) 🎯 목차 키워드 캐치 */
       /* (2026-12-08) 강의 날 = 🎬 강의듣기 → 머리쏙쏙 → 목차카드 → 판례빈칸 → 종합 캐치 → 📖 동적교안 / 복습 날 = 목차카드 → 판례빈칸 → 종합 캐치 → 📝 답안작성원리 써보기훈련 */
       return day>0?W3.concat([["📝","답안작성원리 써보기훈련"+pin("wwr"),"wwr"]])
         :((window.nmGyoHasW&&nmGyoHasW(o,true))?[["🎬","강의듣기","wgy"]]:[]).concat([["🧠","머리쏙쏙 (강의요약)","sumt"]],W3,(window.nmGyoHasW&&nmGyoHasW(o))?[["📖","동적교안","wdt"]]:[]); }   /* (2026-12-07) 📝 노트기록 단계 삭제 */
@@ -16459,7 +16459,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09q", BK="os_build";
+  var OS_BUILD="2026-12-09r", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
