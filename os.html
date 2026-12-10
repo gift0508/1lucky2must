@@ -8702,10 +8702,13 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   window.nxTog=function(k){ const on=!OPEN[k]; if(on) Object.keys(OPEN).forEach(function(x){ OPEN[x]=false; }); OPEN[k]=on; nxRender(); };   /* (2026-11-24) 한 강의를 열면 다른 강의 칸은 닫힘 */
   window.nxChk=function(k,on){ if(prev()){ nxRender(); return; } const D=RD("cc_nxdone"); if(on) D[k]=ccISO(ccToday()); else delete D[k]; WR("cc_nxdone",D);
     if(on){ const r=REG[k]; if(r){ const P=RD("cc_nxstep"); P[k]=Math.max(P[k]||0,steps(r.o,r.day).length); WR("cc_nxstep",P); } } nxRender(); };
+  /* (2026-12-10) 오늘 강의: 체크칸을 직접 눌러 체크하지 못함 — 복습필요 · 복습불필요 단추를 눌러야 체크됨 (체크 해제는 그대로 됨) */
+  window.nxD0Chk=function(k,on){ const r=REG[k]; let need=0; try{ need=(on&&r&&!window.ccViewUid)?ccRvNFor(r.o.t,r.o.si):0; }catch(e){}
+    if(need>0){ try{ toast("복습필요 · 복습불필요 중 하나를 누르면 체크됩니다"); }catch(e){} nxRender(); return; } nxChk(k,on); };
   const itemHTML=function(o,day,num,cls){
     const k=dk(day,o.key); REG[k]={o:o,day:day};
     const D=RD("cc_nxdone"), P=RD("cc_nxstep"), done=!!D[k], S=steps(o,day), s=done?S.length:Math.min(P[k]||0,S.length), op=!!OPEN[k];
-    let h='<div class="it'+(done?' done':'')+((day>0&&RD("cc_nxrvskip")[k])?' skip':'')+(cls?' '+cls:'')+(op?' open':'')+'" onclick="'+(op?'':'nxAdpTap('+day+');')+'nxTog(\''+J(k)+'\')"><input type="checkbox"'+(done?' checked':'')+' onclick="event.stopPropagation()" onchange="'+((day>0&&day<8)?'nxRvChk':'nxChk')+'(\''+J(k)+'\',this.checked)">'+
+    let h='<div class="it'+(done?' done':'')+((day>0&&RD("cc_nxrvskip")[k])?' skip':'')+(cls?' '+cls:'')+(op?' open':'')+'" onclick="'+(op?'':'nxAdpTap('+day+');')+'nxTog(\''+J(k)+'\')"><input type="checkbox"'+(done?' checked':'')+' onclick="event.stopPropagation()" onchange="'+((day>0&&day<8)?'nxRvChk':(day===0?'nxD0Chk':'nxChk'))+'(\''+J(k)+'\',this.checked)">'+
       '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+'><b>'+(num?(function(){ try{ if(o.stage==="기본이론강의"){ const g=String(ccGLabel(o.t,o.l,o.si,o.i)||"").match(/^(\d+)강(-\d+)?$/); if(g) return g[1]+(g[2]||""); } }catch(e){} return num; })()+'. ':'')+E(o.name)+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">복습생략</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+(o.ttl?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'\u0000RVTOP\u0000'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
     /* 다 들은 강의: [복습필요 | 수강완료] (2026-11-23) — 기본 복습필요 · 수강완료를 누르면 이 강의는 복습에 올라오지 않음 */
     let wkRv='', rvRow='', rvLtn='';   /* (2026-11-24) 복습 강의도 [복습필요 | 복습불필요]를 펼친 칸의 마지막 줄로 */   /* (2026-11-24) 이번 주 강의: [복습필요 | 복습불필요]는 펼친 학습 단계의 「완료」 아래로 */
@@ -16499,7 +16502,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-10f", BK="os_build";
+  var OS_BUILD="2026-12-10g", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
