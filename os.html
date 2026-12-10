@@ -8268,9 +8268,13 @@ window.ccRecCaseDel=function(id,k){
 </script>
 <style id="ccUniBtn">
 /* 버튼 크기 통일 = 상단 「📅 수강신청」 (2026-11-18) · 선택지·카드·닫기(✕)·로그인 버튼은 제외 */
-button:not(.choice-btn):not(.ch):not(.opt):not(.nmrvc):not(.eccard):not(.cellmatch):not(.guide-head):not(.nmsebtn):not(.tkpack):not(.stgh):not(.rd-day):not(.star):not(.cmno):not(.play):not(.ccname):not(.ccp):not(.hero-hint):not(.tklink):not(.nmrvlink):not(.del-x):not(.tkx):not(.upclose):not(.ecclose):not(.sclose):not(.chat-close-btn):not(.navbtn):not(.obtn):not(.fab):not(.gbtn):not(.quickbtn):not(.chat-send-btn):not(.chat-send):not(.csend):not(.flchip):not(.ccdelb):not(.unikeep):not(.nmthemebtn):not(#themeBtn):not(#theme):not(#darkBtn){font-size:11.2px!important;padding:4px 9px!important;border-radius:7px!important;line-height:normal!important;min-height:0!important;height:auto!important}
+button:not(.choice-btn):not(.ch):not(.opt):not(.nmrvc):not(.eccard):not(.cellmatch):not(.guide-head):not(.nmsebtn):not(.tkpack):not(.stgh):not(.rd-day):not(.star):not(.cmno):not(.play):not(.ccname):not(.ccp):not(.hero-hint):not(.tklink):not(.nmrvlink):not(.del-x):not(.tkx):not(.upclose):not(.ecclose):not(.sclose):not(.chat-close-btn):not(.navbtn):not(.obtn):not(.fab):not(.gbtn):not(.quickbtn):not(.chat-send-btn):not(.chat-send):not(.csend):not(.flchip):not(.ccdelb):not(.unikeep):not(.nmthemebtn):not(#themeBtn):not(#theme):not(#darkBtn){font-size:14px!important;padding:7px 14px!important;border-radius:8px!important;line-height:1.35!important;min-height:34px!important;height:auto!important}
 .step .n{width:16px!important;height:16px!important;font-size:10px!important}
 .step{gap:5px!important}
+
+/* (2026-12-10) 기기별 단추 크기 — 데스크탑 기본 14px · 갤탭(가로·세로 모두) 13.5px · 휴대폰 13px */
+@media (max-width:1279px),(pointer:coarse) and (min-width:600px){button:not(.choice-btn):not(.ch):not(.opt):not(.nmrvc):not(.eccard):not(.cellmatch):not(.guide-head):not(.nmsebtn):not(.tkpack):not(.stgh):not(.rd-day):not(.star):not(.cmno):not(.play):not(.ccname):not(.ccp):not(.hero-hint):not(.tklink):not(.nmrvlink):not(.del-x):not(.tkx):not(.upclose):not(.ecclose):not(.sclose):not(.chat-close-btn):not(.navbtn):not(.obtn):not(.fab):not(.gbtn):not(.quickbtn):not(.chat-send-btn):not(.chat-send):not(.csend):not(.flchip):not(.ccdelb):not(.unikeep):not(.nmthemebtn):not(#themeBtn):not(#theme):not(#darkBtn){font-size:13.5px!important;padding:7px 13px!important;min-height:32px!important}}
+@media (max-width:599px){button:not(.choice-btn):not(.ch):not(.opt):not(.nmrvc):not(.eccard):not(.cellmatch):not(.guide-head):not(.nmsebtn):not(.tkpack):not(.stgh):not(.rd-day):not(.star):not(.cmno):not(.play):not(.ccname):not(.ccp):not(.hero-hint):not(.tklink):not(.nmrvlink):not(.del-x):not(.tkx):not(.upclose):not(.ecclose):not(.sclose):not(.chat-close-btn):not(.navbtn):not(.obtn):not(.fab):not(.gbtn):not(.quickbtn):not(.chat-send-btn):not(.chat-send):not(.csend):not(.flchip):not(.ccdelb):not(.unikeep):not(.nmthemebtn):not(#themeBtn):not(#theme):not(#darkBtn){font-size:13px!important;padding:6px 12px!important;min-height:30px!important}}
 </style>
 <style id="nxCss" type="text/nx-css">
 /* ═══ 나의 학습 (2026-11-20 · 나의학습_프로토타입 그대로) ═══ */
@@ -13710,7 +13714,12 @@ window.ccUnlockBuy=async function(ids){ var sb=window.ccSb; if(!sb) throw new Er
 
 <style id="ccBtnUni">
 /* 단추 크기 통일: 메뉴의 「수강신청」 단추 크기(글자 12px · 안쪽 여백 4px 11px · 둥근 알약)로 맞춘다 — 색은 그대로 */
-.ccb{font-size:12px!important;padding:4px 11px!important;line-height:1.4!important;border-radius:999px!important;min-height:0!important;height:auto!important;font-weight:600}
+.ccb{font-size:14px!important;padding:7px 14px!important;line-height:1.35!important;border-radius:8px!important;min-height:34px!important;height:auto!important;font-weight:600}
+/* (2026-12-10) 단추 크기 키움 — 메뉴 · 나의 학습 제목줄 단추는 「전문자격」 크기(높이 44px · 글씨 16px), 나머지 단추는 글씨 14px · 강의 줄 안 「복습필요/불필요」는 한 줄 유지 */
+html body #engmenu#engmenu#engmenu#engmenu#engmenu button,html body #nxMine#nxMine#nxMine#nxMine#nxMine button.ordb{font-size:16px!important;padding:10px 20px!important;min-height:44px!important;border-radius:9px!important;line-height:1.35!important;font-weight:700!important}
+html body #nxMine .rvsel button{white-space:nowrap!important}
+@media (max-width:1279px),(pointer:coarse) and (min-width:600px){html body button.ccb.ccb.ccb{font-size:13.5px!important;padding:7px 13px!important;min-height:32px!important}html body #engmenu#engmenu#engmenu#engmenu#engmenu button,html body #nxMine#nxMine#nxMine#nxMine#nxMine button.ordb{font-size:15px!important;padding:9px 18px!important;min-height:42px!important}}
+@media (max-width:599px){html body button.ccb.ccb.ccb{font-size:13px!important;padding:6px 12px!important;min-height:30px!important}html body #engmenu#engmenu#engmenu#engmenu#engmenu button,html body #nxMine#nxMine#nxMine#nxMine#nxMine button.ordb{font-size:14px!important;padding:8px 14px!important;min-height:38px!important}}
 </style>
 <script>
 (function(){
@@ -16490,7 +16499,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-09r", BK="os_build";
+  var OS_BUILD="2026-12-10c", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
@@ -16538,5 +16547,55 @@ window.ccBackup=async function(){
     b.querySelectorAll(".nmrvnav .nmrvnext").forEach(function(x){ if(x.textContent.trim()==="닫기"){ const nv=x.parentNode; x.remove(); if(nv&&!nv.children.length) nv.remove(); } }); };
   const hook=function(){ const d=window.ccRecDraw; if(!d||d.__rn) return; const w=function(){ const r=d.apply(this,arguments); try{ fix(); }catch(e){} return r; }; w.__rn=true; w.__mn=d.__mn; window.ccRecDraw=w; try{ ccRecDraw=w; }catch(e){} };
   let n=0; const t=setInterval(function(){ hook(); if(++n>20) clearInterval(t); },500); })();
-</script></body>
+</script><script>
+/* (2026-12-10) 휴대폰(폭 600px 미만)에서만 위 메뉴를 줄임: 자주 쓰는 메뉴만 앞에 두고 나머지는 「더보기 ▾」 칸으로 묶음 · 데스크탑 · 갤탭은 그대로 */
+(function(){
+  const DEF=['나의 학습','내 공부기록','간편 실력점검'], MK='nm_menu_v1', MAX=3;
+  try{ if(CC.syncExact.indexOf(MK)<0) CC.syncExact.push(MK); }catch(e){}
+  const LB=function(b){ return String(b.textContent||'').replace(/[▾▴]/g,'').replace(/\s+/g,' ').trim(); };
+  const mine=function(){ try{ const v=JSON.parse(localStorage.getItem(MK)||'null'); if(Array.isArray(v)&&v.length) return v.slice(0,MAX); }catch(e){} return DEF; };
+  const isKeep=function(b){ const t=LB(b); if(b.id==='mxMoreBtn'||b.id==='mxPick'||t.indexOf('HOME')===0) return true; return mine().some(function(k){ return t.indexOf(k)>=0||k.indexOf(t)>=0; }); };
+  const MQ=window.matchMedia('(max-width:599px)'); let busy=false, open=false, ob=null;
+  function em(){ return document.getElementById('engmenu'); }
+  function undo(m){ const pn=m.querySelector('#mxMore'), mb=m.querySelector('#mxMoreBtn'); if(pn){ while(pn.firstChild) m.insertBefore(pn.firstChild,pn); pn.remove(); } if(mb) mb.remove(); [].forEach.call(m.querySelectorAll('.nxbr'),function(x){ x.style.display=''; }); }
+  function apply(){ const m=em(); if(!m||busy) return; busy=true;
+    try{
+      if(!MQ.matches){ undo(m); return; }
+      let pn=m.querySelector('#mxMore'), mb=m.querySelector('#mxMoreBtn');
+      const stray=[].filter.call(m.children,function(b){ return b.tagName==='BUTTON'&&!isKeep(b); });
+      const back=pn?[].filter.call(pn.children,function(b){ return b.tagName==='BUTTON'&&b.id!=='mxPick'&&isKeep(b); }):[];
+      if(pn&&mb&&!stray.length&&!back.length) return;
+      back.forEach(function(b){ m.insertBefore(b,mb); });
+      if(!mb){ mb=document.createElement('button'); mb.type='button'; mb.id='mxMoreBtn'; mb.className='mini'; mb.textContent='더보기 ▾';
+        mb.style.cssText='border-color:#E8B93C;color:#8a5a00;font-weight:800'; mb.onclick=function(){ open=!open; const p=document.getElementById('mxMore'); if(p) p.style.display=open?'flex':'none'; mb.textContent=open?'더보기 ▴':'더보기 ▾'; }; }
+      if(!pn){ pn=document.createElement('div'); pn.id='mxMore'; pn.style.cssText='flex-basis:100%;flex-wrap:wrap;gap:8px;padding:10px;margin-top:6px;border:1.5px solid #E8B93C;border-radius:12px;background:#fffaf0';  pn.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('button')&&!e.target.closest('#mxPick')){ open=false; setTimeout(function(){ const p=document.getElementById('mxMore'), b=document.getElementById('mxMoreBtn'); if(p) p.style.display='none'; if(b) b.textContent='더보기 ▾'; },0); } }); }
+      pn.style.display=open?'flex':'none'; mb.textContent=open?'더보기 ▴':'더보기 ▾';
+      m.appendChild(mb); m.appendChild(pn); stray.forEach(function(b){ pn.appendChild(b); });
+      let pk=pn.querySelector('#mxPick'); if(!pk){ pk=document.createElement('button'); pk.type='button'; pk.id='mxPick'; pk.className='mini'; pk.textContent='⚙ 메뉴 고르기'; pk.style.cssText='border-style:dashed;color:#5b6475'; pk.onclick=pick; } pn.appendChild(pk);
+      [].forEach.call(m.querySelectorAll('.nxbr'),function(x){ x.style.display='none'; });
+    }catch(e){} finally{ busy=false; } }
+  /* ⚙ 메뉴 고르기 — HOME은 늘 앞 · 앞에 꺼낼 메뉴는 3개까지 · 계정마다 서버에 저장 */
+  function pick(){ const m=em(); if(!m) return; let w=document.getElementById('mxPickW'); if(w) w.remove();
+    const all=[].slice.call(m.querySelectorAll('button')).filter(function(b){ const t=LB(b); return b.id!=='mxMoreBtn'&&b.id!=='mxPick'&&t&&t.indexOf('HOME')!==0; }).map(LB);
+    const cur=mine();
+    w=document.createElement('div'); w.id='mxPickW'; w.style.cssText='position:fixed;inset:0;z-index:2147482500;background:rgba(10,18,35,.5);display:flex;align-items:center;justify-content:center;padding:14px';
+    w.innerHTML='<div style="background:#fff;color:#1d2433;border-radius:16px;padding:18px 18px 14px;width:100%;max-width:380px;max-height:90vh;overflow:auto;font-weight:700"><div style="font-size:17px;font-weight:800;margin-bottom:4px">⚙ 메뉴 고르기</div><div style="font-size:13px;color:#5b6475;margin-bottom:10px">앞에 꺼내 둘 메뉴를 <b style="color:#b3261e">3개까지</b> 고르세요. HOME은 늘 앞에 있고, 나머지는 「더보기」에 들어갑니다.</div><div id="mxPL"></div><div id="mxPM" style="font-size:12.5px;color:#b3261e;min-height:18px;margin:4px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" id="mxPR" class="mini">기본으로 되돌리기</button><button type="button" id="mxPC" class="mini">닫기</button><button type="button" id="mxPS" class="mini" style="background:#0b5cad;color:#fff;border-color:#0b5cad">저장</button></div></div>';
+    document.body.appendChild(w);
+    const L=w.querySelector('#mxPL'); all.forEach(function(t,i){ const on=cur.some(function(k){ return t.indexOf(k)>=0||k.indexOf(t)>=0; });
+      const r=document.createElement('label'); r.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #eef0f4;font-size:15px;cursor:pointer';
+      r.innerHTML='<input type="checkbox" style="width:20px;height:20px;accent-color:#0b5cad"'+(on?' checked':'')+'><span></span>'; r.querySelector('span').textContent=t; r.querySelector('input').value=t; L.appendChild(r); });
+    const sel=function(){ return [].map.call(L.querySelectorAll('input:checked'),function(x){ return x.value; }); };
+    L.addEventListener('change',function(e){ if(sel().length>MAX){ e.target.checked=false; w.querySelector('#mxPM').textContent='3개까지만 고를 수 있습니다'; } else w.querySelector('#mxPM').textContent=''; });
+    const done=function(v){ try{ if(v) localStorage.setItem(MK,JSON.stringify(v)); else localStorage.removeItem(MK); if(window.ccNoteKey) ccNoteKey(MK); }catch(e){} w.remove(); open=false; const p=document.getElementById('mxMore'), b=document.getElementById('mxMoreBtn'); if(p) p.style.display='none'; if(b) b.textContent='더보기 ▾'; apply(); };
+    w.querySelector('#mxPS').onclick=function(){ const v=sel(); done(v.length?v:null); };
+    w.querySelector('#mxPR').onclick=function(){ done(null); };
+    w.querySelector('#mxPC').onclick=function(){ w.remove(); };
+    w.addEventListener('click',function(e){ if(e.target===w) w.remove(); });
+  }
+  function watch(){ const m=em(); if(!m){ setTimeout(watch,500); return; } apply(); ob=new MutationObserver(function(){ if(!busy) apply(); }); ob.observe(m,{childList:true}); }
+  try{ MQ.addEventListener('change',apply); }catch(e){ try{ MQ.addListener(apply); }catch(_){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watch); else watch();
+})();
+</script>
+</body>
 </html>
