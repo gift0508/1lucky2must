@@ -9061,7 +9061,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     if(false) a.push({k:"opt",q:"변시 선택분야는?",hint:"선택분야 1분야를 고르세요.",o:(CC_OPT["변시"]||[]).map(function(l){ return [l,l,"변시 선택분야"]; })});
     a.push({k:"rm",q:"시험 공부 스타일 정하기",hint:"1강당 시간은 단계마다 다릅니다 — 나의 학습의 [학습순서]에서 확인"});
     a.push({k:"hrs",q:"1주 공부시간은?",hint:"하루에 공부할 수 있는 시간을 고르세요 · 수정시 익일부터 적용됩니다."});
-    a.push({k:"rng",q:"단계별 수강기간 정하기",hint:""});
+    a.push({k:"rng",q:"단계별 수강기간·시험 공부 스타일 정하기",hint:""});
     return a;
   };
   /* 단계별 복습유형 · 복습유형 (2026-11-21) */
@@ -16577,7 +16577,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-14l", BK="os_build";
+  var OS_BUILD="2026-12-14m", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
