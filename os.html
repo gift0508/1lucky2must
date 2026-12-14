@@ -8725,11 +8725,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     h=h.replace('\u0000RVTOP\u0000','');   /* (2026-12-14) [복습필요|복습불필요]는 강의명 줄이 아니라 펼친 칸 맨 아래(예전 「✅ 이 강의 학습 완료」 자리)로 */   /* (2026-12-08) 넓은 화면: [복습필요|복습불필요]를 강의명과 한 줄로 */
     if(day===0&&(done||s>=S.length)&&!window.ccViewUid&&!wkRvTop){ let rvn=0; try{ rvn=ccRvNFor(o.t,o.si); }catch(e){}
       if(rvn>0){ const nr=!!RD("cc_nxnorv")[o.key];   /* (2026-11-24) 둘 중 하나를 누르면 체크 */
-        wkRv='<div class="rvsel wkin"><button type="button" class="'+(done&&!nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',false)">복습필요</button><button type="button" class="'+(done&&nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',true)">복습불필요</button></div>'+(done?'':'<span class="rvmust">※ 둘 중 반드시 선택</span>'); } }
+        wkRv='<div class="rvsel wkin"><button type="button" class="'+(done&&!nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',false)">복습필요</button><button type="button" class="'+(done&&nr?'on':'')+'" onclick="nxNoRv(\''+J(o.key)+'\',true)">복습불필요</button></div>'+(done?'':''); } }
     /* 복습 강의: [복습생략 | 다음복습필요 | 다음복습불필요] (2026-11-23) — 복습생략: 오늘 이 복습은 건너뜀(시간이 없어 이번 주 강의가 더 급할 때) · 그다음 다음복습필요/불필요 중 하나 · 14일째(마지막)는 [복습생략]만 */
     if(day>0&&!window.ccViewUid){ const E2=RD("cc_nxrvend"), en=E2[o.key]!=null&&+E2[o.key]===day, last=day>=8, sk=!!RD("cc_nxrvskip")[k];
       /* (2026-11-24) 복습생략은 강의명 옆으로 · 아래 줄은 [복습필요 | 복습불필요] 두 개 */
-      if(!last) rvRow='<div class="rvsel rv2 wkin"><button type="button" class="nx'+(done&&!en?' on':'')+'" onclick="nxRvEnd(\''+J(o.key)+'\','+day+',false)">복습필요</button><button type="button" class="'+(done&&en?'on':'')+'" onclick="nxRvEnd(\''+J(o.key)+'\','+day+',true)">복습불필요</button>'+'</div>'+(done?'':'<span class="rvmust">※ 둘 중 반드시 선택</span>'); }
+      if(!last) rvRow='<div class="rvsel rv2 wkin"><button type="button" class="nx'+(done&&!en?' on':'')+'" onclick="nxRvEnd(\''+J(o.key)+'\','+day+',false)">복습필요</button><button type="button" class="'+(done&&en?'on':'')+'" onclick="nxRvEnd(\''+J(o.key)+'\','+day+',true)">복습불필요</button>'+'</div>'+(done?'':''); }
     if(day===0&&!done&&!window.ccViewUid){ try{ const pl=ccPlanOf(o.t), T=ccISO(ccToday()); if((pl.xadd||{})[o.key]===T) h+='<div class="rvsel xs"><button type="button" onclick="nxAddLec(-1,\''+J(o.key)+'\')">− 이 강의 빼기 (추가한 강의)</button></div>'; }catch(e){} }
     if(op){
       h+='<div class="flow">'+(window.ccMyNoteRow?ccMyNoteRow(o,day):'')+S.map(function(x,i){ if(i>s&&!window.ccPreview) return ''; const ok=i<s;   /* (2026-11-30) 관리자 미리보기 = 진도 저장이 없으니 모든 단계를 한꺼번에 보여 줌 */
@@ -8790,7 +8790,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     wk.sort(function(x,y){ return (x.a<y.a?-1:x.a>y.a?1:0)||(x.t<y.t?-1:x.t>y.t?1:0)||(x.j-y.j); });
     const wDone=wk.filter(function(x){ return D[dk(0,x.t+"|"+x.o.key)]; }).length;
     let c1='<div class="col"><h3><i class="k0">이번 주</i>이번 주('+ccMD(mon)+'-'+ccMD(sun)+') 수강강의목록<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">총 공부시간/총 강의 수</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();nxPaceTog()">현재 나의 시험공부 상태 점검</button> <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
-      '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@LECCHIP@@';
+      '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@PACE@@'+'@@LECCHIP@@';
     c1+=wk.length?wk.map(function(x,n){ return itemHTML(itemOf(x.t,x.o),0,n+1,x.a===T?'tdy':(x.a>T?'future':'')); }).join(""):'<div class="empty">이번 주에 들을 강의가 없습니다</div>';
     if(!window.ccViewUid&&!window.ccPreview) c1+='<div class="addlec"><button type="button" onclick="nxAddLec(1)">＋ 수강강의 추가</button></div>';
     c1+='</div>';
@@ -8843,12 +8843,13 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       '<div class="rvr"><span class="rvl">복습생략이용</span><div><div>1. 강의가 밀려서 이번주 강의수강수를 늘려야 하는 경우 또는 실제적으로 복습이 불필요한 경우</div><div>2. 복습생략버튼 누른 후 다음복습필요나 다음복습불필요버튼을 눌러서 복습여부를 선택</div></div></div>';
     { let done=false; for(let q=cols.length-1;q>=1;q--){ if(!done&&cols[q].indexOf('@@RVHOW@@')>=0){ cols[q]=cols[q].replace('@@RVHOW@@',RVHOW); done=true; } else cols[q]=cols[q].split('@@RVHOW@@').join(''); } }   /* 복습방법 = 맨 앞 복습 칸의 [복습정보] 안 (2026-11-23) */
     /* 복습 먼저 → 오늘 공부 (2026-11-23): 14일 전 → 6일 전 → 2일 전 → 이번 주 수강강의목록 */
+    try{ cols[0]=cols[0].replace('@@PACE@@',(window.__nxPace||window.ccViewUid)?paceAll(tracks,PJ):''); }catch(e){ console.warn(e); cols[0]=cols[0].replace('@@PACE@@',''); }   /* (2026-12-14) 상태 점검 = 정보판 바로 아래 */
     const ord=cols.slice(1).filter(function(x){ return x.indexOf('class="empty"')<0; }).reverse().concat([cols[0]]);   /* 빈 복습 칸은 숨김 (2026-11-23) */
     const gtc=ord.map(function(x,i){ return (i?"24px ":"")+(i===ord.length-1?"1.25fr":"1fr"); }).join(" ");
     h+='<div class="cols" style="grid-template-columns:'+gtc+'">'+ord.join('<div class="arr">→</div>')+'</div>';
     /* 기타특강 (자율수강) */
     /* 내 페이스 점검 */
-    if(window.__nxPace||window.ccViewUid) h+=paceAll(tracks,PJ);   /* (2026-12-14) 「현재 나의 시험공부 상태 점검」 단추를 눌렀을 때만 */
+
     el.innerHTML=h;
     try{ window.scrollTo(0,sy); }catch(e){}
   };
@@ -8906,34 +8907,47 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       return '<div class="pg"><span>'+E(CC_STAGES[t][x.si])+'</span><div class="pk">'+per+'<div class="pb c'+(k%4)+'" style="left:'+l+'%;width:'+w+'%"><i style="width:'+Math.min(100,x.done/x.n*100)+'%"></i></div></div><small>'+lab+'</small></div>'; }).join("");
     return '<div class="pgw"><div class="pt" style="left:calc(96px + (100% - 194px) * '+(pos(ccToday())/100)+')"><em>오늘</em></div><div class="pd" style="left:calc(96px + (100% - 194px) * '+(pos(dl)/100)+')"><em>시험 전날 ('+ccMDd(dl)+')</em></div><div class="pd pex" style="left:calc(96px + (100% - 194px))"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'</div>';
   };
+  const gantt2=function(t,p){
+    const R=nxReq(t), D=RD("cc_nxdone"), st=p.pl.start?ccParse(p.pl.start):ccToday(), ex=ccExamDate(t,ccToday()), dl=ccAddDays(ex,-ccBufDays(t)), td=ccToday();
+    const L=R.map(function(si){ const it=p.f.filter(function(o){ return o.si===si; }); return {si:si,n:it.length,done:it.filter(function(o){ return D[dk(0,t+"|"+o.key)]; }).length,first:it.map(function(o){ return p.A[o.key]; }).filter(Boolean).sort()[0]}; }).filter(function(x){ return x.n>0; });
+    const tot=L.reduce(function(a,x){ return a+x.n; },0); if(!tot) return '';
+    const days=Math.max(1,Math.round((dl-st)/864e5)+1), perDay=tot/days, span=Math.max(1,Math.round((ex-st)/864e5)), pos=function(d){ return Math.max(0,Math.min(100,(d-st)/864e5/span*100)); };
+    const X=function(q){ return 'left:calc(130px + (100% - 230px) * '+(q/100)+')'; };
+    let acc=0; const rows=L.map(function(x,k){ const a=ccAddDays(st,Math.floor(acc/perDay)); acc+=x.n; let b=ccAddDays(st,Math.ceil(acc/perDay)-1), a2=a;
+      const ds=p.f.filter(function(o){ return o.si===x.si&&p.A[o.key]; }).map(function(o){ return p.A[o.key]; }).sort(); if(ds.length){ a2=ccParse(ds[0]); b=ccParse(ds[ds.length-1]); }
+      const l=pos(a2), w=Math.max(1.2,pos(ccAddDays(b,1))-l);
+      const lab=x.done?('<b>'+x.done+'</b> / '+x.n+'강'):(x.first&&x.first>ccISO(td)?ccMDd(ccParse(x.first)).replace('.','/')+' 시작':'0 / '+x.n+'강');
+      return '<div class="g2r"><span>'+E(CC_STAGES[t][x.si])+'</span><div class="g2k"><div class="g2b c'+(k%4)+'" style="left:'+l+'%;width:'+w+'%"><i style="width:'+Math.min(100,x.done/x.n*100)+'%"></i></div></div><small>'+lab+'</small></div>'; }).join("");
+    return '<div class="g2"><div class="g2l" style="'+X(pos(td))+'"><em>오늘('+ccMDd(td)+')</em></div><div class="g2l g2x" style="'+X(100)+'"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'</div>';
+  };
   const paceAll=function(tracks,PJ){
     const T=tracks.filter(function(t){ return PJ[t]; }); if(!T.length) return '';
     const dual=T.length>1, bases=T.map(function(t){ return (dual?t+' ':'')+ccYMD(baseDay(t)); }).join(' · ');
-    let h='<div class="pace"><h2>📈 현재 나의 시험공부 상태 점검 <small>기준: '+bases+' (시험 전날)</small></h2><div class="pbox2">';
+    let h='<div class="pace pv2"><div class="pbox2">';
     T.forEach(function(t){ const p=PJ[t], x=paceData(t,p);
       const st=x.miss>0?'<span class="red">🔴 '+x.miss+'강 밀림</span>':'<span class="grn">🟢 계획대로</span>';
       const over=Math.round((x.end-ccExamDate(t,ccToday()))/864e5)>0;   /* 시험일을 넘기면 조정 안내 (2026-11-21) */
       const en=over?' — <b class="red">시험일 내로 들어오도록 학습시간이나 복습유형을 조정하세요</b>':'';
-      h+='<div class="pgbox"><div class="pgh">'+(dual?'<span class="ptag'+(ccCase(t)?' t2':'')+'">'+t+'</span> ':'')+'🎯 합격 설계 대비 진행 <small>막대 = 합격 설계 기간 · 진한 부분 = 들은 강의 · 빨간 선 = 오늘</small></div>'+gantt(t,p)+'</div>'+
-        '<div class="pcard'+(x.miss>0||over?' warn':'')+'">'+
-        '<div class="pl1">지난주까지 '+st+' <small>(예정 '+x.plan+'강 · 들은 '+(x.act+x.ahead)+'강)</small></div>'+
-        '<div class="pl2">'+('필수강의 완료예정 '+ccYMD(x.end)+' · '+exB(t,x.end))+en+'</div></div>'; });
+      h+='<div class="g2box">'+(dual?'<div class="g2t"><span class="ptag'+(ccCase(t)?' t2':'')+'">'+t+'</span></div>':'')+gantt2(t,p)+'</div>'+
+        '<div class="g2st">현재 상태 '+st+' <small>(예정 '+x.plan+'강 · 들은 '+(x.act+x.ahead)+'강)</small>'+(over?'<div class="g2ov">'+en.replace(' — ','')+'</div>':'')+'</div>'; });
     /* 공부시간 · 복습유형 바꾸기 (접힘) */
     const v=ccProfGet()||{wd:3,we:6,r:"12"}, d=NX2.all||v, sig=function(x){ return JSON.stringify([+x.wd,+x.we,x.dw||"1",x.rm?[x.rm,x.rm==="own"?x.rs:0,x.rm==="own"?x.rv:0]:String(x.r||"12")]); }, same=sig(d)===sig(v);
     const hs=function(k,val){ let o='<select data-k="'+k+'" onchange="nxPick2(\'all\',this)">'; for(let z=0;z<=16;z+=0.5) o+='<option value="'+z+'"'+(z===+val?' selected':'')+'>'+(z%1?z.toFixed(1):z)+'</option>'; return o+'</select>'; };
     /* 복습유형: 추천대로 하기 / 내가 정하기 (단계별 복습유형 · 복습유형) (2026-11-21) */
     const dm=d.rm||"rec", dws='';
     let rs='<select data-k="rm" onchange="nxPick2(\'all\',this)"><option value="rec"'+(dm!=="own"?' selected':'')+'>⭐ 추천대로 하기</option><option value="own"'+(dm==="own"?' selected':'')+'>✏️ 내가 정하기</option></select><button class="pcfm'+(same?'':' on')+'" onclick="'+(same?'nxOk2()':'nxApply2(\'all\')')+'">✅ 확인</button>';
-    if(dm==="own"){ rs+='<div class="rsx">'+T.map(function(t){ return (dual?'<div class="rsxt">'+t+'</div>':'')+nxReq(t).map(function(si){ const nm=CC_STAGES[t][si], r0=ccStyleR(t,si,d), v0=(d.rv&&d.rv[t]&&+d.rv[t][nm])||((window.CC_RV_REC||{})[t]||{})[nm]||2;
-        return '<div class="rsxr"><b>'+E(nm)+'</b><select data-k="rs|'+t+'|'+E(nm)+'" onchange="nxPick2(\'all\',this)">'+["21","11","12","10"].map(function(r){ return '<option value="'+r+'"'+(r===r0?' selected':'')+'>'+CC_RS_NAME[r]+' '+CC_RS_RT[r]+'</option>'; }).join("")+'</select></div>'; }).join(""); }).join("")+'</div>'; }
+    rs='<input type="hidden" data-k="rm" value="'+dm+'">';   /* (2026-12-14) 단계별 복습유형을 늘 보여 줌 — 하나라도 바꾸면 내가 정하기 */
+    if(true){ rs+='<div class="rsx g2rs">'+T.map(function(t){ return (dual?'<div class="rsxt">'+t+'</div>':'')+nxReq(t).map(function(si){ const nm=CC_STAGES[t][si], r0=ccStyleR(t,si,d), v0=(d.rv&&d.rv[t]&&+d.rv[t][nm])||((window.CC_RV_REC||{})[t]||{})[nm]||2;
+        return '<div class="rsxr"><b>'+E(nm)+'</b><select data-k="rs|'+t+'|'+E(nm)+'" onchange="var q=this.closest(\'.fx2\').querySelector(\'[data-k=rm]\');if(q)q.value=\'own\';nxPick2(\'all\',this)">'+["21","11","12","10"].map(function(r){ return '<option value="'+r+'"'+(r===r0?' selected':'')+'>'+CC_RS_NAME[r]+' '+CC_RS_RT[r]+'</option>'; }).join("")+'</select></div>'; }).join(""); }).join("")+'</div>'; }
     let dg=''; if(!same){ dg=T.map(function(t){ const p=PJ[t], x=paceData(t,p), e2=simEnd(t,p,x.rem,capOf(t,d),x.missK), n2=e2?Math.round((e2-x.base)/864e5):null;
         return '<div class="dg2'+(e2&&n2<=0?'':' no')+'">'+(dual?t+' — ':'')+(e2?(n2<=0?'완료예정 '+ccYMD(e2)+' · '+exB(t,e2):'완료예정 '+ccYMD(e2)+' · '+exB(t,e2)+(Math.round((e2-ccExamDate(t,ccToday()))/864e5)>0?' — 시험일 내로 들어오도록 학습시간이나 복습유형을 조정하세요':'')):'⚠️ 이 공부시간으로는 강의를 들을 시간이 없습니다')+'</div>'; }).join("")+
 ''; }
     dg+=(same?'<div class="pcok">✔ 지금 이대로 적용되어 있습니다</div>'
              :'');
-    h+='<details class="pchg"'+(window.__nxPOpen?' open':'')+' ontoggle="window.__nxPOpen=this.open"><summary>⏱ 공부시간 · 복습유형 바꾸기</summary>'+
-      '<div class="fx2">주중 하루 '+hs("wd",d.wd0!=null?d.wd0:d.wd)+' 시간 · 주말 하루 '+hs("we",d.we0!=null?d.we0:d.we)+' 시간'+dws+'<div class="rsw">📊 1주 행정법 공부시간 <select data-k="sh" onchange="nxPick2(\'all\',this)">'+[[1,"100%"],[0.8,"80% : 20%"],[0.6,"60% : 40%"]].map(function(z){ return '<option value="'+z[0]+'"'+(z[0]===(+d.sh||1)?' selected':'')+'>'+z[1]+'</option>'; }).join("")+'</select></div>'+'<div class="rsw">📚 복습유형 '+rs+'</div></div>'+dg+'</details>'+
-      (window.ccViewUid||window.ccPreview?'':'<div class="redo2"><button type="button" onclick="nxRedesign()">🔄 학습설계 다시 하기</button>'+(localStorage.getItem("cc_redo_bak")?'<button type="button" style="border-color:#8b95a7;color:#4b5563" onclick="nxRedoUndo()">↩ 직전 설계로 되돌리기</button>':'')+'<small>들은 강의 · 풀이 기록은 그대로 두고, 남은 강의를 오늘부터 다시 짭니다</small></div>');
+    h+='<div class="g2btn"><button type="button" class="'+(window.__nxPOpen?'on':'')+'" onclick="window.__nxPOpen=!window.__nxPOpen;window.__nxRedoAsk=false;nxRender()">⏱ 공부시간 · 시험공부 스타일 바꾸기</button>'+
+      (window.ccViewUid||window.ccPreview?'':'<button type="button" class="g2rd'+(window.__nxRedoAsk?' on':'')+'" onclick="window.__nxRedoAsk=!window.__nxRedoAsk;window.__nxPOpen=false;nxRender()">🔄 학습설계 다시 하기</button>'+(localStorage.getItem("cc_redo_bak")?'<button type="button" class="g2u" onclick="nxRedoUndo()">↩ 직전 설계로 되돌리기</button>':''))+'</div>'+
+      (window.__nxRedoAsk&&!(window.ccViewUid||window.ccPreview)?'<div class="g2ask"><span>기존 기록은 그대로, 남은 강의만 전면 재조정</span><button type="button" onclick="window.__nxRedoAsk=false;nxRedesign()">✅ 확인</button></div>':'')+
+      (window.__nxPOpen?'<div class="pchg g2chg">':'<div style="display:none">')+'<div class="fx2"><div class="g2hb">주중 하루 '+hs("wd",d.wd0!=null?d.wd0:d.wd)+' 시간 · 주말 하루 '+hs("we",d.we0!=null?d.we0:d.we)+' 시간<input type="hidden" data-k="sh" value="'+(+d.sh||1)+'"></div>'+dws+'<div class="g2hb">'+rs+'</div><div class="g2ok"><button class="pcfm'+(same?'':' on')+'" onclick="'+(same?'nxOk2()':'nxApply2(\'all\')')+'">✅ 확인</button></div></div>'+dg+'</div>';
     return h+'</div></div>';
   };
   window.nxPick2=function(t,sel){ const box=sel.closest(".fx2")||sel.closest(".fx"); const g=function(k){ const e=box.querySelector('[data-k="'+k+'"]'); return e?e.value:""; };
@@ -9336,6 +9350,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     A={tr:trName(),mode:m.mode||null,exp:m.exp||null,opt:(ccTracks().indexOf("변시")>=0&&typeof nmOpt2==="function")?nmOpt2():null,dw:(v&&v.dw)||null,rm:(v&&v.rm)||null,rs:v&&v.rs?JSON.parse(JSON.stringify(v.rs)):null,rv:v&&v.rv?JSON.parse(JSON.stringify(v.rv)):null,wd:v?+(v.wd0!=null?v.wd0:v.wd):null,we:v?+(v.we0!=null?v.we0:v.we):null,sh:(v&&v.sh)?+v.sh:1,goal:(v&&v.goal)||null,goalSel:(v&&v.goalSel)||null,exam:(v&&v.exam)||null,rngX:(function(){ const o={}; ccTracks().forEach(function(t){ const p=ccPlanOf(t); if(p.rng) o[t]=JSON.parse(JSON.stringify(p.rng)); }); return Object.keys(o).length?o:null; })()};
     A.sk=(v&&v.rm==="own"&&v.sk)?JSON.parse(JSON.stringify(v.sk)):{}; A.win=(v&&v.win)?JSON.parse(JSON.stringify(v.win)):null; A.winDirty=!!(v&&v.win); A.calOpen=null; A.calPick=null; A.calVM={}; window.__nxWizOn=true; window.__nxWizSk=(A.rm==="own")?A.sk:null;
     step=0;
+    if(window.__nxWizStep1){ step=1; window.__nxWizStep1=false; }   /* (2026-12-14) 학습설계 다시 하기 → 표지 없이 STEP 1 */
     if(window.__nxWizStart){ const si=stepsOf().findIndex(function(x){ return x.k===window.__nxWizStart; }); if(si>=0) step=si+1; window.__nxWizStart=null; }
     WZ=document.getElementById("nxWiz"); if(!WZ){ WZ=document.createElement("div"); WZ.id="nxWiz"; WZ.innerHTML='<button type="button" class="wzout" onclick="event.stopPropagation();nxWizLogout()">로그아웃</button><div class="stage"></div>'; document.body.appendChild(WZ); }
     WZ.style.display="block"; draw();
@@ -10213,7 +10228,7 @@ window.nxRedoUndo=function(){
   setTimeout(function(){ location.reload(); },900); };
 window.nxRedesign=function(){
   /* (2026-12-01) 첫 질문부터가 아니라 「단계별 수강기간 정하기」로 바로 — 앞 질문은 ← 이전으로 · 어느 단계에서든 ✕ 취소 */
-  window.__nxRedo=true; window.__nxRedoMode=true; window.__nxWizStart="rng"; nxWizOpen(true); };
+  window.__nxRedo=true; window.__nxRedoMode=true; window.__nxWizStart=null; window.__nxWizStep1=true; nxWizOpen(true); };   /* (2026-12-14) 확인 → STEP 1(시험)부터 다시 */
 (function(){
   const go=function(){ const oc=window.nxWizClose; if(!oc||oc.__redo) return;
     const w=function(){
@@ -16562,7 +16577,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-14e", BK="os_build";
+  var OS_BUILD="2026-12-14j", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
@@ -16660,5 +16675,52 @@ window.ccBackup=async function(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watch); else watch();
 })();
 </script>
+<style>/* (2026-12-14) 현재 나의 시험공부 상태 점검 — 새 모양 */
+html #nxMine .pace.pv2{margin:10px 0 12px}
+html #nxMine .pv2 .pbox2{background:#fff;border:1px solid #e3dccb;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+html #nxMine .pv2 .g2box{border:1px solid #e3dccb;border-radius:14px;padding:12px 16px 14px}
+html #nxMine .pv2 .g2t{margin-bottom:4px}
+html #nxMine .pv2 .g2{position:relative;padding-top:26px}
+html #nxMine .pv2 .g2l{position:absolute;top:0;bottom:0;border-left:2px solid #b0391f;z-index:2}
+html #nxMine .pv2 .g2l em{position:absolute;top:0;left:5px;font-style:normal;font-size:13px;font-weight:800;color:#b0391f;white-space:nowrap}
+html #nxMine .pv2 .g2l.g2x em{left:auto;right:7px}
+html #nxMine .pv2 .g2r{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+html #nxMine .pv2 .g2r span{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html #nxMine .pv2 .g2r small{font-size:14px;font-weight:700;color:#0D1F3C;text-align:right;white-space:nowrap}
+html #nxMine .pv2 .g2r small b{color:#1f5fbf}
+html #nxMine .pv2 .g2k{position:relative;height:22px;background:#f3efe6;border-radius:8px}
+html #nxMine .pv2 .g2b{position:absolute;top:0;bottom:0;border-radius:8px;overflow:hidden;background:#c9d3e6}
+html #nxMine .pv2 .g2b.c1{background:#d3dff2}html #nxMine .pv2 .g2b.c2{background:#efe0b0}html #nxMine .pv2 .g2b.c3{background:#d0e6d8}
+html #nxMine .pv2 .g2b i{display:block;height:100%;background:#0D1F3C;border-radius:8px 0 0 8px}
+html #nxMine .pv2 .g2st{border:1.5px solid #C9A227;border-radius:14px;padding:14px 18px;font-size:15.5px;font-weight:800;color:#0D1F3C}
+html #nxMine .pv2 .g2st .red{color:#c0291f}html #nxMine .pv2 .g2st .grn{color:#2f7d4f}
+html #nxMine .pv2 .g2st small{font-size:14px;font-weight:700;color:#0D1F3C}
+html #nxMine .pv2 .g2ov{margin-top:6px;font-size:13.5px;color:#b0391f}
+html #nxMine .pv2 .g2btn{display:flex;flex-wrap:wrap;gap:10px}
+html #nxMine .pv2 .g2btn button{font:inherit;font-size:14px;font-weight:800;padding:8px 14px;border-radius:10px;border:1.5px solid #2d5aa0!important;background:#fff;color:#0D1F3C!important;cursor:pointer;min-height:0}
+html #nxMine .pv2 .g2btn button.on{background:#eef3fb}
+html #nxMine .pv2 .g2btn button.g2u{border-color:#8b95a7;color:#4b5563}
+html #nxMine .pv2 .g2chg{border:1px dashed #e3dccb;border-radius:10px;padding:8px 12px;font-size:13px}
+@media (max-width:600px){html #nxMine .pv2 .g2r{grid-template-columns:84px 1fr 70px;font-size:12.5px}html #nxMine .pv2 .g2r small{font-size:12px}}
+</style>
+<style>/* (2026-12-14) 공부시간 · 시험공부 스타일 바꾸기 — 두 칸 */
+html #nxMine .pv2 .g2chg{border:0!important;padding:0!important}
+html #nxMine .pv2 .g2hb{border:1px solid #d9c690;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;font-weight:800;color:#0D1F3C}
+html #nxMine .pv2 .g2hb select{font:inherit;font-size:14px;font-weight:700;padding:3px 8px;border:1.5px solid #C9A227;border-radius:8px;background:#fff;color:#0D1F3C}
+html #nxMine .pv2 .g2rs .rsxr{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin:6px 0}
+html #nxMine .pv2 .g2rs .rsxr b{color:#1f5fbf;font-size:15px}
+html #nxMine .pv2 .g2rs .rsxr select{width:100%}
+html #nxMine .pv2 .g2rs .rsxt{font-weight:800;margin:8px 0 2px}
+html #nxMine .pv2 .g2ok{text-align:right}
+html #nxMine .pv2 .g2ok .pcfm{font:inherit;font-size:14px;font-weight:800;padding:7px 18px;border-radius:10px;cursor:pointer;border:1.5px solid #2d5aa0;background:#fff;color:#1f4a8a}
+html #nxMine .pv2 .g2ok .pcfm.on{background:linear-gradient(90deg,#C9A227,#E5BE44);border-color:#C9A227;color:#0D1F3C}
+@media (max-width:600px){html #nxMine .pv2 .g2rs .rsxr{grid-template-columns:96px 1fr}}
+</style>
+<style>/* (2026-12-14) 학습설계 다시 하기 — 확인 칸 */
+html #nxMine .pv2 .g2btn button.g2rd.on{background:#2d5aa0!important;color:#fff!important}
+html #nxMine .pv2 .g2ask{display:flex;align-items:center;flex-wrap:wrap;gap:12px;border:1px solid #d9c690;border-radius:14px;padding:14px 18px;font-size:15px;font-weight:800;color:#0D1F3C}
+html #nxMine .pv2 .g2ask button{font:inherit;font-size:14.5px;font-weight:800;padding:7px 16px;border-radius:10px;border:1.5px solid #C9A227!important;background:linear-gradient(90deg,#C9A227,#E5BE44)!important;color:#0D1F3C!important;cursor:pointer}
+html #nxMine .pv2 .g2rs{border:0!important;padding:0!important;margin:0!important;background:none!important}
+</style>
 </body>
 </html>
