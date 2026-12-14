@@ -9059,7 +9059,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     /* (2026-12-01) 목표점수는 한 번 정하면 고정 — 🎯 목표점수달성진단에서만 바꿈 (학습설계 다시 하기에서는 묻지 않음) */
     try{ const pv=ccProfGet(); if(pv&&pv.goal){ for(let i=a.length-1;i>=0;i--) if(a[i].k==="goal"||a[i].k==="goalSel") a.splice(i,1); } }catch(e){}
     if(false) a.push({k:"opt",q:"변시 선택분야는?",hint:"선택분야 1분야를 고르세요.",o:(CC_OPT["변시"]||[]).map(function(l){ return [l,l,"변시 선택분야"]; })});
-    a.push({k:"rm",q:"복습유형 정하기",hint:"1강당 시간은 단계마다 다릅니다 — 나의 학습의 [학습순서]에서 확인"});
+    a.push({k:"rm",q:"시험 공부 스타일 정하기",hint:"1강당 시간은 단계마다 다릅니다 — 나의 학습의 [학습순서]에서 확인"});
     a.push({k:"hrs",q:"1주 공부시간은?",hint:"하루에 공부할 수 있는 시간을 고르세요 · 수정시 익일부터 적용됩니다."});
     a.push({k:"rng",q:"단계별 수강기간 정하기",hint:""});
     return a;
@@ -9300,7 +9300,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div>'+(A.exam?'<span>응시 시험</span><div><b>'+E(A.exam.slice(0,4))+'년 시험</b> <small class="mu">'+E(A.exam.replace(/-/g,'.'))+'</small></div>':'')+(A.goal?'<span>목표점수</span><div><b>사례형 '+E(A.goal)+'점</b> <small class="mu">/100</small>'+(A.goalSel?' · <b>선택형 '+E(A.goalSel)+'점</b> <small class="mu">/50</small>':'')+'</div>':'')+'<span>1주 행정법</span><div><b>행정법 : 타과목 = '+shName(A.sh)+' · 행정법 한 주 '+shH(c)+'시간</b>'+'</div>'+(A.rng?'<span>수강기간</span><div><b>단계별로 내가 정함</b> <small class="mu">아래 막대</small></div>':'')+'</div>'+
 '</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
-        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+(S.length+1)+')">← 복습유형 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button>'+(window.__nxRedoMode?'<button class="redo" style="margin-left:10px" onclick="nxWizCancel()">↩ 변경취소 — 원래 설계 그대로</button>':'')+'</div>'; return; }
+        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+(S.length+1)+')">← 시험 공부 스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button>'+(window.__nxRedoMode?'<button class="redo" style="margin-left:10px" onclick="nxWizCancel()">↩ 변경취소 — 원래 설계 그대로</button>':'')+'</div>'; return; }
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=0.5;x<=16;x+=0.5) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=calc(); body='<div class="hrs"><div class="hrow"><div><b>주중</b><small>월~금 하루</small></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말</b><small>토~일 하루</small></div><div>'+hs("we")+' 시간</div></div></div>'+
@@ -16577,7 +16577,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-14j", BK="os_build";
+  var OS_BUILD="2026-12-14l", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
