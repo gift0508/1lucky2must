@@ -9134,8 +9134,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
       return '<div class="gr"><div class="lb">'+E(x[1])+''+'</div><div class="tr"><div class="bar c'+(i%5)+'" style="left:'+l+'%;width:'+w+'%">'+(inside?lab:'')+'</div>'+(inside?'':'<span class="olab" style="'+lp+'">'+lab+'</span>')+'</div></div>'; }).join("");
     const tk=[]; let m=new Date(start.getFullYear(),start.getMonth()+1,1); while(m<ex){ tk.push('<span style="left:'+pos(m)+'%">'+(m.getMonth()+1)+'월</span>'); m=new Date(m.getFullYear(),m.getMonth()+1,1); }
     const late=fin?Math.round((fin-dl)/864e5):null;
-    const verd=(fin&&late<=0)?'<div class="verd ok">✅ <b>시험 전날까지 필수강의를 모두 들을 수 있습니다</b> — 완료 예정 '+ccYMD(fin)+' · 완료 후 시험까지 '+Math.round((ex-fin)/864e5)+'일 남음</div>'
-      :'<div class="verd no">⚠️ <b>'+'지금 공부시간으로는'+' 필수강의 완료가 '+(fin?ccYMD(fin)+' — 기준일보다 '+late+'일 늦습니다':'시험일 이후로 늦어집니다')+'</b><br>'+'공부시간을 늘리거나 복습유형을 바꿔 보세요'+'</div>'+grSug(t,v);
+    const verd=(fin&&late<=0)?'<div class="verd ok">✅ <b>시험 전날까지 필수강의를 모두 들을 수 있습니다.</b></div>'
+      :'<div class="verd no">⚠️ <b>'+'지금 단계별 수강기간·시험 공부 스타일로는'+' 필수강의 완료가 '+(fin?ccYMD(fin)+' — 기준일보다 '+late+'일 늦습니다.':'시험일 이후로 늦어집니다.')+'</b></div>';
     if(cf){ /* 복습유형 재확인 화면 (2026-11-23): 시험 전날까지 / 시험일 안 / 시험일 넘김 */
       const gap=fin?Math.round((ex-fin)/864e5):-1;
       const vd=(fin&&late<=0)?'<div class="verd ok">✅ <b>시험 전날까지 완료</b> — 완료 예정 '+ccYMD(fin)+' · 완료 후 시험까지 '+gap+'일 남음</div>'
@@ -9143,9 +9143,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         :'<div class="verd no">❌ <b>시험일 안에 학습을 완료하지 못합니다. 복습유형을 재조정하세요.</b></div>';
       return '<div class="plan cf">'+(ccIsDual()?'<h4>'+t+'</h4>':'')+'<div class="gantt"><div class="dl" style="left:calc(var(--lbw,160px) + 10px + (100% - var(--lbw,160px) - 10px) * '+(pos(dl)/100)+')"><em>시험 전날 ('+ccMDd(dl)+')</em></div><div class="dl ex" style="left:100%"><em>시험일 ('+ccMDd(ex)+')</em></div>'+rows+'<div class="ax"><div></div><div class="tk">'+tk.join("")+'</div></div></div>'+vd+'</div>'; }
     let xt='';
-    return '<div class="plan"><h4>🎯 '+t+' 합격 설계 — 필수강의를 시험 전날('+ccMD(dl)+')까지</h4>'+
-      '<div class="plh">필수강의 '+tot+'강 · '+ccMD(start)+'부터 · 시험일 '+ccYMD(ex)+''+''+'</div>'+
-      '<div class="plnote">복습유형에 따라 수강기간과 1주수강강의목록수가 정해집니다.</div><div class="gantt"><div class="dl" style="left:calc(var(--lbw,160px) + 10px + (100% - var(--lbw,160px) - 10px) * '+(pos(dl)/100)+')"><em>시험 전날 ('+ccMDd(dl)+')</em></div>'+rows+'<div class="ax"><div></div><div class="tk">'+tk.join("")+'</div></div></div>'+verd+xt+'</div>';
+    return '<div class="plan"><h4>🎯 '+t+' 합격 설계</h4>'+
+      '<div class="gantt"><div class="dl" style="left:calc(var(--lbw,160px) + 10px + (100% - var(--lbw,160px) - 10px) * '+(pos(dl)/100)+')"><em>시험 전날 ('+ccMDd(dl)+')</em></div>'+rows+'<div class="ax"><div></div><div class="tk">'+tk.join("")+'</div></div></div>'+verd+xt+'</div>';
   };
   /* ── 1주 행정법 공부시간 비율 · 단계별 수강기간 (2026-11-23: 복습 우선) ── */
   const SHO=[[1,"100%"],[0.8,"80% : 20%"],[0.6,"60% : 40%"]];
@@ -9277,7 +9276,9 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
           el.style.setProperty("--dy",Math.round(sc-c)+"px"); prevBottom=r.bottom; });
         it.classList.add("run"); });
       return; }
-    if(step===S.length+1){ const c=calc(); if(!c){ step=S.length; draw(); return; } recInit(); const v=profA(), own=A.rm==="own", RN={"10":"복습 0회","21":"복습 1회","11":"복습 2회","12":"복습 3회"};
+    if(step===S.length+1){ const c=calc(); if(!c){ step=S.length; draw(); return; } recInit();
+      if(!window.__nxCfKeep){ step=S.length+2; draw(); return; }   /* (2026-12-14) 「복습유형을 눌러서 수강일정을 재확인하세요」 화면 삭제 — 앞 단계와 중복 */
+      const v=profA(), own=A.rm==="own", RN={"10":"복습 0회","21":"복습 1회","11":"복습 2회","12":"복습 3회"};
       const stg=ccTracks().map(function(t){ const R=nxReq(t).slice().sort(function(a,b){ const O=null; if(!O) return a-b; return O.indexOf(CC_STAGES[t][a])-O.indexOf(CC_STAGES[t][b]); });
         return (ccIsDual()?'<div class="cft">'+t+'</div>':'')+R.map(function(si,i){ const nm=CC_STAGES[t][si], key=t+'|'+nm, r=own?A.rs[t][nm]:((CC_RS_REC[t]||{})[nm]||"11"), rr=(CC_RS_REC[t]||{})[nm]||"11";
           if(false) return '<button class="cfs" disabled><i class="c'+(i%5)+'"></i>'+E(nm)+' · <b>복습 0회</b> (변시중심형)</button>';
@@ -9296,11 +9297,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
         '<span>수험 형태</span><div>'+pl(A.mode,["전업","직장 병행"])+'</div>'+
         (A.opt?'<span>변시 선택분야</span><div><b>'+E(A.opt)+'</b></div>':'')+
 
-        '<span>복습유형</span><div><b>'+(A.rm==="own"?'내가 정하기':'추천대로')+'</b> <small class="mu">단계마다 아래 막대에</small></div>'+
-        '<span>1주 공부시간</span><div><b>주중(월~금) 하루 '+A.wd+'시간 · 주말(토~일) 하루 '+A.we+'시간 · 한 주 총 '+c.tot+'시간</b></div>'+(A.exam?'<span>응시 시험</span><div><b>'+E(A.exam.slice(0,4))+'년 시험</b> <small class="mu">'+E(A.exam.replace(/-/g,'.'))+'</small></div>':'')+(A.goal?'<span>목표점수</span><div><b>사례형 '+E(A.goal)+'점</b> <small class="mu">/100</small>'+(A.goalSel?' · <b>선택형 '+E(A.goalSel)+'점</b> <small class="mu">/50</small>':'')+'</div>':'')+'<span>1주 행정법</span><div><b>행정법 : 타과목 = '+shName(A.sh)+' · 행정법 한 주 '+shH(c)+'시간</b>'+'</div>'+(A.rng?'<span>수강기간</span><div><b>단계별로 내가 정함</b> <small class="mu">아래 막대</small></div>':'')+'</div>'+
+        '<span>복습유형</span><div><b>'+(A.rm==="own"?'내가 정하기':'추천대로')+'</b></div>'+
+        (A.exam?'<span>응시 시험</span><div><b>'+E(A.exam.slice(0,4))+'년 시험</b> <small class="mu">'+E(A.exam.replace(/-/g,'.'))+'</small></div>':'')+(A.goal?'<span>목표점수</span><div><b>사례형 '+E(A.goal)+'점</b> <small class="mu">/100</small>'+(A.goalSel?' · <b>선택형 '+E(A.goalSel)+'점</b> <small class="mu">/50</small>':'')+'</div>':'')+(A.rng?'<span>수강기간</span><div><b>단계별로 내가 정함</b> <small class="mu">아래 막대</small></div>':'')+'</div>'+
 '</div>'+
         ccTracks().map(function(t){ return planHTML(t,c); }).join("")+
-        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+(S.length+1)+')">← 시험 공부 스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button>'+(window.__nxRedoMode?'<button class="redo" style="margin-left:10px" onclick="nxWizCancel()">↩ 변경취소 — 원래 설계 그대로</button>':'')+'</div>'; return; }
+        '<div class="gorow"><button class="go" onclick="nxWizClose()">✅ 나의 학습 시작하기 →</button><button class="goback" onclick="nxWizGo('+(Math.max(0,S.findIndex(function(x){ return x.k==="rm"; }))+1)+')">← 시험 공부 스타일 다시 정하기</button></div><button class="redo" onclick="nxWizGo(1)">처음부터 다시</button>'+(window.__nxRedoMode?'<button class="redo" style="margin-left:10px" onclick="nxWizCancel()">↩ 변경취소 — 원래 설계 그대로</button>':'')+'</div>'; return; }
     const st=S[step-1]; let body;
     if(st.k==="hrs"){ const hs=function(k){ let h='<select onchange="nxWizSet(\''+k+'\',this.value)"><option value="">선택</option>'; for(let x=0.5;x<=16;x+=0.5) h+='<option value="'+x+'"'+(A[k]===x?' selected':'')+'>'+(x%1?x.toFixed(1):x)+'</option>'; return h+'</select>'; };
       const c=calc(); body='<div class="hrs"><div class="hrow"><div><b>주중</b><small>월~금 하루</small></div><div>'+hs("wd")+' 시간</div></div><div class="hrow"><div><b>주말</b><small>토~일 하루</small></div><div>'+hs("we")+' 시간</div></div></div>'+
@@ -16577,7 +16578,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-14m", BK="os_build";
+  var OS_BUILD="2026-12-14s", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
