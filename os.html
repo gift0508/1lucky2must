@@ -771,7 +771,8 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
 .ccplanbar .pbn{flex-basis:100%;font-size:.68rem;color:var(--mute)}
 .ccplanbar.flash{animation:ccflash 1.4s ease 2}
 @keyframes ccflash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgba(232,185,60,.45)}}
-</style><style>.tkfold>summary.tkh{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.tkfold>summary.tkh::-webkit-details-marker{display:none}.tkfold>summary.tkh:before{content:"▸";font-size:.9em}.tkfold[open]>summary.tkh:before{content:"▾"}.tkfold>summary.tkh small{font-weight:600;opacity:.8}</style><style>details.qfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}details.qfold>summary::-webkit-details-marker{display:none}details.qfold>summary::after{content:'▼';position:absolute;right:4px;top:2px;font-size:13px;color:#8a6a12}details.qfold[open]>summary::after{content:'▲'}details.qfold>summary .qsum{margin-top:4px}details.qfold[open]>summary .qsum{display:none}</style></head>
+</style><style>.tkfold>summary.tkh{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.tkfold>summary.tkh::-webkit-details-marker{display:none}.tkfold>summary.tkh:before{content:"▸";font-size:.9em}.tkfold[open]>summary.tkh:before{content:"▾"}.tkfold>summary.tkh small{font-weight:600;opacity:.8}</style><style>details.qfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}details.qfold>summary::-webkit-details-marker{display:none}details.qfold>summary::after{content:'▼';position:absolute;right:4px;top:2px;font-size:13px;color:#8a6a12}details.qfold[open]>summary::after{content:'▲'}details.qfold>summary .qsum{margin-top:4px}details.qfold[open]>summary .qsum{display:none}</style><style id="nxNameMin">/* (2026-12-14) 강의명 칸이 단추에 밀려 세로로 한 글자씩 서지 않게 */#nxMine .it>span:first-of-type{min-width:8.5em}#nxMine .it>span:first-of-type b{white-space:nowrap}</style>
+</head>
 <body>
 
 <!-- 로그인 -->
@@ -8709,7 +8710,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const k=dk(day,o.key); REG[k]={o:o,day:day};
     const D=RD("cc_nxdone"), P=RD("cc_nxstep"), done=!!D[k], S=steps(o,day), s=done?S.length:Math.min(P[k]||0,S.length), op=!!OPEN[k];
     let h='<div class="it'+(done?' done':'')+((day>0&&RD("cc_nxrvskip")[k])?' skip':'')+(cls?' '+cls:'')+(op?' open':'')+'" onclick="'+(op?'':'nxAdpTap('+day+');')+'nxTog(\''+J(k)+'\')"><input type="checkbox"'+(done?' checked':'')+' onclick="event.stopPropagation()" onchange="'+((day>0&&day<8)?'nxRvChk':(day===0?'nxD0Chk':'nxChk'))+'(\''+J(k)+'\',this.checked)">'+
-      '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+'><b>'+(num?(function(){ try{ if(o.stage==="기본이론강의"){ const g=String(ccGLabel(o.t,o.l,o.si,o.i)||"").match(/^(\d+)강(-\d+)?$/); if(g) return g[1]+(g[2]||""); } }catch(e){} return num; })()+'. ':'')+E(o.name)+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">복습생략</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+(o.ttl?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'\u0000RVTOP\u0000'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
+      '<span'+((day>0&&!window.ccViewUid)?' class="rvh"':'')+(o.stage==="기본이론강의"?' title="'+E(o.name)+(o.ttl?' · '+E(o.ttl):'')+'"':'')+'><b>'+(o.stage==="기본이론강의"?(function(){ /* (2026-12-14) 기본이론 강의명은 「기본이론학습 N강」으로만 (원래 제목은 마우스를 올리면 보임) */ let n=""; try{ const g=String(ccGLabel(o.t,o.l,o.si,o.i)||"").match(/^(\d+)강(-\d+)?$/); if(g) n=g[1]+(g[2]||""); }catch(e){} if(!n) return (num?num+". ":"")+E(o.name); return "기본이론학습 "+E(n)+"강"; })():(num?num+'. ':'')+E(o.name))+'</b>'+((day>0&&!window.ccViewUid)?'<button type="button" class="rvsk'+(RD("cc_nxrvskip")[k]?' on':'')+'" onclick="event.stopPropagation();nxRvSkip(\''+J(o.key)+'\','+day+')">복습생략</button>'+''/* (2026-11-25) 「※ 반드시 선택」은 복습불필요 옆으로 */:'')+((o.ttl&&o.stage!=="기본이론강의")?'<small>'+E(o.ttl)+'</small>':'')+'</span>'+'\u0000RVTOP\u0000'+'<span class="chev">'+(op?'▲':'▼')+'</span></div>';
     /* 다 들은 강의: [복습필요 | 수강완료] (2026-11-23) — 기본 복습필요 · 수강완료를 누르면 이 강의는 복습에 올라오지 않음 */
     let wkRv='', rvRow='', rvLtn='';   /* (2026-11-24) 복습 강의도 [복습필요 | 복습불필요]를 펼친 칸의 마지막 줄로 */   /* (2026-11-24) 이번 주 강의: [복습필요 | 복습불필요]는 펼친 학습 단계의 「완료」 아래로 */
     /* (2026-12-03) 오늘 강의 목록: [복습필요 | 복습불필요]를 강의명 바로 아래에 늘 보이게 — 펼치지 않아도 고를 수 있음 (복습필요 → +2일 복습) */
@@ -16502,7 +16503,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-11a", BK="os_build";
+  var OS_BUILD="2026-12-14a", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
