@@ -8789,7 +8789,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     tracks.forEach(function(t){ const p=PJ[t]; if(!p) return; p.f.forEach(function(o,j){ const a=p.A[o.key]; if(a&&a>=M&&a<=S7) wk.push({o:o,t:t,a:a,j:j}); }); });
     wk.sort(function(x,y){ return (x.a<y.a?-1:x.a>y.a?1:0)||(x.t<y.t?-1:x.t>y.t?1:0)||(x.j-y.j); });
     const wDone=wk.filter(function(x){ return D[dk(0,x.t+"|"+x.o.key)]; }).length;
-    let c1='<div class="col"><h3><i class="k0">이번 주</i>이번 주('+ccMD(mon)+'-'+ccMD(sun)+') 수강강의목록<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">총 공부시간/총 강의 수</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();nxPaceTog()">현재 나의 시험공부 상태 점검</button> <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
+    let c1='<div class="col"><h3><i class="k0">이번 주</i>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">총 공부시간/총 강의 수</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();nxPaceTog()">현재 나의 시험공부 상태 점검</button> <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
       '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@PACE@@'+'@@LECCHIP@@';
     c1+=wk.length?wk.map(function(x,n){ return itemHTML(itemOf(x.t,x.o),0,n+1,x.a===T?'tdy':(x.a>T?'future':'')); }).join(""):'<div class="empty">이번 주에 들을 강의가 없습니다</div>';
     if(!window.ccViewUid&&!window.ccPreview) c1+='<div class="addlec"><button type="button" onclick="nxAddLec(1)">＋ 수강강의 추가</button></div>';
@@ -16578,7 +16578,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-14u", BK="os_build";
+  var OS_BUILD="2026-12-14v", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
