@@ -14710,7 +14710,7 @@ window.nxRvChk=function(k,on){
       '<div>- 수강현황: '+E(lec(t))+'</div>'+
       '<div>- 시험기간: D-'+E(dd(t))+'</div>';
   }catch(e){ console.warn("[합격을 향해 가는 나]",e); } };
-  setInterval(go,800); setTimeout(go,300);
+  /* (2026-12-14) [합격을 향해 가는 나] 상자 전체 삭제 */ try{ const o=document.getElementById("hmMe"); if(o) o.remove(); }catch(e){}
 })();
 </script>
 <script>
@@ -16578,7 +16578,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-14v", BK="os_build";
+  var OS_BUILD="2026-12-14w", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
