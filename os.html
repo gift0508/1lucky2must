@@ -13113,13 +13113,13 @@ var qrcode = function() {
       var W=document.getElementById("ojW"); if(!W) return;
       refill(KIND); var o=S(KIND); updOpen(o); pickLv(); save();
       var tot=OJ.filter(function(x){ return x.kind===KIND; }).length, wait=pool(KIND).length;
-      var h='<div class="bar"><button class="tb'+(KIND==="기출"?' on':'')+'" data-k="기출">기출 오지문 '+OJ.filter(function(x){return x.kind==="기출";}).length+'</button><button class="tb'+(KIND==="모의"?' on':'')+'" data-k="모의">모의고사 오지문 '+OJ.filter(function(x){return x.kind==="모의";}).length+'</button></div>';
+      var h='<div class="bar"><button class="tb'+(KIND==="기출"?' on':'')+'" data-k="기출">기출 오지문 '+OJ.filter(function(x){return x.kind==="기출";}).length+'</button><button class="tb'+(KIND==="모의"?' on':'')+'" data-k="모의">모의고사 오지문 '+OJ.filter(function(x){return x.kind==="모의";}).length+'</button><span class="ojsep"></span>'+[1,2,3].map(function(i){ return '<button class="tb ojlv'+(i===LV?' on':'')+(locked(i)?' lk':'')+'" data-lv="'+i+'">'+(locked(i)?'🔒 ':'')+LVN(i)+' '+o.lv[i].length+'/'+CAP[i]+'</button>'; }).join("")+'</div>';   /* (2026-12-14) 단계 단추 — 20지문이 찬 칸만 열림 */
       var g='<div class="gz"><div class="gl" style="font-size:15px;margin-bottom:4px">📈 암기 단계 <span style="color:#7a7f8c;font-weight:600;font-size:12.5px">정원 20지문씩</span></div>';
       g+='<div class="gr"><div class="gl"><span>🏆 장기기억 (CLEAR)</span><span style="color:#B8860B">'+o.clear.length+' / '+tot+'</span></div></div>';
       for(var i=3;i>=1;i--){ var c=o.lv[i].length, pct=Math.min(100,Math.round(c/CAP[i]*100));
         g+='<div class="gr ojg'+(i===LV?' on':'')+(locked(i)?' lk':'')+'" data-lv="'+i+'" title="눌러서 이 단계 풀기"><div class="gl"><span>'+(i===LV?'▶ ':'')+LVN(i)+'</span><span style="color:'+CLR[i]+'">'+c+'/'+CAP[i]+'</span></div><div class="gb"><div class="gf" style="width:'+pct+'%;background:'+CLR[i]+'"></div></div></div>'; }
       g+='<div class="gr"><div class="gl"><span>'+LVN(0)+'</span><span>'+wait+'</span></div></div>';
-      g+='<div class="ojrule"><button type="button" class="ojrb'+(window.__ojRule?' on':'')+'" onclick="window.__ojRule=!window.__ojRule;var n=this.nextSibling;n.style.display=window.__ojRule?\'\':\'none\';this.classList.toggle(\'on\',!!window.__ojRule)">문제풀이규칙</button><div class="ojnote" style="text-align:left;line-height:1.6;margin-top:6px;'+(window.__ojRule?'':'display:none')+'"><div>1. 문제은행에서 문제출제로 지문이 이동한다.</div><div>2. 문제출제에서 출제된 지문의 정답을 맞추면 최초암기성공칸으로 지문이 이동한다.</div><div>3. 최초암기성공칸의 20지문이 차면 20지문을 모두 풀이하여야 한다. 맞추면 연속암기성공칸으로 이동한다. 틀리면 문제출제칸으로 내려간다.</div><div>4. 연속암기성공칸이 20지문으로 다 차면 풀이한다. 맞추면 장기기억으로 이동한다. 틀리면 문제출제칸으로 내려간다.</div><div>5. 지문은 순서와 무관하게 랜덤하게 출제된다.</div></div></div>';
+      g+='<div class="ojrule"><button type="button" class="ojrb'+(window.__ojRule?' on':'')+'" onclick="window.__ojRule=!window.__ojRule;var n=this.nextSibling;n.style.display=window.__ojRule?\'\':\'none\';this.classList.toggle(\'on\',!!window.__ojRule)">문제풀이규칙</button><div class="ojnote" style="text-align:left;line-height:1.6;margin-top:6px;'+(window.__ojRule?'':'display:none')+'"><div>1. 문제은행에서 문제출제로 지문이 이동한다.</div><div>2. 문제출제에서 출제된 지문의 정답을 맞추면 최초암기성공칸으로 지문이 이동한다.</div><div>3. 최초암기성공칸의 20지문이 차면 20지문을 모두 풀이하여야 한다. 맞추면 연속암기성공칸으로 이동한다. 틀리면 문제출제칸으로 내려간다.</div><div>4. 연속암기성공칸이 20지문으로 다 차면 풀이한다. 맞추면 장기기억으로 이동한다. 틀리면 문제출제칸으로 내려간다.</div><div>5. 지문은 순서와 무관하게 랜덤하게 출제된다.</div><div>6. 문제출제버튼|최초암기성공버튼|연속암기성공버튼 중에서 20지문이 다 찬 버튼이 발생하면 다른 버튼들은 잠기고 20지문이 다 찬 버튼만 열린다.</div></div></div>';
       g+='<div class="ojhint">막대를 누르면 그 단계를 풉니다</div></div>';
       var id=o.lv[LV][0], x=id&&BY[id];
       var c='';
@@ -16580,7 +16580,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-15h", BK="os_build";
+  var OS_BUILD="2026-12-15j", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
@@ -16727,6 +16727,9 @@ html #nxMine .pv2 .g2rs{border:0!important;padding:0!important;margin:0!importan
 </style>
 <style>/* (2026-12-14) 오지문 [문제풀이규칙] 단추 */
 #ojW .ojrule{margin-top:10px}#ojW .ojrb{font:inherit;font-size:13.5px;font-weight:800;padding:6px 14px;border-radius:10px;border:1.5px solid #C9A227;background:#fff;color:#8a6a12;cursor:pointer}#ojW .ojrb.on{background:#FBF3DC}
+</style>
+<style>/* (2026-12-14) 오지문 단계 단추 */
+#ojW .ojsep{width:1px;height:26px;background:#d8d2c2;margin:0 4px}#ojW .tb.ojlv.on{background:#C9A227!important;border-color:#C9A227!important;color:#0D1F3C!important}#ojW .tb.ojlv.lk{opacity:.45;cursor:not-allowed}
 </style>
 </body>
 </html>
