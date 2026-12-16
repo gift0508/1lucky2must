@@ -774,7 +774,7 @@ border-radius:999px;padding:4px 12px;font-size:.7rem;cursor:pointer;font-family:
 @keyframes ccflash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgba(232,185,60,.45)}}
 </style><style>.tkfold>summary.tkh{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.tkfold>summary.tkh::-webkit-details-marker{display:none}.tkfold>summary.tkh:before{content:"";font-size:.9em}.tkfold[open]>summary.tkh:before{content:""}.tkfold>summary.tkh small{font-weight:600;opacity:.8}</style><style>details.qfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}details.qfold>summary::-webkit-details-marker{display:none}details.qfold>summary::after{content:none;position:absolute;right:4px;top:2px;font-size:13px;color:#8a6a12}details.qfold[open]>summary::after{content:none}details.qfold>summary .qsum{margin-top:4px}details.qfold[open]>summary .qsum{display:none}</style><style id="nxNameMin">/* (2026-12-14) 강의명 칸이 단추에 밀려 세로로 한 글자씩 서지 않게 */#nxMine .it>span:first-of-type{min-width:8.5em}#nxMine .it>span:first-of-type b{white-space:nowrap}</style>
 <style id="nxNoChev">/* (2026-12-14) 강의 칸 ▼▲ 표시 삭제 — 칸을 누르면 펼치고 다시 누르면 접힘 */html body #nxMine .it .chev{display:none!important}</style>
-<script>/* (2026-12-14) 현재 나의 시험공부 상태 점검(옛 내 페이스 점검) — 단추로 열고 닫음 */window.nxPaceTog=function(){ window.__nxPace=!window.__nxPace; try{ nxRender(); }catch(e){} if(window.__nxPace) setTimeout(function(){ var p=document.querySelector("#nxMine .pace"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },80); };</script>
+<script>/* (2026-12-14) 시험공부점검(옛 내 페이스 점검) — 단추로 열고 닫음 */window.nxPaceTog=function(){ window.__nxPace=!window.__nxPace; try{ nxRender(); }catch(e){} if(window.__nxPace) setTimeout(function(){ var p=document.querySelector("#nxMine .pace"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },80); };</script>
 </head>
 <body>
 
@@ -7256,14 +7256,14 @@ window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m)
 })();
 </script>
 <script>
-/* ═══ 📈 현재 나의 시험공부 상태 점검 (2026-11-04) — 옛 「STEP ⑤⑥ 주간 데이터 · 재조정」(법무사 시안) 자리를 바꿈
+/* ═══ 📈 시험공부점검 (2026-11-04) — 옛 「STEP ⑤⑥ 주간 데이터 · 재조정」(법무사 시안) 자리를 바꿈
    · 기준: 일정 짠 날(pl.start) ~ 어제 — 배정된 강의(계획) 중 그날 학습 기록이 있는 강의(실제)
    · 밀림: ① 밀린 강의를 오늘부터 다시 배정(완료 예정일 자동 계산) ② 완료 예정일 고정 → 하루 수강강의수 올리기
    · 딱 맞음: 지금 속도 유지 · 여유가 있으면 하루 수강강의수를 올려 완료 예정일 앞당기기
    · 수강생 학습도구는 배정된 강의까지만 열리므로 「실제」는 「계획」을 넘지 않음 ═══ */
 (function(){
   const S4=document.getElementById("s4"); if(!S4) return;
-  S4.innerHTML='<h2>📈 현재 나의 시험공부 상태 점검</h2>'+
+  S4.innerHTML='<h2>📈 시험공부점검</h2>'+
     '<div class="panel" id="ccPace"></div>'+
     '<div style="display:none"><h3 id="weekTitle"></h3><div id="weekSub"></div><div id="bars"></div><button id="rebtn"></button><div id="log"></div><div id="logEmpty"></div><p id="s4lede"></p></div>';
   (function(){ const st=document.createElement("style"); st.textContent=
@@ -7577,7 +7577,7 @@ window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m)
 })();
 </script>
 <script>
-/* ═══ (2026-11-04) E: 밀림 안내를 「📈 현재 나의 시험공부 상태 점검」 한 곳으로 · F: 맨 위에 수강 완료일 · 시험일 · 최종정리기간 ═══ */
+/* ═══ (2026-11-04) E: 밀림 안내를 「📈 시험공부점검」 한 곳으로 · F: 맨 위에 수강 완료일 · 시험일 · 최종정리기간 ═══ */
 (function(){
   /* E — 계획 막대 · 오늘할당된학습하기 맨 위의 밀림 안내: 한 줄 + 페이스 점검으로 이동 */
   window.ccGoPace=function(){
@@ -7591,7 +7591,7 @@ window.nmPubClose=function(){ const m=document.getElementById("nmPubPop"); if(m)
     let D=null; try{ D=ccPaceData(t); }catch(e){}
     const n=D?D.missN:0, d=D?D.missDays.length:ms.length;
     return '<div class="ccmiss">⚠️ <b>학습이 밀렸습니다'+(n?' — '+n+'강 ('+d+'일)':'')+'</b>'+(ccIsDual()?' · '+t:'')+
-      '<span class="ccmb"><button onclick="'+P+'ccGoPace()">📈 현재 나의 시험공부 상태 점검에서 다시 짜기 →</button>'+
+      '<span class="ccmb"><button onclick="'+P+'ccGoPace()">📈 시험공부점검에서 다시 짜기 →</button>'+
       (inFrame?'<button onclick="parent.toggleChat()" style="background:linear-gradient(135deg,#E8B93C,#C9A227);color:#0D1F3C">📮 질문함</button>':'')+'</span></div>';
   };
   /* 학습 화면 안에 「무시로 질의응답」이 따로 있으면 맨 위 띠의 같은 버튼은 숨김 — 그 화면을 떠나면 다시 보임 */
@@ -8406,7 +8406,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
 /* ═══ 나의 학습 (2026-11-20) — 나의학습_프로토타입을 실제 사이트에
    ① 첫 화면(이제는 당신의 차례입니다) → 수험 종류 · 수험 형태 · 응시 경험 · (변시 선택분야) · 복습유형 · 1주 공부시간 → 당신의 합격 설계
    ② 상단 메뉴: 📘 나의 학습 | 📝 사례형 문제풀이(간편 실력점검) | 📂 내 공부기록 | HOME
-   ③ 나의 학습 = 오늘할당된학습하기(이번 주 수강강의목록 → 2일 전 → 6일 전 → 14일 전) + 📈 현재 나의 시험공부 상태 점검(1주 단위 · 기준: 시험 전날)
+   ③ 나의 학습 = 오늘할당된학습하기(이번 주 수강강의목록 → 2일 전 → 6일 전 → 14일 전) + 📈 시험공부점검(1주 단위 · 기준: 시험 전날)
    · 패스제: 필수강의(4단계 모두)를 모두 수강하는 것으로 봄 · 분야 순서 고정 · 한 분야씩 차례로
    · 기록: cc_nxdone(다 들은 강의) · cc_nxstep(강의마다 마친 단계 수) — 서버 진도와 함께 동기화 ═══ */
 (function(){
@@ -8754,8 +8754,8 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const tracks=ccTracks(), PJ={}; let any=false;
     tracks.forEach(function(t){ try{ ccPlanSync(t); }catch(e){} PJ[t]=project(t); if(PJ[t]) any=true; });
     let rn=0; try{ tracks.forEach(function(t){ nxReq(t).forEach(function(si){ rn=Math.max(rn,ccRvNFor(t,si)||0); }); }); }catch(e){ rn=3; } if(!rn) rn=1;
-    let h='<div class="top"><h2>✅ 오늘할당된학습하기 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">단계와 소요시간</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">복습시간</button><button type="button" class="ordb'+(window.__nxNew?' on':'')+'" onclick="nxNewToggle()">오늘업로드강의목록</button></h2></div>';
-    h+='<div class="nxlead" style="margin:-2px 2px 10px;font-size:14px;font-weight:700;color:#0D1F3C;line-height:1.7"><div>· 복습을 먼저 마친 후 오늘 공부를 합니다.</div><div>· 복습량에 따라 오늘 수강할 강의 수가 정해집니다.</div></div>';   /* (2026-12-14) 오늘할당된학습하기 바로 밑 2단 안내 */
+    let h='<div class="top"><h2>✅ 오늘할당된학습하기 <button type="button" class="ordb'+(window.__nxOrd?' on':'')+'" onclick="window.__nxOrd=!window.__nxOrd;nxRender()">단계와 소요시간</button><button type="button" class="ordb'+(window.__nxHow?' on':'')+'" onclick="window.__nxHow=!window.__nxHow;nxRender()">복습시간</button><button type="button" class="ordb'+(window.__nxNew?' on':'')+'" onclick="nxNewToggle()">오늘업로드강의목록</button><span class="nxlead2"><span>· 복습을 먼저 마친 후 오늘 공부를 합니다.</span><span>· 복습량에 따라 오늘 수강할 강의 수가 정해집니다.</span></span></h2></div>';
+    /* (2026-12-16) 안내 두 줄은 머리 단추 옆으로 옮김 */
     /* 학습순서 (2026-11-20) — 제목 옆 [학습순서] 버튼을 누르면 아래로 펼침 */
     if(window.__nxOrd){ const t0=TRACK;
       const row=function(t){ const L=(CC_LAWS[t]||[]).filter(function(l){ return (CC_OPT[t]||[]).indexOf(l)<0; }), S=nxReq(t).map(function(si){ return CC_STAGES[t][si]; });
@@ -8789,7 +8789,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     tracks.forEach(function(t){ const p=PJ[t]; if(!p) return; p.f.forEach(function(o,j){ const a=p.A[o.key]; if(a&&a>=M&&a<=S7) wk.push({o:o,t:t,a:a,j:j}); }); });
     wk.sort(function(x,y){ return (x.a<y.a?-1:x.a>y.a?1:0)||(x.t<y.t?-1:x.t>y.t?1:0)||(x.j-y.j); });
     const wDone=wk.filter(function(x){ return D[dk(0,x.t+"|"+x.o.key)]; }).length;
-    let c1='<div class="col"><h3><i class="k0">이번 주</i>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">총 공부시간/총 강의 수</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();nxPaceTog()">현재 나의 시험공부 상태 점검</button> <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
+    let c1='<div class="col"><h3>'+ccMD(mon)+'-'+ccMD(sun)+'<button type="button" class="ordb wkib'+(window.__nxWkInfo?' on':'')+'" onclick="event.stopPropagation();window.__nxWkInfo=!window.__nxWkInfo;nxRender()">공부시간/강의수</button><button type="button" class="ordb wkib'+(window.__nxPace?' on':'')+'" onclick="event.stopPropagation();nxPaceTog()">시험공부점검</button> <span class="cnt">'+wDone+' / '+wk.length+'</span></h3>'+
       '<div class="s wkh'+(window.__nxWkInfo?' on':'')+'">@@LECH@@<div>@@WKAV@@</div></div>'+'@@PACE@@'+'@@LECCHIP@@';
     c1+=wk.length?wk.map(function(x,n){ return itemHTML(itemOf(x.t,x.o),0,n+1,x.a===T?'tdy':(x.a>T?'future':'')); }).join(""):'<div class="empty">이번 주에 들을 강의가 없습니다</div>';
     if(!window.ccViewUid&&!window.ccPreview) c1+='<div class="addlec"><button type="button" onclick="nxAddLec(1)">＋ 수강강의 추가</button></div>';
@@ -8854,7 +8854,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     try{ window.scrollTo(0,sy); }catch(e){}
   };
 
-  /* ── 📈 현재 나의 시험공부 상태 점검 (1주 단위 · 기준: 시험 전날) ── */
+  /* ── 📈 시험공부점검 (1주 단위 · 기준: 시험 전날) ── */
   const NX2={};
   /* 완료예정일이 시험일 며칠 전인지 (2026-11-21) */
   const exB=function(t,d){ if(!d) return ''; const ex=ccExamDate(t,ccToday()), n=Math.round((ex-d)/864e5); return n>0?'완료 후 시험까지 '+n+'일 남음':(n===0?'시험일 당일 완료':'시험일보다 '+(-n)+'일 늦음'); };
@@ -9368,7 +9368,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
 
   /* ── 예전 화면으로 가던 길은 모두 지금 화면으로 (2026-11-20)
      · 오늘할당된학습하기(예전 미션) · 수강신청 · 강의선택 → 📘 나의 학습
-     · 전체학습계획 · 밀린 학습 재조정(페이스 점검) → 📘 나의 학습의 📈 현재 나의 시험공부 상태 점검 ── */
+     · 전체학습계획 · 밀린 학습 재조정(페이스 점검) → 📘 나의 학습의 📈 시험공부점검 ── */
   window.nxGoPace=function(){ nxShowMine(); setTimeout(function(){ const p=document.querySelector("#nxMine .pace"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"}); },120); };
   /* 로그인 뒤 다른 곳에서 openEngine을 다시 감쌀 수 있으므로, 맨 바깥에 한 번 더 씌움 */
   window.nxWrapOE=function(){ try{ if(window.openEngine&&window.openEngine.__nx) return; const oe=window.openEngine;
@@ -9383,7 +9383,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
   nxWrapOE(); setInterval(nxWrapOE,2000);
   try{ const orr=showRoadmap; showRoadmap=function(){ if(typeof user==="undefined"||!user) return orr.apply(this,arguments); nxGoPace(); }; window.showRoadmap=showRoadmap; }catch(e){ console.warn(e); }
   try{ window.ccGoPace=function(){ try{ if(document.getElementById("engview").classList.contains("open")) closeEngine(); }catch(e){} nxGoPace(); }; }catch(e){}
-  try{ NM_ADV_ACT.mission=["📘 나의 학습","nxShowMine()"]; NM_ADV_ACT.plan=["📈 현재 나의 시험공부 상태 점검","nxGoPace()"]; }catch(e){}
+  try{ NM_ADV_ACT.mission=["📘 나의 학습","nxShowMine()"]; NM_ADV_ACT.plan=["📈 시험공부점검","nxGoPace()"]; }catch(e){}
   /* ── 처음 로그인 때 뜨던 「수강신청」 창은 띄우지 않음 (패스제 — 모든 필수강의를 수강하는 것으로 봄) ── */
   try{
     const om=window.ccPathModal, os=window.ccPathSave;
@@ -16585,7 +16585,7 @@ window.ccNickHint=function(inp,msgId){ var m=document.getElementById(msgId); if(
    · 로그인 정보(sb-*) · 화면 밝기(nm_theme) · 보내지 못한 글(unsent) · 백업(bak) · 임시저장(draft)은 남김
    · 판이 바뀔 때 한 번만 실행 — 판 번호 OS_BUILD는 os.html을 고쳐 올릴 때마다 올림 */
 (function(){
-  var OS_BUILD="2026-12-16i", BK="os_build";
+  var OS_BUILD="2026-12-16m", BK="os_build";
   try{
     var old=localStorage.getItem(BK);
     if(old===OS_BUILD) return;
@@ -16683,7 +16683,7 @@ window.ccBackup=async function(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watch); else watch();
 })();
 </script>
-<style>/* (2026-12-14) 현재 나의 시험공부 상태 점검 — 새 모양 */
+<style>/* (2026-12-14) 시험공부점검 — 새 모양 */
 html #nxMine .pace.pv2{margin:10px 0 12px}
 html #nxMine .pv2 .pbox2{background:#fff;border:1px solid #e3dccb;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
 html #nxMine .pv2 .g2box{border:1px solid #e3dccb;border-radius:14px;padding:12px 16px 14px}
@@ -16736,5 +16736,6 @@ html #nxMine .pv2 .g2rs{border:0!important;padding:0!important;margin:0!importan
 <style>/* (2026-12-14) 오지문 단계 단추 */
 #ojW .ojsep{width:1px;height:26px;background:#d8d2c2;margin:0 4px}#ojW .tb.ojlv.on{background:#C9A227!important;border-color:#C9A227!important;color:#0D1F3C!important}#ojW .tb.ojlv.lk{opacity:.45;cursor:not-allowed}
 </style>
+<style>/* (2026-12-16) 안내 두 줄 = 머리 단추 옆 */#nxMine .nxlead2{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:14px;font-size:13.5px;font-weight:700;color:#0D1F3C;line-height:1.6;text-align:left}@media (max-width:700px){#nxMine .nxlead2{display:flex;margin:8px 0 0}}</style>
 </body>
 </html>
