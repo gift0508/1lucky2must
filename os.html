@@ -1555,7 +1555,7 @@ async function ccAfterAuth(au){
     try{ await sb.auth.signOut(); }catch(e){}
     const e2=new Error("행정법 학습OS 수강이 종료된 계정입니다"); e2.ccHtml=ccWdNotice(pf); throw e2;
   }
-  if(!pf.active){ try{ await sb.auth.signOut(); }catch(e){} throw new Error("이용이 정지된 계정입니다 — 관리자에게 문의해 주세요"); }
+  if(!pf.active){ try{ await sb.auth.signOut(); }catch(e){} throw new Error("영구퇴장 조치된 계정입니다 — 관리자에게 문의해 주세요"); }
   try{ window.ccPreview=false; const _pb=document.getElementById("ccPrevBar"); if(_pb) _pb.style.display="none"; }catch(e){}   /* (2026-12-10) 수강생으로 로그인하면 관리자 미리보기 상태를 끔 (노무사판에서 옮김) */
   if(pf.must_change_pw){
     window.__ccPf=pf; ccGateMode("gPw");
@@ -9824,8 +9824,9 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
         const q1=String(x.q||"").replace(/\s+/g," "), nf=(x.files||[]).length;   /* 질문마다 접기 · 펴기 (노무사판에서 옮김) — 처음엔 접힌 채 한 줄 */
         return '<details class="qnaa qfold"'+(A.open[x.id]?' open':'')+' ontoggle="ccQnaFold('+x.id+',this.open)"><summary><div class="qm"><b>'+E(n.name||"수강생")+'</b> · '+E(n.login_id||"")+(tr?' · '+E(tr):'')+' · '+T(x.created_at)+(x.lec?' · '+E(x.lec):'')+(nf?' · 📷 '+nf:'')+'</div><div class="qsum">'+E(q1.length>60?q1.slice(0,60)+'…':q1)+'</div></summary><div class="qt">'+E(x.q).replace(/\n/g,'<br>')+'</div>'+filesHTML(x)+
           '<textarea id="qnaA'+x.id+'" placeholder="답변을 적어 주세요">'+E(x.a||"")+'</textarea>'+(x.a?'<div class="sub" style="margin:4px 0 0">'+T(x.a_at)+' 답변 · '+(x.seen?'수강생 읽음':'아직 안 읽음')+'</div>':'')+
-          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+'</div></details>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
+          '<div class="qnab2"><button class="mini" onclick="ccQnaSend('+x.id+')">'+(x.a?'답변 고치기':'답변 보내기')+'</button>'+'<button class="mini" style="border-color:rgb(210,0,0);color:rgb(210,0,0);margin-left:6px" onclick="ccQnaKick(\''+x.user_id+'\')">⛔ 영구퇴장</button>'+'</div></details>'; }).join(""):'<div class="sub">'+(A.tab==="w"?'답변을 기다리는 질문이 없습니다':'아직 답변한 질문이 없습니다')+'</div>')+'</div></div>'; };
   window.ccQnaTab=function(t){ A.tab=t; admDraw(); };
+  window.ccQnaKick=async function(uid){ const n=(A.names[uid]||{}).name||""; if(window.ccKick&&await window.ccKick(uid,n)) ccQnaAdmLoad(); };
   /* 답변을 마친 지 2주가 지난 질문은 사진과 함께 지움 (2026-11-21) — 관리자 대시보드를 열 때 */
   const purge=async function(){ try{ const cut=new Date(Date.now()-14*864e5).toISOString();
       const r=await sb.from("cc_qna").select("id,files").not("a","is",null).lt("a_at",cut).limit(500); if(r.error||!(r.data||[]).length) return 0;
@@ -16743,5 +16744,274 @@ html #nxMine .pv2 .g2rs{border:0!important;padding:0!important;margin:0!importan
 #ojW .ojsep{width:1px;height:26px;background:#d8d2c2;margin:0 4px}#ojW .tb.ojlv.on{background:#C9A227!important;border-color:#C9A227!important;color:#0D1F3C!important}#ojW .tb.ojlv.lk{opacity:.45;cursor:not-allowed}
 </style>
 <style>/* (2026-12-16) 안내 두 줄 = 머리 단추 옆 */#nxMine .nxlead2{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:14px;font-size:13.5px;font-weight:700;color:#0D1F3C;line-height:1.6;text-align:left}@media (max-width:700px){#nxMine .nxlead2{display:flex;margin:8px 0 0}}</style>
+<style id="bmRoomCss" type="text/bm-css">
+/* (2026-12-24) 첫 화면 3분할 — 왼쪽 지금 구성 · 가운데 가상강의실(가장 넓게) · 오른쪽 명예의 전당 */
+html #homeHero:not(.nxh) #bmRoom{display:none}
+
+/* (2026-12-24) 첫 화면 정리 — 가운데를 넓게 · 좌우는 단정하게 */
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero{grid-template-columns:230px minmax(0,1fr) 300px!important;max-width:1680px!important;gap:20px!important}
+@media(max-width:1100px){html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero{grid-template-columns:1fr!important}}
+/* 왼쪽: 한 장의 카드 — 내 정보 · 합격진단 | 합격조언 · 나의 학습 실행 | 시험일 (실선으로 나눔) */
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe{display:block!important;background:#fff!important;border:1.5px solid #d6dbe4!important;border-radius:16px!important;padding:14px!important;margin:0!important;box-shadow:none!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmMe#hmMe{border:0!important;background:none!important;padding:0!important;margin:0!important;font-size:15px!important;color:#000!important;font-weight:700!important;line-height:1.65!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmMe#hmMe .mt{font-size:15px!important;font-weight:800!important;color:#000!important;margin-bottom:2px!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmMe#hmMe #hmMeBtn#hmMeBtn{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;margin:12px 0 0!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmMeBtn#hmMeBtn button,html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmTop#hmTop>#nmAdvHero#nmAdvHero{flex:none!important;width:auto!important;max-width:100%!important;align-self:flex-start!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;margin:0!important;padding:8px 12px!important;min-height:0!important;font-family:"Noto Sans KR",sans-serif!important;font-size:14.5px!important;font-weight:800!important;line-height:1.35!important;color:#000!important;background:#fff!important;border:1.5px solid #d6dbe4!important;border-radius:9px!important;box-shadow:none!important;transform:none!important;letter-spacing:0!important;text-align:left!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmTop#hmTop{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;width:100%!important;margin:12px 0 0!important;padding:12px 0 0!important;border-top:1.5px solid #e3e6ec!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmTop#hmTop>#nxGoMine#nxGoMine{width:auto!important;max-width:100%!important;align-self:flex-start!important;margin:0!important;padding:10px 12px!important;font-family:"Noto Sans KR",sans-serif!important;font-size:15px!important;font-weight:800!important;line-height:1.35!important;color:#0D1F3C!important;background:#C9A227!important;border:1.5px solid #C9A227!important;border-radius:9px!important;box-shadow:none!important;text-align:center!important;justify-content:center!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmTop#hmTop>#nxExamBox#nxExamBox{align-self:stretch!important;margin:6px 0 0!important;padding:12px 0 0!important;border:0!important;border-top:1.5px solid #e3e6ec!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #nxExamBox#nxExamBox .eh{font-size:15px!important;color:#000!important}
+html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #nxExamBox#nxExamBox .er{font-size:15px!important;color:#000!important;font-weight:700!important}
+/* 오른쪽: 한 장의 카드 — 명예의 전당 | 실시간 순위 | 명예의 전당 방식 (실선으로 나눔) */
+html body #nxHofCol#nxHofCol{background:#fff!important;border:1.5px solid #C9A227!important;border-radius:16px!important;padding:6px 16px 14px!important;gap:0!important}
+html body #nxHofCol#nxHofCol .hof{background:none!important;border:0!important;border-radius:0!important;padding:12px 0!important}
+html body #nxHofCol#nxHofCol .hof+.hof{border-top:1.5px solid #C9A227!important}
+html body #nxHofCol#nxHofCol .how{background:none!important;border:0!important;border-top:1.5px solid #C9A227!important;border-radius:0!important;padding:12px 0 0!important}
+html body #nxHofCol#nxHofCol h3{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 8px!important;margin:0 0 6px!important;font-size:16px!important;color:#000!important}
+html body #nxHofCol#nxHofCol h3 .tt{display:inline-block;border:1.5px solid #000;border-radius:7px;padding:3px 9px;font-weight:800;line-height:1.3}
+html body #nxHofCol#nxHofCol h3 .rnd{font-size:15px!important;font-weight:800!important}
+html body #nxHofCol#nxHofCol h3 small{flex-basis:100%;margin:0!important;font-size:14px!important;color:#333!important;font-weight:700!important;white-space:normal!important}
+html body #nxHofCol#nxHofCol .r{grid-template-columns:30px 1fr auto!important;padding:6px 2px!important;font-size:14.5px!important;color:#000!important}
+html body #nxHofCol#nxHofCol .emp{font-size:14px!important;color:#333!important;padding:10px 0!important;font-weight:700!important}
+html body #nxHofCol#nxHofCol .me{margin-top:8px!important;padding:8px 10px!important;font-size:14px!important;color:#000!important;font-weight:700!important}
+html body #nxHofCol#nxHofCol .how summary{font-size:15px!important;color:#000!important}
+#nxZcTog{display:inline-flex;margin-left:12px;flex:0 0 auto;border:1.5px solid rgb(0,70,210);border-radius:9px;overflow:hidden;vertical-align:middle;background:#fff}
+#nxZcTog button{font:inherit;font-size:14px;font-weight:800;padding:5px 12px;border:0;cursor:pointer;background:#fff;color:rgb(0,70,210)}
+#nxZcTog button.on{background:rgb(0,70,210);color:#fff}
+#bmRoom{background:#fff;border:2px solid rgb(0,70,210);border-radius:18px;padding:16px 18px;color:#000;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;font-weight:700;text-align:left;min-width:0}
+#bmRoom .bh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#bmRoom .bh b{font-size:19px;font-weight:800}
+#bmRoom .bh .tm{font-size:14px;color:#333}
+#bmRoom .bh .live{margin-left:auto;font-size:14px;font-weight:800;color:rgb(210,0,0)}
+#bmRoom .bh .off{margin-left:auto;font-size:14px;font-weight:800;color:#555}
+#bmRoom .brd{display:flex;gap:10px;align-items:stretch;margin-bottom:12px}
+#bmRoom .board{flex:1;min-height:54px;background:#24382b;border:6px solid #7a5a32;border-radius:8px;color:#fff;font-size:16px;font-weight:800;padding:10px 14px;line-height:1.55;white-space:pre-wrap;word-break:break-all;display:flex;align-items:center}
+#bmRoom .board.emp{color:#b9c8bd;font-size:14px;font-weight:700}
+#bmRoom .tch{min-width:118px;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:800;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;line-height:1.4}
+#bmRoom .tch.on{background:#e6f6ea;border:2px solid rgb(0,140,40);color:rgb(0,140,40)}
+#bmRoom .tch.no{background:#f3f3f3;border:2px solid #c8c8c8;color:#555}
+#bmRoom .seats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#bmRoom .st{border-radius:7px;min-height:52px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:1.2;overflow:hidden}
+#bmRoom .st i{font-style:normal;font-size:11.5px;font-weight:800;color:#555}
+#bmRoom .st span{max-width:100%;overflow:hidden;font-weight:800;word-break:break-all;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#bmRoom .st.e{border:1.5px dashed #c3cad6;color:#9aa3b5}
+#bmRoom .st.t{background:#e6eefb;border:1.5px solid #8fb0e6;color:#000}
+#bmRoom .st.me{background:rgb(0,70,210);border:1.5px solid rgb(0,70,210);color:#fff}
+#bmRoom .st.me i{color:#dfe8ff}
+#bmRoom .seats.closed .st{opacity:.45}
+#bmRoom .ft{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+#bmRoom .ft .mine{color:rgb(0,70,210);font-weight:800}
+#bmRoom .msg{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:15px;background:#fbf6e6;border:1.5px solid #ead9a3;line-height:1.6}
+#bmRoom .msg.red{background:#fff1f1;border-color:#f1b4b4;color:rgb(210,0,0)}
+#bmRoom .qa{margin-top:12px;width:100%;border:0;border-radius:10px;background:rgb(0,70,210);color:#fff;font:inherit;font-size:16px;font-weight:800;padding:12px;cursor:pointer}
+#bmRoom .qa[disabled]{background:#b9c2d3;cursor:not-allowed}
+#bmRoom .qa .bd{display:inline-block;background:rgb(210,0,0);color:#fff;border-radius:10px;font-size:13px;padding:0 7px;margin-left:6px}
+#bmRoom .chat{margin-top:12px;border:1.5px solid #c3cad6;border-radius:12px;padding:10px}
+/* (2026-12-25) 노무사에서 따라온 옛 AI 대화창 규칙(.chat{position:fixed;display:none})이 1:1 즉문즉답 창을 숨기던 것을 되돌림 */
+#bmRoom .chat{display:block;position:static;width:auto;height:auto;background:#fff;box-shadow:none;overflow:visible;z-index:auto;animation:none}
+#bmRoom .chat .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px}
+#bmRoom .chat .ch small{font-size:13px;color:#555;font-weight:700}
+#bmRoom .chat .ch button{margin-left:auto}
+#bmRoom .log{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+#bmRoom .b{max-width:85%;border-radius:10px;padding:7px 10px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+#bmRoom .b.q{align-self:flex-end;background:#e6eefb;color:#000}
+#bmRoom .b.a{align-self:flex-start;background:#e6f6ea;color:#000}
+#bmRoom .b small{display:block;font-size:12px;color:#555;font-weight:700;margin-top:2px}
+#bmRoom .inp{display:flex;gap:6px;margin-top:8px}
+#bmRoom .inp textarea{flex:1;min-height:44px;resize:vertical;border:1.5px solid #c3cad6;border-radius:8px;padding:7px 9px;font:inherit;font-size:15px;font-weight:700;color:#000}
+#bmRoom .sm{border:1.5px solid rgb(0,70,210);background:#fff;color:rgb(0,70,210);border-radius:8px;font:inherit;font-size:14px;font-weight:800;padding:6px 12px;cursor:pointer}
+#bmRoom .sm.fill{background:rgb(0,70,210);color:#fff}
+#bmRoom .sm.red{border-color:rgb(210,0,0);color:rgb(210,0,0)}
+#bmRoom .adm{margin-top:12px;border-top:2px dashed #c3cad6;padding-top:10px}
+#bmRoom .adm h4{margin:0 0 6px;font-size:16px;font-weight:800}
+#bmRoom .ib{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+#bmRoom .ib button{display:flex;gap:8px;align-items:center;text-align:left;border:1.5px solid #c3cad6;background:#fff;border-radius:8px;padding:7px 9px;font:inherit;font-size:14.5px;font-weight:700;color:#000;cursor:pointer}
+#bmRoom .ib button.on{border-color:rgb(0,70,210);background:#eef3fd}
+#bmRoom .ib button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#bmRoom .ib .u{background:rgb(210,0,0);color:#fff;border-radius:10px;font-size:12.5px;padding:0 7px}
+</style>
+<script>
+/* ═══ 가상 강의실 (2026-12-27 · 행정법 학습OS — 즉문즉답 스페셜법무사 OS에서 옮김) · 30석(서버 room_cap) · 「강의실 입장하기」를 눌러야 입장 · 만석이면 예비번호 ═══
+   · 매일 저녁 7시~11시 · 60석 선착순 · 자리에는 닉네임 · 60석이 차면 대기 순서대로 자동 입실 · 밤 10시 이후 새 입실 없음
+   · 칠판: 선생님(관리자)만 · 밤 11시 비움 · 상담선생님 상주 표시 · 1:1 즉문즉답(답은 그 학생만 · 답을 받은 대화는 밤 11시 강의실이 닫히면 지움 — bubmusa_28_가상강의실_1대1삭제.sql)
+   · 서버: bubmusa_02_가상강의실.sql (bm_room · bm_room_chat · bm_room_enter/leave/state …) */
+(function(){
+  /* 화면 밝기 변환(밝은 화면 자동 색 바꿈)을 받지 않도록 명예의 전당처럼 따로 붙임 — 칠판 색 유지 */
+  (function(){ const src=document.getElementById("bmRoomCss"); if(!src) return; const css=src.textContent;
+    try{ const sh=new CSSStyleSheet(); sh.replaceSync(css); document.adoptedStyleSheets=document.adoptedStyleSheets.concat([sh]); }
+    catch(e){ const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st); } })();
+  const cap=function(){ return (R&&R.s&&+R.s.cap)||30; };
+  const ccEvery=function(f,ms){ setInterval(function(){ try{ f(); }catch(e){} },ms); }, ccEveryBg=ccEvery;
+  const E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  const T=function(d){ try{ const x=new Date(d); return String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0"); }catch(e){ return ""; } };
+  const hasSb=function(){ return typeof sb!=="undefined"&&sb&&typeof user!=="undefined"&&user; };
+  const adm=function(){ return !!(window.ccPreview&&window.adminAuthed); };
+  const stu=function(){ return hasSb()&&!window.ccPreview&&typeof ccUid!=="undefined"&&!!ccUid; };
+  const R={joined:false,me:null,s:null,open:false,chat:false,msgs:[],unread:0,inbox:[],th:null,thMsgs:[],err:null,sending:false,token:null};
+  window.__bmRoom=R;
+
+  const box=function(){ const h=document.getElementById("homeHero"); if(!h) return null; let b=document.getElementById("bmRoom");
+    if(!b){ b=document.createElement("div"); b.id="bmRoom"; }
+    const hof=document.getElementById("nxHofCol");
+    if(hof&&hof.parentNode===h){ if(b.nextSibling!==hof||b.parentNode!==h) h.insertBefore(b,hof); } else if(b.parentNode!==h) h.appendChild(b);
+    return b; };
+  const shown=function(){ const h=document.getElementById("homeHero"); return !!(h&&h.style.display!=="none"&&h.classList.contains("nxh")); };
+
+  const nextOpen=function(){ const now=(R.s&&R.s.now)||(String(new Date().getHours()).padStart(2,"0")+":00"); return now<"19:00"?"오늘 저녁 7시에 열립니다":"내일 저녁 7시에 열립니다"; };
+
+  /* ── 그리기 ── */
+  let keepTxt={};
+  const draw=function(){
+    const b=box(); if(!b) return;
+    const a=document.activeElement; if(a&&b.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT")){ keepTxt[a.id]=a.value; }
+    const s=R.s||{open:false,seats:[],cnt:0,wait:0,teacher:false,board:""}, open=!!s.open;
+    const by={}; (s.seats||[]).forEach(function(x){ by[x.s]=x; });
+    let h='<div class="bh"><b>🏫 가상 강의실</b><span class="tm">저녁 7시~11시 · '+cap()+'석 선착순</span>'+(open?'':'<span class="off">운영 시간이 아닙니다</span>')+'</div>';
+    const bd=String(s.board||"").trim();
+    h+='<div class="brd"><div class="board'+(bd?'':' emp')+'">'+(bd?E(bd):(open?'선생님이 칠판에 쓸 말을 기다리고 있습니다':'칠판'))+'</div>'+
+       '<div class="tch '+(s.teacher?'on':'no')+'">'+(s.teacher?'🧑‍🏫 상담선생님<br>상주 중':(open?'🧑‍🏫 상담선생님<br>잠시 자리 비움':'🧑‍🏫 상담선생님<br>저녁 7시~11시'))+'</div></div>';
+    h+='<div class="seats'+(open?'':' closed')+'">';
+    for(let i=1;i<=cap();i++){ const x=by[i];
+      h+=x?('<div class="st '+(x.me?'me':'t')+'" title="'+i+'번 · '+E(x.n)+(adm()&&x.u?' · 누르면 영구퇴장':'')+'"'+(adm()&&x.u?' data-bm="kick" data-u="'+E(x.u)+'" data-n="'+E(x.n)+'" style="cursor:pointer"':'')+'><i>'+i+(x.me?' ★':'')+'</i><span>'+E(x.n)+'</span></div>'):('<div class="st e"><i>'+i+'</i><span>&nbsp;</span></div>'); }
+    h+='</div>';
+    h+='<div class="ft"><span>지금 함께 공부 중 <b>'+(s.cnt||0)+'</b> / '+cap()+'명'+(s.wait?' · 예비 <b>'+s.wait+'</b>명':'')+'</span>';
+    const me=R.me||{};
+    if(adm()) h+='<span class="mine">선생님 화면 (자리에 앉지 않습니다)</span>';
+    else if(open&&me.st==="seat") h+='<span class="mine">나: '+me.seat+'번 자리 ★</span>';
+    h+='</div>';
+    if(!adm()){
+      if(!open) h+='<div class="msg">가상강의실은 매일 <b>저녁 7시~11시</b>에 열립니다 · '+nextOpen()+'</div>';
+      else if(me.st==="wait") h+=me.entry===false?'<div class="msg red">밤 10시가 지나 오늘은 더 입실할 수 없습니다 · 내일 저녁 7시에 다시 열립니다</div>':'<div class="msg">'+cap()+'석이 다 차서 만석입니다. 당신의 예비번호는 <b>'+me.wait+'번</b>입니다. 좌석이 생기면 바로 입장합니다.</div>';
+      else if(me.st==="late") h+='<div class="msg red">밤 10시 이후에는 입실할 수 없습니다 · 내일 저녁 7시에 다시 열립니다</div>';
+      else if(R.err) h+='<div class="msg red">가상강의실에 연결하지 못했습니다 — 잠시 뒤 다시 시도합니다</div>';
+      if(stu()&&open&&!R.joined&&me.st!=="late") h+='<button class="qa" type="button" data-bm="enter" style="background:rgb(0,140,40)">🚪 강의실 입장하기</button>';
+      const can0=open&&me.st==="seat", W=R.wait, wfull=!!(W&&!W.mine&&W.wait>=W.max), can=can0&&!wfull;
+      if(!R.chat) h+='<button class="qa" type="button" data-bm="chat"'+(can0?'':' disabled title="가상강의실 자리에 앉아 있을 때 물어볼 수 있습니다"')+'>💬 상담선생님에게 1:1 즉문즉답'+(R.unread?'<span class="bd">새 답 '+R.unread+'</span>':'')+'</button>';
+      else{
+        h+='<div class="chat"><div class="ch">💬 1:1 즉문즉답 <small>나와 선생님만 보입니다 · 답을 받은 대화는 강의실이 닫히면(밤 11시) 지워집니다</small><button class="sm" type="button" data-bm="close">닫기</button></div>'+
+          (W&&can0?'<div class="bmwait" style="border:2px solid '+(wfull?'rgb(210,0,0)':'rgb(0,70,210)')+';border-radius:10px;padding:9px 11px;margin:8px 0;font-size:15px;font-weight:700">'+(wfull?'<span style="color:rgb(210,0,0)">지금 질의에 대해 응답중입니다. 대기질의가 가득 찼습니다. 잠시 뒤 다시 질의해 주세요.</span>':'<b data-ccrd="1" data-ccem="1" style="color:rgb(0,70,210)">지금 질의에 대해 응답중입니다. 대기질의는 '+W.wait+'개입니다.</b>')+'</div>':'')+'<div class="log" id="bmLog">'+
+          (R.msgs.length?R.msgs.map(function(m){ return '<div class="b '+(m.from_admin?'a':'q')+'">'+(m.from_admin?'<b>상담선생님</b> ':'')+E(m.msg)+'<small>'+T(m.created_at)+'</small></div>'; }).join(""):'<div class="b a">무엇이든 물어보세요. 상담선생님이 바로 답해 드립니다.</div>')+'</div>'+
+          (wfull&&can0?'<div class="inp"><textarea id="bmQ" disabled placeholder="잠시 뒤 다시 질의해 주세요"></textarea><button class="sm" type="button" disabled>보내기</button></div>':can?'<div class="inp"><textarea id="bmQ" maxlength="1000" placeholder="질문을 적어 주세요"></textarea><button class="sm fill" type="button" data-bm="send">보내기</button></div>':'<div class="msg">운영 시간(저녁 7시~11시)에 자리에 앉아 있을 때 물어볼 수 있습니다</div>')+'</div>';
+      }
+    } else {
+      h+='<div class="adm"><h4>✏️ 칠판 쓰기 <small style="font-size:13px;color:#555">선생님만 · 밤 11시에 저절로 지워집니다</small></h4>'+
+         '<div class="inp"><textarea id="bmBoard" maxlength="300" placeholder="칠판에 쓸 말 (300자까지)"></textarea></div>'+
+         '<div style="display:flex;gap:6px;margin-top:6px"><button class="sm fill" type="button" data-bm="board">칠판에 올리기</button><button class="sm red" type="button" data-bm="boardclr">칠판 지우기</button></div></div>';
+      h+='<div class="adm"><h4>💬 1:1 즉문즉답 받은 질문'+(R.wait?' <span style="font-size:13px;color:rgb(0,70,210)">대기 '+R.wait.wait+'명</span>':'')+'</h4>'+
+         (R.wait?'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:700;margin:4px 0 8px">받을 대기질의 수 <input id="bmWmax" type="number" min="0" max="60" value="'+R.wait.max+'" style="width:58px;font-size:16px;font-weight:700;text-align:center;padding:4px"> 개 <button class="sm fill" type="button" data-bm="wmax">정하기</button><span style="font-size:13px;font-weight:600;color:#333">· 0 = 잠시 받지 않음(학생에게는 「대기질의가 가득 찼습니다」로 보임)</span></div>':'');
+      h+=R.inbox.length?('<div class="ib">'+R.inbox.map(function(x){ return '<button type="button" data-bm="th" data-u="'+E(x.user_id)+'" class="'+(R.th===x.user_id?'on':'')+'"><b>'+E(x.nick)+'</b>'+(x.seat?'<small>'+x.seat+'번</small>':'')+'<span>'+E(x.last_msg)+'</span>'+(x.unread?'<em class="u">'+x.unread+'</em>':'')+'</button>'; }).join("")+'</div>'):'<div class="msg">아직 받은 질문이 없습니다</div>';
+      if(R.th){ const nm=(R.inbox.filter(function(x){ return x.user_id===R.th; })[0]||{}).nick||"";
+        h+='<div class="chat"><div class="ch">💬 '+E(nm)+'님과의 1:1 즉문즉답<button class="sm red" type="button" data-bm="kick" data-u="'+E(R.th)+'" data-n="'+E(nm)+'" style="margin-left:auto">⛔ 영구퇴장</button><button class="sm" type="button" data-bm="thclose" style="margin-left:6px">닫기</button></div><div class="log" id="bmLog">'+
+          R.thMsgs.map(function(m){ return '<div class="b '+(m.from_admin?'a':'q')+'">'+(m.from_admin?'<b>상담선생님</b> ':'<b>'+E(nm)+'</b> ')+E(m.msg)+'<small>'+T(m.created_at)+'</small></div>'; }).join("")+'</div>'+
+          '<div class="inp"><textarea id="bmA" maxlength="1000" placeholder="답변을 적어 주세요"></textarea><button class="sm fill" type="button" data-bm="reply">보내기</button></div></div>'; }
+      h+='</div>';
+    }
+    b.innerHTML=h;
+    Object.keys(keepTxt).forEach(function(id){ const t=document.getElementById(id); if(t){ t.value=keepTxt[id]; if(a&&a.id===id){ t.focus(); try{ t.setSelectionRange(t.value.length,t.value.length); }catch(e){} } } });
+    const lg=document.getElementById("bmLog"); if(lg) lg.scrollTop=lg.scrollHeight;
+  };
+
+  /* ── 서버 ── */
+  /* (2026-12-24) 1:1 즉문즉답은 답을 받은 것까지 가상강의실이 닫힐 때(밤 11시) 지움 — 서버 bm_chat_purge가 지난 밤 11시 이전 · 마지막 선생님 답 이전 대화만 지움. 페이지를 열 때 한 번 부름 */
+  let purged=false;
+  const purge=async function(){ if(purged||!hasSb()) return; purged=true; try{ await sb.rpc("bm_chat_purge"); }catch(e){} };
+  const state=async function(){ if(!hasSb()) return; await purge(); try{ const r=await sb.rpc("bm_room_state"); if(r.error) throw r.error; R.s=r.data||null; R.err=null; }catch(e){ R.err=e; } await loadWait(); };
+  /* (2026-12-25) 1:1 즉문즉답 대기질의 — 서버 bubmusa_29_가상강의실_대기질의.sql · 대기 수·받을 수(선생님이 정함, 처음 3)·내가 대기 중인지 · 서버가 없으면 표시 없음 */
+  const loadWait=async function(){ try{ const r=await sb.rpc("bm_chat_wait"); R.wait=r.error?null:(r.data||null); }catch(e){ R.wait=null; } };
+  const enter=async function(){ if(!stu()) return; try{ const r=await sb.rpc("bm_room_enter"); if(r.error) throw r.error; R.me=r.data||null; R.err=null; R.joined=!!(R.me&&(R.me.st==="seat"||R.me.st==="wait")); }catch(e){ R.err=e; }
+    try{ const ss=await sb.auth.getSession(); R.token=ss&&ss.data&&ss.data.session?ss.data.session.access_token:null; }catch(e){} };
+  /* 입장한 사람만 자리 신호 — 입장하지 않았으면 아무 일도 없음(처음 열 때 이미 자리에 있으면 입장한 것으로 봄) */
+  const ping=async function(){ if(!stu()) return; try{ const r=await sb.rpc("bm_room_ping"); if(r.error) throw r.error; const d=r.data||{}; R.err=null;
+      if(d.st==="seat"||d.st==="wait"){ R.me=d; R.joined=true; } else { if(R.joined&&d.st==="closed") R.me=d; R.joined=false; if(d.st!=="closed") R.me=null; } }catch(e){ R.err=e; }
+    if(R.joined&&!R.token){ try{ const ss=await sb.auth.getSession(); R.token=ss&&ss.data&&ss.data.session?ss.data.session.access_token:null; }catch(e){} } };
+  const loadMsgs=async function(){ if(!stu()) return;
+    try{ const r=await sb.from("bm_room_chat").select("id,from_admin,msg,created_at,seen").eq("user_id",ccUid).order("created_at",{ascending:true}).limit(200); if(r.error) throw r.error;
+      R.msgs=r.data||[]; R.unread=R.msgs.filter(function(m){ return m.from_admin&&!m.seen; }).length;
+      if(R.chat&&R.unread){ R.unread=0; await sb.rpc("bm_chat_seen",{p_user:null}); } }catch(e){} };
+  const loadInbox=async function(){ if(!adm()) return; try{ const r=await sb.rpc("bm_chat_inbox"); if(!r.error) R.inbox=r.data||[]; }catch(e){} };
+  const loadThread=async function(){ if(!adm()||!R.th) return;
+    try{ const r=await sb.from("bm_room_chat").select("id,from_admin,msg,created_at").eq("user_id",R.th).order("created_at",{ascending:true}).limit(300); if(!r.error) R.thMsgs=r.data||[];
+      await sb.rpc("bm_chat_seen",{p_user:R.th}); }catch(e){} };
+  const pingTeacher=async function(){ if(!adm()||!(R.s&&R.s.open)) return; try{ await sb.rpc("bm_room_teacher_ping"); }catch(e){} };
+
+  const full=async function(){ if(!hasSb()) return; await ping(); await pingTeacher(); await state(); if(stu()) await loadMsgs(); if(adm()){ await loadInbox(); await loadThread(); } if(shown()) draw(); };
+  window.bmRoomRefresh=full;
+
+  /* ── 누르기 ── */
+  document.addEventListener("click",async function(ev){
+    const t=ev.target.closest&&ev.target.closest("#bmRoom [data-bm]"); if(!t) return; const k=t.getAttribute("data-bm");
+    try{
+      if(k==="enter"){ t.disabled=true; await enter(); await state(); draw(); if(R.me&&R.me.st==="seat"){ try{ toast(R.me.seat+"번 자리에 앉았습니다"); }catch(x){} } }
+      else if(k==="chat"){ R.chat=true; await loadMsgs(); draw(); const q=document.getElementById("bmQ"); if(q) q.focus(); }
+      else if(k==="close"){ R.chat=false; draw(); }
+      else if(k==="send"){ const q=document.getElementById("bmQ"); const v=(q&&q.value||"").trim(); if(!v||R.sending) return; R.sending=true;
+        const r=await sb.from("bm_room_chat").insert({user_id:ccUid,msg:v}); R.sending=false;
+        if(r.error&&/bm_wait_full/.test(r.error.message||"")){ await loadWait(); draw(); try{ toast("대기질의가 가득 찼습니다. 잠시 뒤 다시 질의해 주세요."); }catch(x){} return; }
+        if(r.error) throw r.error; delete keepTxt.bmQ; q.value=""; await loadMsgs(); await loadWait(); draw(); }
+      else if(k==="wmax"){ const i=document.getElementById("bmWmax"); const n=parseInt(i&&i.value,10); if(!(n>=0&&n<=60)){ try{ toast("0~60 사이 숫자를 넣어 주세요"); }catch(x){} return; }
+        const r=await sb.rpc("bm_chat_set_max",{p_max:n}); if(r.error) throw r.error; delete keepTxt.bmWmax; await loadWait(); draw(); try{ toast("받을 대기질의 수를 "+n+"개로 정했습니다"); }catch(x){} }
+      else if(k==="board"||k==="boardclr"){ const q=document.getElementById("bmBoard"); const v=k==="board"?(q&&q.value||"").trim():""; if(k==="board"&&!v) return;
+        const r=await sb.rpc("bm_board_set",{p_text:v}); if(r.error) throw r.error; delete keepTxt.bmBoard; if(q) q.value=""; await state(); draw(); try{ toast(k==="board"?"칠판에 올렸습니다":"칠판을 지웠습니다"); }catch(e){} }
+      else if(k==="th"){ R.th=t.getAttribute("data-u"); R.thMsgs=[]; await loadThread(); await loadInbox(); draw(); }
+      else if(k==="kick"){ const u=t.getAttribute("data-u"), n=t.getAttribute("data-n")||""; if(u&&window.ccKick&&await window.ccKick(u,n)){ if(R.th===u) R.th=null; await state(); await loadInbox(); draw(); } }
+      else if(k==="thclose"){ R.th=null; draw(); }
+      else if(k==="reply"){ const q=document.getElementById("bmA"); const v=(q&&q.value||"").trim(); if(!v||!R.th||R.sending) return; R.sending=true;
+        const r=await sb.from("bm_room_chat").insert({user_id:R.th,from_admin:true,msg:v}); R.sending=false; if(r.error) throw r.error; delete keepTxt.bmA; q.value=""; await loadThread(); await loadInbox(); draw(); }
+    }catch(e){ R.sending=false; try{ toast(typeof ccErr==="function"?ccErr(e):String(e&&e.message||e)); }catch(x){} }
+  });
+  document.addEventListener("keydown",function(ev){ if(ev.key!=="Enter"||ev.shiftKey||ev.isComposing) return; const id=ev.target&&ev.target.id;
+    if(id==="bmQ"||id==="bmA"){ ev.preventDefault(); const b=document.querySelector('#bmRoom [data-bm="'+(id==="bmQ"?"send":"reply")+'"]'); if(b) b.click(); } });
+
+  /* ── 주기: 자리 신호 40초 · 강의실 모습 15초 · 대화창이 열려 있으면 5초 ── */
+  let last=0;
+  ccEveryBg(function(){ if(!hasSb()) return; if(R.joined) ping(); pingTeacher(); },40000);
+  ccEvery(function(){ if(!hasSb()||!shown()) return; const n=Date.now(); if(n-last<14000) return; last=n; full(); },5000);
+  ccEvery(function(){ if(!hasSb()||!shown()) return; if((R.chat&&stu())||(R.th&&adm())){ (stu()?loadMsgs():loadThread().then(loadInbox)).then(function(){ draw(); }); } },5000);
+  ccEvery(function(){ if(shown()){ const b=box(); if(b&&!b.innerHTML) draw(); } },700);
+  window.addEventListener("pagehide",function(){ if(!stu()||!R.joined||!R.token) return;
+    try{ fetch(CC.url+"/rest/v1/rpc/bm_room_leave",{method:"POST",keepalive:true,headers:{"apikey":CC.key,"Authorization":"Bearer "+R.token,"Content-Type":"application/json"},body:"{}"}); }catch(e){} });
+  /* 로그아웃하면 자리를 비움 */
+  try{ const lo=window.logout; if(typeof lo==="function"&&!lo.__bm){ const w=async function(){ try{ if(stu()) await sb.rpc("bm_room_leave"); }catch(e){} R.me=null; R.joined=false; R.msgs=[]; R.chat=false; R.th=null; return lo.apply(this,arguments); }; w.__bm=1; window.logout=w; } }catch(e){}
+})();
+</script>
+
+<style>
+#nxExamBox{margin:0;text-align:left;padding:12px 16px;border:2px solid #C9A227;border-radius:12px;background:#fffdf5;line-height:1.8}
+#nxExamBox .eh{font-size:15px;margin-bottom:2px}
+#nxExamBox .er{display:flex;gap:12px;font-size:15px;justify-content:flex-start}
+#nxExamBox .er b{min-width:34px;flex:none}
+</style>
+<script>
+/* 홈 왼쪽: 「📘 나의 학습 실행」 아래 2027 시험일 (2026-12-27 · 공고 기준)
+   변시 법무부공고 제2026-329호 · 5급 인사혁신처 2027 공채 일정 공고 · 노무사·감평 한국산업인력공단 2027 시행일정 사전공고 */
+(function(){
+  var EX={"변시":{t:"2027 변호사시험",r:[["시험","1.12(화) ~ 1.16(토)"]]},
+    "5급공채":{t:"2027 5급공채(행정)",r:[["2차","7.13(화) ~ 7.17(토)"],["3차","10.21(목) ~ 10.22(금)"]]},
+    "노무사":{t:"2027 공인노무사",r:[["1차","5.15(토)"],["2차","8.28(토) ~ 8.29(일)"],["3차","11.26(금)"]]},
+    "감정평가사":{t:"2027 감정평가사",r:[["1차","4.3(토)"],["2차","7.3(토)"]]}};
+  setInterval(function(){ try{ var g=document.getElementById("nxGoMine"); if(!g||!g.parentNode) return;
+    var tr=(window.TRACK||(typeof TRACK!=="undefined"?TRACK:"")), x=EX[tr], b=document.getElementById("nxExamBox");
+    if(!x){ if(b) b.remove(); return; }
+    if(!b){ b=document.createElement("div"); b.id="nxExamBox"; }
+    var h='<div class="eh">📅 <b>'+x.t+' 시험일</b></div>'+x.r.map(function(r){ return '<div class="er"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; }).join("");
+    if(b.__h!==h){ b.innerHTML=h; b.__h=h; }
+    if(g.nextSibling!==b) g.parentNode.insertBefore(b,g.nextSibling); }catch(e){} },700);
+})();
+</script>
+
+<script>
+/* ═══ 영구퇴장 (2026-12-27) — 질문함 · 1:1 즉문즉답 · 가상 강의실에서 정치적·성적 발언 등으로 학습 분위기를 해친 수강생
+   · 선생님만 · 계정 이용 정지와 같음(서버 cc_kick) → 바로 로그아웃·로그인 불가 · 회원 관리 「✅ 이용 재개」로 풀림 ═══ */
+window.ccKick=async function(uid,name){
+  if(!uid||typeof sb==="undefined"||!sb) return false;
+  if(!confirm((name?name+"님을 ":"이 수강생을 ")+"영구퇴장 조치할까요?\n\n바로 로그아웃되고 다시 로그인할 수 없습니다.\n회원 관리에서 「✅ 이용 재개」를 누르면 풀립니다.")) return false;
+  try{ const r=await sb.rpc("cc_kick",{p_user:uid}); if(r.error) throw r.error; try{ toast((name||"수강생")+"님을 영구퇴장 조치했습니다"); }catch(e){} return true; }
+  catch(e){ alert("퇴장시키지 못했습니다 — "+(typeof ccErr==="function"?ccErr(e):e.message)); return false; } };
+/* 로그인해 있는 동안 퇴장되면 1분 안에 로그아웃 */
+setInterval(async function(){ try{ if(typeof sb==="undefined"||!sb||typeof ccUid==="undefined"||!ccUid||window.ccPreview) return;
+  const r=await sb.from("cc_profiles").select("active").eq("id",ccUid).maybeSingle(); if(r.error||!r.data||r.data.active!==false) return;
+  try{ await sb.auth.signOut(); }catch(e){} alert("영구퇴장 조치된 계정입니다 — 관리자에게 문의해 주세요"); location.reload(); }catch(e){} },60000);
+</script>
+
 </body>
 </html>
