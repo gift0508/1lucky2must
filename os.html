@@ -16995,7 +16995,7 @@ html body #nxHofCol#nxHofCol .how summary{font-size:15px!important;color:#000!im
     if(!b){ b=document.createElement("div"); b.id="nxExamBox"; }
     var h='<div class="eh">📅 <b>'+x.t+' 시험일</b></div>'+x.r.map(function(r){ return '<div class="er"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; }).join("");
     if(b.__h!==h){ b.innerHTML=h; b.__h=h; }
-    if(g.nextSibling!==b) g.parentNode.insertBefore(b,g.nextSibling); }catch(e){} },700);
+    /* 「나의 학습 실행」 바로 위에 둠 — 단추 바로 뒤는 다른 장치(nxWelcome·hmOut 자리 맞춤)가 쓰므로 뒤에 두면 서로 자리를 바꾸며 깜빡임(2026-12-27 고침) */ if(g.previousSibling!==b) g.parentNode.insertBefore(b,g); }catch(e){} },700);
 })();
 </script>
 
