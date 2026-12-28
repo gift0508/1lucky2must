@@ -5417,7 +5417,7 @@ window.nmDiagBrief=function(){
     '.nmdadv{border:1.5px solid #C9A227;background:#fffaea;border-radius:11px;padding:4px 13px;font-size:.86rem;line-height:1.65;color:#2a2f3a}.nmdadv>div{padding:6px 0}.nmdadv>div+div{border-top:1px dashed #e6cf86}.nmdadv .w{color:#8a1c1c}.nmdadv .b{color:#6b5210}'; document.head.appendChild(st); }catch(e){}
   /* 머리 단추 · 주 단위 기록 */
   const addBtn=function(){ const u=document.getElementById("userchip"); if(!u||document.getElementById("nmdBtn")) return; const q=u.querySelector(".qatop");
-    const b=document.createElement("button"); b.id="nmdBtn"; b.className="mini nmdbtn"; b.style.cssText="border-color:var(--gold);color:var(--gold)"; b.textContent="🎯 목표점수달성진단"; b.onclick=function(){ ccGoalDiagOpen(); };
+    const b=document.createElement("button"); b.id="nmdBtn"; b.className="mini nmdbtn"; b.style.cssText="border-color:var(--gold);color:var(--gold)"; b.textContent="🎯 점수달성진단"; b.onclick=function(){ ccGoalDiagOpen(); };
     if(q) q.insertAdjacentElement("afterend",b); else u.insertBefore(b,u.firstChild); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",addBtn); else addBtn();
   setTimeout(nmDiagSnap,3000); setInterval(nmDiagSnap,10*60*1000);
@@ -5573,7 +5573,7 @@ window.nmDiag2Open=function(){ if(window.ccGoalDiagOpen) ccGoalDiagOpen(); };
 (function(){
   try{ const st=document.createElement("style"); st.textContent='.nmdt.nmdsc td:first-child{white-space:nowrap}'; document.head.appendChild(st); }catch(e){}
   window.nmDiagBtnSync=function(){ const b=document.getElementById("nmdBtn"); if(!b) return; const two=(typeof TRACK!=="undefined"&&ccCase(TRACK));
-    b.textContent="🎯 목표점수달성진단"; b.onclick=function(){ ccGoalDiagOpen(); }; };
+    b.textContent="🎯 점수달성진단"; b.onclick=function(){ ccGoalDiagOpen(); }; };
   const t=function(){ try{ nmDiagBtnSync(); }catch(e){} };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(t,0); }); else setTimeout(t,0);
   try{ const oi=window.initTrack; if(typeof oi==="function") window.initTrack=initTrack=function(){ const r=oi.apply(this,arguments); t(); return r; }; }catch(e){}
@@ -9063,11 +9063,11 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const a=[{k:"tr",q:"당신이 준비하는 수험은?",hint:"지금 준비하는 시험을 고르세요 — 한 번 정하면 그 해 시험이 끝날 때까지 바뀌지 않습니다.",
         o:[["변시","변호사시험","사례형 · 조문 · 판례 · 사안포섭"],["5급공채","5급공채","사례형 · 조문 · 이론 · 판례 · 검토 · 사안포섭 · 결론"],["노무사","노무사","사례형 · 5급공채와 같은 구성"],["감정평가사","감정평가사","사례형 · 보상법규 사례 구성"]]},
       {k:"exam",q:"응시 예정 시험은?",hint:"이 시험일을 기준으로 필수강의를 시험 전날까지 끝내도록 설계합니다",o:(window.ccExamOpts?ccExamOpts():[])},
-      {k:"goal",q:"당신이 맞고자 하는 행정법 목표점수는?",hint:"사례형 100점 만점 기준 — 🎯 목표점수달성진단에서 이 점수와 비교합니다",o:[["50","50점",""],["55","55점",""],["60","60점",""],["65","65점",""],["70","70점",""],["75","75점",""],["80","80점",""],["85","85점",""],["90","90점",""],["95","95점",""]]},
+      {k:"goal",q:"당신이 맞고자 하는 행정법 목표점수는?",hint:"사례형 100점 만점 기준 — 🎯 점수달성진단에서 이 점수와 비교합니다",o:[["50","50점",""],["55","55점",""],["60","60점",""],["65","65점",""],["70","70점",""],["75","75점",""],["80","80점",""],["85","85점",""],["90","90점",""],["95","95점",""]]},
       {k:"mode",q:"어떤 형태로 공부하나요?",hint:"공부에 쓸 수 있는 시간을 정하는 기준이 됩니다.",o:[["전업","전업","공부에 전념"],["직장 병행","직장 병행","일과 공부를 함께"]]},
 ];
     if((typeof TRACK!=="undefined"&&TRACK)==="변시"){ const gi=a.findIndex(function(x){ return x.k==="goal"; }); if(gi>=0) a.splice(gi+1,0,{k:"goalSel",q:"변시 선택형 행정법 목표점수는?",hint:"선택형 행정법 20문제 · 50점 만점 (문항당 2.5점) — 🔘 변시실전선택형 기록과 비교합니다",o:[["25","25점",""],["27.5","27.5점",""],["30","30점",""],["32.5","32.5점",""],["35","35점",""],["37.5","37.5점",""],["40","40점",""],["42.5","42.5점",""],["45","45점",""],["47.5","47.5점",""],["50","50점",""]]}); }
-    /* (2026-12-01) 목표점수는 한 번 정하면 고정 — 🎯 목표점수달성진단에서만 바꿈 (학습설계 다시 하기에서는 묻지 않음) */
+    /* (2026-12-01) 목표점수는 한 번 정하면 고정 — 🎯 점수달성진단에서만 바꿈 (학습설계 다시 하기에서는 묻지 않음) */
     try{ const pv=ccProfGet(); if(pv&&pv.goal){ for(let i=a.length-1;i>=0;i--) if(a[i].k==="goal"||a[i].k==="goalSel") a.splice(i,1); } }catch(e){}
     if(false) a.push({k:"opt",q:"변시 선택분야는?",hint:"선택분야 1분야를 고르세요.",o:(CC_OPT["변시"]||[]).map(function(l){ return [l,l,"변시 선택분야"]; })});
     a.push({k:"rm",q:"시험 공부 스타일 정하기",hint:"1강당 시간은 단계마다 다릅니다 — 오늘 공부의 [학습순서]에서 확인"});
@@ -10233,7 +10233,7 @@ window.nxRedoUndo=function(){
   if(!confirm("직전 학습설계로 되돌립니다.\n\n들은 강의 · 풀이 기록은 그대로 남습니다.")) return;
   let G0=null; try{ G0=JSON.parse(localStorage.getItem("cc_prof")||"null"); }catch(e){}
   ["cc_prof","cc_me","cc_state"].forEach(function(k){ try{ if(B[k]==null) localStorage.removeItem(k); else localStorage.setItem(k,B[k]); }catch(e){} });
-  /* 목표점수 · 변경 횟수는 되돌리지 않음 (목표점수는 🎯 목표점수달성진단에서만 바뀜) */
+  /* 목표점수 · 변경 횟수는 되돌리지 않음 (목표점수는 🎯 점수달성진단에서만 바뀜) */
   try{ const v=JSON.parse(localStorage.getItem("cc_prof")||"null"); if(v&&G0){ ["goal","goalSel","goalChg"].forEach(function(k){ if(G0[k]!=null) v[k]=G0[k]; else delete v[k]; }); localStorage.setItem("cc_prof",JSON.stringify(v)); } }catch(e){}
   try{ localStorage.removeItem("cc_redo_bak"); }catch(e){}
   try{ ccLastState=""; ccRestoreState(); ccSaveState(); }catch(e){}
@@ -13823,7 +13823,7 @@ html body #nxMine .rvsel button{white-space:nowrap!important}
   padding:4px 11px!important;border-width:1px!important;border-style:solid;border-radius:8px!important;letter-spacing:0!important;cursor:pointer;transform:none!important;box-shadow:none!important}
 #homeHero #heroMe #hmDiag{background:#fff;color:#8a6a00;border-color:#C9A227}
 /* 노무사 사이트용 「290점 · 300점 합격 진단」 단추는 행정법판에서 쓰지 않음 */
-/* (2026-11-23) 새 틀: 「🎯 목표점수달성진단」으로 다시 씀 */
+/* (2026-11-23) 새 틀: 「🎯 점수달성진단」으로 다시 씀 */
 #homeHero #heroMe #hmOut{background:#fff!important;color:#3a4252!important;border-color:#c9cfdb!important}
 #homeHero #heroMe #hmOut:hover{background:#f1f3f7!important}
 #admDiag .gt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
@@ -14438,7 +14438,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
 <style>html body #nxWiz#nxWiz .intro .il2{font-family:"Nanum Brush Script",cursive!important;font-weight:400!important;letter-spacing:.04em!important;word-spacing:.15em;font-synthesis:none!important;-webkit-text-stroke:0!important;text-shadow:none!important}   /* (2026-12-08) Black Han Sans는 굵기가 하나뿐 — 가짜 굵게(700)로 획이 뭉개지던 것 막음 */
 #nxWiz .intro .il2{color:#1f5fbf!important;font-size:clamp(40px,8.6vw,112px)!important;letter-spacing:.03em!important;white-space:nowrap}</style>
 <script>
-/* ── 🎯 목표점수달성진단 (2026-11-23) — 첫 화면에서 정한 행정법 목표점수(100점 만점)와
+/* ── 🎯 점수달성진단 (2026-11-23) — 첫 화면에서 정한 행정법 목표점수(100점 만점)와
       사례형 문제풀이 채점 기록으로 낸 시험일 예상 점수를 비교 ── */
 (function(){
   function E(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -14451,7 +14451,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
   function nrm(x){ try{ return nmdNorm(x); }catch(e){ return String(x||"").replace(/\s/g,""); } }
   function DL(P,G,full){ var b=ccTierBand(P,G,full); var t=b[0]==="목표점수이상권"||b[0]==="목표점수달성권"?b[0]:(b[0]==="기초부터 다져야 합니다"?"기초부터 다짐 필요":"노력 필요");
     return [t,b[1],b[2]]; }
-  /* (2026-12-01) ✏️ 목표점수 바꾸기 — 목표점수달성진단 창 안에서 바로 (학습설계 전체를 다시 하지 않음) */
+  /* (2026-12-01) ✏️ 목표점수 바꾸기 — 점수달성진단 창 안에서 바로 (학습설계 전체를 다시 하지 않음) */
   /* (2026-12-01) 변경 횟수 제한: 처음 정할 때는 세지 않고 3회 · 3회를 다 쓰면 응시 예정 시험일(2차)이 지나야 다시 3회 */
   var GMAX=3;
   function gc(){ try{ var v=ccProfGet()||{}, c=v.goalChg||{}, n=+c.n||0, u=c.until||null, td=ccISO(ccToday()); if(u&&td>u){ n=0; u=null; } return {n:n,until:u,left:Math.max(0,GMAX-n)}; }catch(e){ return {n:0,until:null,left:GMAX}; } }
@@ -14495,7 +14495,7 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
     if(!m){ m=document.createElement("div"); m.id="nmdModal"; m.className="tkmodal"; m.onclick=function(e){ if(e.target===m) m.classList.remove("on"); }; document.body.appendChild(m); }
     var close='document.getElementById(\'nmdModal\').classList.remove(\'on\')', G=goal(), D=null, A=ADMV(); try{ D=nmDiag2(); }catch(e){}
     var FB=[]; try{ if(window.nmFbLoad) FB=(await nmFbLoad(true))||[]; }catch(e){}
-    var h='<div class="tkbox nmdbox"><button class="tkx" onclick="'+close+'">✕</button><h3>🎯 목표점수달성진단 <small>행정법 '+E(typeof TRACK!=="undefined"?TRACK:"")+(D?' · 시험까지 '+D.days+'일':'')+'</small></h3>';
+    var h='<div class="tkbox nmdbox"><button class="tkx" onclick="'+close+'">✕</button><h3>🎯 점수달성진단 <small>행정법 '+E(typeof TRACK!=="undefined"?TRACK:"")+(D?' · 시험까지 '+D.days+'일':'')+'</small></h3>';
     /* (2026-12-01) 목표점수는 여기서 바로 바꿈 */
     h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px;font-size:14px">'+(G?'나의 목표점수 <b>사례형 '+G+'점</b>'+((function(){ try{ var pv=ccProfGet(); return (typeof TRACK!=="undefined"&&TRACK==="변시"&&pv&&pv.goalSel)?' · <b>선택형 '+pv.goalSel+'점</b>':''; }catch(e){ return ''; } })()):'목표점수를 아직 정하지 않았습니다')+' '+ccGoalBtnHTML()+'</div>';
     if(!G){ h+='<div class="nmdempty">위 「✏️ 목표점수 정하기」로 행정법 목표점수를 고르면 진단이 나옵니다.</div></div>'; m.innerHTML=h; m.classList.add("on"); return; }
@@ -14548,14 +14548,14 @@ window.ccIdCheck=async function(btn){ var i=document.getElementById("upId"), m=d
       var rate=w/tot, P=Math.round(rate*20)*2.5, gap=P-G, band=ccTierBand(P,G,50);
       band=DL(P,G,50); var A=ADMV();
       return h+'<div style="padding:12px 14px;border-radius:12px;background:'+band[2]+';color:'+band[1]+';font-weight:800">'+band[0]+' <small style="font-weight:600">· 선택형 목표 '+G+'점</small>'+'</div>'; }catch(e){ return ''; } }
-  window.nmDiagBtnSync=function(){ var b=document.getElementById("nmdBtn"); if(!b) return; b.textContent="🎯 목표점수달성진단"; b.onclick=ccGoalDiagOpen; b.style.display=""; };
+  window.nmDiagBtnSync=function(){ var b=document.getElementById("nmdBtn"); if(!b) return; b.textContent="🎯 점수달성진단"; b.onclick=ccGoalDiagOpen; b.style.display=""; };
   setInterval(function(){ try{ nmDiagBtnSync(); }catch(e){} },1500);
 })();
 </script>
 <style>#homeHero #heroMe #hmOut,#homeHero #hmOut{display:none!important}</style>
 <script>setInterval(function(){ var b=document.getElementById("hmOut"); if(b&&b.style.display!=="none") b.style.setProperty("display","none","important"); },500);</script>
 <script>
-/* ── 홈: 수험생 정체성 상자 (🎯 목표점수달성진단 바로 위 · 실선 상자) (2026-11-23) ── */
+/* ── 홈: 수험생 정체성 상자 (🎯 점수달성진단 바로 위 · 실선 상자) (2026-11-23) ── */
 (function(){
   function E(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   var TN={"변시":"변호사시험","5급공채":"5급공채","노무사":"노무사","감정평가사":"감정평가사"}, SN={"21":"강의수강중심형","11":"균형형","12":"복습중심형"};
@@ -15704,7 +15704,7 @@ window.ccRelearn=function(subj,si,lec){ try{ var t=(typeof TRACK!=="undefined"&&
   setTimeout(function(){ try{ nxDeepLec(t,subj,si,si===0?0:Math.max(0,lec-1)); }catch(e){ toast("오늘 공부에서 골라 주세요"); } },150);
 }catch(e){} };
 </script>
-<script>/* (2026-12-04) 공개된 간편 실력점검만 목표점수달성진단에 반영 — 대기 중인 점수(cc_learnlog_pend)는 5분이 지나면 cc_learnlog로 옮김 */
+<script>/* (2026-12-04) 공개된 간편 실력점검만 점수달성진단에 반영 — 대기 중인 점수(cc_learnlog_pend)는 5분이 지나면 cc_learnlog로 옮김 */
 window.ccLLFlush=function(){ try{ var P=JSON.parse(localStorage.getItem("cc_learnlog_pend")||"[]")||[]; if(!P.length) return; var now=Date.now(), keep=[], L=JSON.parse(localStorage.getItem("cc_learnlog")||"{}")||{}, ch=false; L.s=L.s||{};
   P.forEach(function(x){ if(x&&x.at&&now>=x.at+5*60000){ var o=L.s[x.s]=L.s[x.s]||{n:0,ok:0,sc:0,scn:0}; o.scn=(o.scn||0)+1; o.sc=(o.sc||0)+(+x.v||0); ch=true; } else if(x) keep.push(x); });
   if(ch){ L.at=now; localStorage.setItem("cc_learnlog",JSON.stringify(L)); localStorage.setItem("cc_learnlog_pend",JSON.stringify(keep)); } }catch(e){} };
@@ -15718,7 +15718,7 @@ window.ccTierTxt=function(p){ var g=60; try{ var v=ccProfGet(); if(v&&+v.goal>0)
   p=+p||0; return p>=g+1?"목표점수이상권 답안입니다":p>=Math.ceil(g*0.85)?"목표점수달성권 답안입니다":p>=40?"목표점수달성에 노력이 필요한 답안입니다":p>=Math.ceil(g*0.6)?"과락의 위험이 있으니 노력이 필요한 답안입니다":"기초부터 다져야 할 답안입니다"; };
 </script>
 <script>
-/* (2026-12-01) 목표점수달성진단 = 간편 실력점검과 같은 4(+1)구간 · full = 만점(사례형 100 · 변시 선택형 50) — 비율로 맞춰 판단 */
+/* (2026-12-01) 점수달성진단 = 간편 실력점검과 같은 4(+1)구간 · full = 만점(사례형 100 · 변시 선택형 50) — 비율로 맞춰 판단 */
 window.ccTierBand=function(P,G,full){ full=full||100; var p=P/full*100, g=G/full*100;
   if(p>g) return ['목표점수이상권','#2f7d4f','#eef7f0'];
   if(p>=Math.ceil(g*0.85)) return ['목표점수달성권','#1f5fa8','#eaf2fb'];
