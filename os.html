@@ -8987,7 +8987,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     ((tr==="변시"||window.ccPreview)?'<button class="mini nxtab" data-nx="sel" data-sel="1" onclick="ccOpenSel()">🔘 변시실전선택형</button><button class="mini nxtab" data-nx="oj" data-sel="1" onclick="ccOpenOJ()">📕 변시 오지문 최종정리</button>':'')+
     '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button><button class="mini nxtab" data-nx="story" data-story="1" onclick="ccOpenStory()">💬 수강체험기</button><button class="mini nxtab" data-nx="book" data-book="1" onclick="ccOpenBooks()">📚 교재</button>'+
     '<span class="nxbr" aria-hidden="true"></span>'+
-    '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 사례형 문제풀이</button>'+
+    '<button class="mini nxtab" data-nx="qb2" onclick="ccOpenQB(null,undefined,undefined,undefined,TRACK)">📝 사례형 문제풀이</button>'+
     '<button class="mini nxtab" data-nx="dt" onclick="ccOpenDt()">🎓 베리답안특강</button>'+
     '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
