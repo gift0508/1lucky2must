@@ -8987,7 +8987,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     ((tr==="변시"||window.ccPreview)?'<button class="mini nxtab" data-nx="sel" data-sel="1" onclick="ccOpenSel()">🔘 변시실전선택형</button><button class="mini nxtab" data-nx="oj" data-sel="1" onclick="ccOpenOJ()">📕 변시 오지문 최종정리</button>':'')+
     '<button class="mini nxtab" data-nx="rec" data-rec="1" onclick="ccOpenRecords()">📂 내 공부기록</button><button class="mini nxtab" data-nx="story" data-story="1" onclick="ccOpenStory()">💬 수강체험기</button><button class="mini nxtab" data-nx="book" data-book="1" onclick="ccOpenBooks()">📚 교재</button>'+
     '<span class="nxbr" aria-hidden="true"></span>'+
-    '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 사례형 문제풀이(간편 실력점검)</button><button class="mini nxtab" data-nx="qb3" onclick="openEngine(\'score\')">📊 사례형 문제풀이(정밀 실력진단)</button>'+
+    '<button class="mini nxtab" data-nx="qb2" onclick="nxQB(this,2)">📝 사례형 문제풀이</button>'+
     '<button class="mini nxtab" data-nx="dt" onclick="ccOpenDt()">🎓 베리답안특강</button>'+
     '<button class="mini nxout" onclick="nxLogout()">로그아웃</button>'; };
   const navOn=function(k){ document.querySelectorAll("#engmenu .nxtab").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-nx")===k); }); };
@@ -15560,7 +15560,7 @@ html body #nmCyc .empty{padding:24px 10px;text-align:center;color:#6b7280;line-h
     g.querySelector('[data-g="set"]>.ccgb').appendChild(p); msLoad();
   }
   var STG=["답안작성원리강의","답안작성강의","최신판례특강"];
-  var MNU=[["sel","🔘 변시실전선택형"],["oj","📕 변시 오지문 최종정리"],["qb2","📝 사례형 문제풀이(간편 실력점검)"],["qb3","📊 사례형 문제풀이(정밀 실력진단)"]];
+  var MNU=[["sel","🔘 변시실전선택형"],["oj","📕 변시 오지문 최종정리"],["qb2","📝 사례형 문제풀이"]];
   var SO={};
   async function msGet(){ var r=await sb.from("cc_settings").select("value").eq("key","stage_open").maybeSingle(); if(r.error) throw r.error; var v={}; try{ v=(r.data&&r.data.value)?JSON.parse(r.data.value):{}; }catch(e){ v={}; } return v||{}; }
   function stState(v){ return v===true?"on":(v==null||v===false?"off":"part"); }
@@ -16643,10 +16643,10 @@ window.ccBackup=async function(){
 </script><script>
 /* (2026-12-10) 휴대폰(폭 600px 미만)에서만 위 메뉴를 줄임: 자주 쓰는 메뉴만 앞에 두고 나머지는 「더보기 ▾」 칸으로 묶음 · 데스크탑 · 갤탭은 그대로 */
 (function(){
-  const DEF=['오늘 공부','내 공부기록','간편 실력점검'], MK='nm_menu_v1', MAX=3;
+  const DEF=['오늘 공부','내 공부기록','사례형 문제풀이'], MK='nm_menu_v1', MAX=3;
   try{ if(CC.syncExact.indexOf(MK)<0) CC.syncExact.push(MK); }catch(e){}
   const LB=function(b){ return String(b.textContent||'').replace(/[▾▴]/g,'').replace(/\s+/g,' ').trim(); };
-  const mine=function(){ try{ const v=JSON.parse(localStorage.getItem(MK)||'null'); if(Array.isArray(v)&&v.length) return v.map(function(k){ return k==='나의 학습'?'오늘 공부':k; }).slice(0,MAX); }catch(e){} return DEF; };
+  const mine=function(){ try{ const v=JSON.parse(localStorage.getItem(MK)||'null'); if(Array.isArray(v)&&v.length) return v.map(function(k){ return k==='나의 학습'?'오늘 공부':((k==='간편 실력점검'||k==='정밀 실력진단'||k.indexOf('사례형 문제풀이')===0)?'사례형 문제풀이':k); }).filter(function(k,i,a){ return a.indexOf(k)===i; }).slice(0,MAX); }catch(e){} return DEF; };
   const isKeep=function(b){ const t=LB(b); if(b.id==='mxMoreBtn'||b.id==='mxPick'||t.indexOf('HOME')===0) return true; return mine().some(function(k){ return t.indexOf(k)>=0||k.indexOf(t)>=0; }); };
   const MQ=window.matchMedia('(max-width:599px)'); let busy=false, open=false, ob=null;
   function em(){ return document.getElementById('engmenu'); }
