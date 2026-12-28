@@ -9427,7 +9427,7 @@ html #nxWiz .gorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin
     const m=ccMeGet();
     if(!m.wiz&&!ccProfGet()){ nxWizOpen(false); return; }
     try{ const v=ccProfGet(); if(v) ccTracks().forEach(function(t){ if(!ccPlanOf(t).per){ if(t===TRACK) ccCapAuto(v); else ccPlanSetPer(t,ccPerOf(v)); } }); }catch(e){}
-    nxHome();   /* 로그인하면 홈(조언 · 합격 진단 · 오늘 공부 실행 | 명예의 전당)이 먼저 (2026-11-20) */
+    nxHome();   /* 로그인하면 홈(조언 · 합격 진단 · 오늘 공부 | 명예의 전당)이 먼저 (2026-11-20) */
     /* 신규 강의 공개 정보를 다 불러오면 오늘 배정을 다시 그림 */
     if(window.CC_PUB_ON&&!window.CC_PUB_READY){ let g=0; const iv=setInterval(function(){ g++; if(window.CC_PUB_READY||g>40){ clearInterval(iv); try{ nxRender(); }catch(e){} } },500); }
   };
@@ -9470,7 +9470,7 @@ html #homeHero.nxh#homeHero#homeHero[style*="display: none"],html #homeHero.nxh#
 html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px dashed rgba(127,127,127,.3);font-size:14px}
 </style>
 <script>
-/* ═══ 명예의 전당 (2026-11-20) — 홈 화면 2칸: 왼쪽 💬 조언 · 🎯 합격 진단 · 📘 오늘 공부 실행 / 오른쪽 🏆 금주의 명예의 전당 · ⏱ 실시간 순위
+/* ═══ 명예의 전당 (2026-11-20) — 홈 화면 2칸: 왼쪽 💬 조언 · 🎯 합격 진단 · 📘 오늘 공부 / 오른쪽 🏆 금주의 명예의 전당 · ⏱ 실시간 순위
    · 공부시간: 화면이 앞에 떠 있고 최근 15분 안에 클릭·스크롤·타자가 있는 동안만 셈 · 15분 동안 움직임이 없으면 그 15분은 뺌 · 하루 최대 14시간 (서버에서도 제한)
    · 서버: nomusa_hof.sql (cc_study_time · cc_hof_week · cc_hof_admin · cc_hof_grant) · 1위 응시권 2장 · 2·3위 1장 (정밀 실력진단) ═══ */
 (function(){
@@ -9554,12 +9554,12 @@ html #nxHofAdm .hr{display:grid;grid-template-columns:40px 1fr 110px 130px;gap:1
     draw();
   };
   window.nxHofLoad=load;
-  /* 홈 왼쪽: 📘 오늘 공부 실행 */
+  /* 홈 왼쪽: 📘 오늘 공부 */
   setInterval(function(){ const top=document.getElementById("hmTop"); if(!top) return; let g=document.getElementById("nxGoMine");
-    if(!g){ g=document.createElement("button"); g.id="nxGoMine"; g.type="button"; g.className="mini"; g.textContent="📘 오늘 공부 실행 →"; g.onclick=function(){ nxShowMine(); }; }
+    if(!g){ g=document.createElement("button"); g.id="nxGoMine"; g.type="button"; g.className="mini"; g.textContent="📘 오늘 공부 →"; g.onclick=function(){ nxShowMine(); }; }
     const lo=document.getElementById("hmOut"); const gn=(g.nextSibling&&g.nextSibling.id==="nxWelcome")?g.nextSibling.nextSibling:g.nextSibling; if(g.parentNode!==top||(lo&&gn!==lo)||(!lo&&gn)){ if(lo&&lo.parentNode===top) top.insertBefore(g,lo); else top.appendChild(g); }
     
-    /* (2026-12-03) 「오늘 공부 실행」 아래 여백: 닉네임 인사 두 줄 · 보인 뒤 10초 지나면 사라짐 (로그인할 때마다 한 번) */
+    /* (2026-12-03) 「오늘 공부」 아래 여백: 닉네임 인사 두 줄 · 보인 뒤 10초 지나면 사라짐 (로그인할 때마다 한 번) */
     try{ let w=document.getElementById("nxWelcome"); const u=(typeof user!=="undefined"&&user)?user:null;
       if(u&&!window.__nxWelDone){
         if(!w){ w=document.createElement("div"); w.id="nxWelcome"; w.style.cssText="text-align:center;margin:18px 0 4px;line-height:1.7;font-size:15px;font-weight:800;color:#0D1F3C;transition:opacity 1s"; }
@@ -16754,7 +16754,7 @@ html #homeHero:not(.nxh) #bmRoom{display:none}
 /* (2026-12-24) 첫 화면 정리 — 가운데를 넓게 · 좌우는 단정하게 */
 html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero{grid-template-columns:230px minmax(0,1fr) 300px!important;max-width:1680px!important;gap:20px!important}
 @media(max-width:1100px){html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero{grid-template-columns:1fr!important}}
-/* 왼쪽: 한 장의 카드 — 내 정보 · 합격진단 | 합격조언 · 오늘 공부 실행 | 시험일 (실선으로 나눔) */
+/* 왼쪽: 한 장의 카드 — 내 정보 · 합격진단 | 합격조언 · 오늘 공부 | 시험일 (실선으로 나눔) */
 html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe{display:block!important;background:#fff!important;border:1.5px solid #d6dbe4!important;border-radius:16px!important;padding:14px!important;margin:0!important;box-shadow:none!important}
 html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmMe#hmMe{border:0!important;background:none!important;padding:0!important;margin:0!important;font-size:15px!important;color:#000!important;font-weight:700!important;line-height:1.65!important}
 html body #homeHero.nxh#homeHero#homeHero#homeHero#homeHero#homeHero #heroMe#heroMe #hmMe#hmMe .mt{font-size:15px!important;font-weight:800!important;color:#000!important;margin-bottom:2px!important}
@@ -16985,7 +16985,7 @@ html body #nxHofCol#nxHofCol .how summary{font-size:15px!important;color:#000!im
 #nxExamBox .er b{min-width:34px;flex:none}
 </style>
 <script>
-/* 홈 왼쪽: 「📘 오늘 공부 실행」 아래 2027 시험일 (2026-12-27 · 공고 기준)
+/* 홈 왼쪽: 「📘 오늘 공부」 아래 2027 시험일 (2026-12-27 · 공고 기준)
    변시 법무부공고 제2026-329호 · 5급 인사혁신처 2027 공채 일정 공고 · 노무사·감평 한국산업인력공단 2027 시행일정 사전공고 */
 (function(){
   var EX={"변시":{t:"2027 변호사시험",r:[["시험","1.12(화) ~ 1.16(토)"]]},
@@ -16998,7 +16998,7 @@ html body #nxHofCol#nxHofCol .how summary{font-size:15px!important;color:#000!im
     if(!b){ b=document.createElement("div"); b.id="nxExamBox"; }
     var h='<div class="eh">📅 <b>2027 나의 시험일</b></div>'+x.r.map(function(r){ return '<div class="er"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; }).join("");
     if(b.__h!==h){ b.innerHTML=h; b.__h=h; }
-    /* 「오늘 공부 실행」 바로 위에 둠 — 단추 바로 뒤는 다른 장치(nxWelcome·hmOut 자리 맞춤)가 쓰므로 뒤에 두면 서로 자리를 바꾸며 깜빡임(2026-12-27 고침) */ if(g.previousSibling!==b) g.parentNode.insertBefore(b,g); }catch(e){} },700);
+    /* 「오늘 공부」 바로 위에 둠 — 단추 바로 뒤는 다른 장치(nxWelcome·hmOut 자리 맞춤)가 쓰므로 뒤에 두면 서로 자리를 바꾸며 깜빡임(2026-12-27 고침) */ if(g.previousSibling!==b) g.parentNode.insertBefore(b,g); }catch(e){} },700);
 })();
 </script>
 
